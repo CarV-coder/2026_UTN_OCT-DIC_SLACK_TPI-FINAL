@@ -12,11 +12,11 @@ class WorkspaceRepository {
     }
 
     async deleteById(workspace_id) {
-        await Workspace.findByIdAndDelete(workspace_id)
+        return await Workspace.findByIdAndDelete(workspace_id)
     }
 
     async updateById(workspace_id, update_data) {
-        await Workspace.findByIdAndUpdate(workspace_id, update_data)
+        return await Workspace.findByIdAndUpdate(workspace_id, update_data, { new: true })
     }
 }
 

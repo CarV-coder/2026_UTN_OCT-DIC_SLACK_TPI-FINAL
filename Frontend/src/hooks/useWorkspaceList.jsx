@@ -5,6 +5,7 @@ import { getAllWorkspaces } from "../services/workspaceService"
 function useWorkspaceList (){
     const { response, error, loading, sendRequest } = useRequest()
 
+    //Con este efecto me aseguro que sendrequest se ejecute una sola vez, cuando el componente que use este hook se monte
     useEffect(
         () => {
             sendRequest(

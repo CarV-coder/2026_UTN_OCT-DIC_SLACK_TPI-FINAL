@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { WORKSPACE_COLLECTION_NAME } from './workspace.model'
+import { WORKSPACE_COLLECTION_NAME } from './workspace.model.js'
 
 const channelSchema = new mongoose.Schema(
     {
@@ -9,13 +9,7 @@ const channelSchema = new mongoose.Schema(
         },
         description: {
             type: String,
-            maxlength: 1000,
-            required: false,
-        },
-        categoria: {
-            type: String,
-            enum: ['general', 'random', 'anuncios'],
-            default: 'general',
+            maxlength: 500,
             required: false,
         },
         fecha_creacion: {

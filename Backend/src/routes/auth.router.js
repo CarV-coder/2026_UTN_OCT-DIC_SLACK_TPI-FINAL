@@ -1,31 +1,52 @@
-import express from "express";
-import { forgotPassword, login, register, resetPassword, verifyEmail } from "../controllers/auth.controller.js";
-import authMiddleware from "../middlewares/auth.middleware.js";
+import express from "express"
+import {
+    forgotPassword,
+    login,
+    register,
+    resendVerificationEmail,
+    resetPassword,
+    verifyEmail
+} from "../controllers/auth.controller.js"
 
 const auth_router = express.Router()
 
 auth_router.post(
-    '/register',
+    "/register",
     register
 )
 
 auth_router.post(
-    '/login',
-    login,
+    "/login",
+    login
 )
 
 auth_router.get(
-    '/verify-email/:verify_email_token',
+    "/verify-email",
+    verifyEmail
+)
+
+auth_router.get(
+    "/verify-email/:email/resend",
+    resendVerificationEmail
+)
+
+auth_router.post(
+    "/verify-email/resend",
+    resendVerificationEmail
+)
+
+auth_router.get(
+    "/verify-email/:verify_email_token",
     verifyEmail
 )
 
 auth_router.post(
-    '/forgot-password',
+    "/forgot-password",
     forgotPassword
 )
 
 auth_router.post(
-    '/reset-password',
+    "/reset-password",
     resetPassword
 )
 

@@ -25,6 +25,10 @@ const memberSchema = new mongoose.Schema(
         },
         activo: {
             type: mongoose.Schema.Types.Boolean,
+            default: true
+        },
+        invitacion_aceptada: {
+            type: mongoose.Schema.Types.Boolean,
             default: false
         }
     }

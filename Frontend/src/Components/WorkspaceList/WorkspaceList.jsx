@@ -74,23 +74,25 @@ export default function WorkspaceList() {
 
                                         <div className='workspace-item-info'>
                                             <span className='workspace-item-name'>{workspace.workspace_nombre}</span>
-                                            <span className='workspace-item-members'>
-                                                {workspace.members.map((member) => (
-                                                    <span
-                                                        key={member.member_id}
-                                                        className='workspace-member-initial'
-                                                        style={{ backgroundColor: getMemberColor(member.member_nombre) }}
-                                                        title={member.member_nombre}
-                                                    >
-                                                        {member.member_nombre.charAt(0).toUpperCase()}
+                                            {workspace.members && (
+                                                <span className='workspace-item-members'>
+                                                    {workspace.members.map((member) => (
+                                                        <span
+                                                            key={member.member_id}
+                                                            className='workspace-member-initial'
+                                                            style={{ backgroundColor: getMemberColor(member.member_nombre) }}
+                                                            title={member.member_nombre}
+                                                        >
+                                                            {member.member_nombre.charAt(0).toUpperCase()}
+                                                        </span>
+                                                    ))}
+                                                    <span className='workspace-item-members-count'>
+                                                        {workspace.members.length === 1
+                                                            ? '1 miembro'
+                                                            : `${workspace.members.length} miembros`}
                                                     </span>
-                                                ))}
-                                                <span className='workspace-item-members-count'>
-                                                    {workspace.members.length === 1
-                                                        ? '1 miembro'
-                                                        : `${workspace.members.length} miembros`}
                                                 </span>
-                                            </span>
+                                            )}
                                         </div>
 
                                         <span className='workspace-item-arrow' aria-hidden='true'>

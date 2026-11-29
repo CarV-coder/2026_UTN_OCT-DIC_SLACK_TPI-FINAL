@@ -1,34 +1,76 @@
-import user_repository from '../repositories/user.repository.js'
-import ServerError from '../utils/error.util.js'
-
+import {
+    desactivateUser as desactivateUser_service,
+    getAllUsers,
+    getUserById as getUserById_service,
+    searchUsers as searchUsers_service,
+    updateUser as updateUser_service
+} from "../services/user.service.js"
 
 export async function getUsers(request, response) {
-    const user_list = await user_repository.get()
+    const users = await getAllUsers()
     return response.status(200).send({
-        message: "Get users list",
         ok: true,
         status: 200,
+        message: "Get users list",
         data: {
-            users: user_list
+            users
         }
     })
 }
 
 export async function getUserById(request, response) {
     const user_id = request.params.user_id
-    const user = await user_repository.getById(user_id)
+    const user = await getUserById_service(user_id)
 
-    if (!user) {
-        throw new ServerError("User not found", 404)
-    }
-    return response.status(200).send(
-        {
-            message: "Get user details successfully",
-            status: 200,
-            ok: true,
-            data: {
-                user: user
-            }
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Get user details successfully",
+        data: {
+            user
         }
-    )
+    })
+}
+
+export async function searchUsers(request, response) {
+    const term = request.query.term || request.query.q
+    const users = await searchUsers_service(term)
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Users search completed successfully",
+        data: {
+            users
+        }
+    })
+}
+
+export async function updateUser(request, response) {
+    const { user_id } = request.params
+    const { nombre, username } = request.body || {}
+    const user = await updateUser_service(user_id, { nombre: nombre ?? username })
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "User updated successfully",
+        data: {
+            user
+        }
+    })
+}
+
+export async function desactivateUser(request, response) {
+    const { user_id } = request.params
+    const user = await desactivateUser_service(user_id)
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "User deactivated successfully",
+        data: {
+            user
+        }
+    })
 }

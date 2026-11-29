@@ -2,65 +2,18 @@
 Un repository es donde manejamos la comunicacion con nuestros datos (Generalmente la DB)
 */
 
-import { pool } from "../config/mysql.config.js"
-import UserDTO from "../dto/user.dto.js"
 import User from "../models/user.model.js"
 
 class UserRepository {
 
-    /* Version MongoDB: */
     async create(nombre, email, password) {
-        await User.create({ nombre: nombre, email: email, password: password })
+        return await User.create({ nombre: nombre, email: email, password: password })
     }
 
-
-    /*  Version MYSQL:
-    INSERT INTO usuarios (nombre, email, password) VALUES ('pepe', 'pepe@gmail.com', 'pepe123')
-    
-    //Version SQL
-    async create(nombre, email, password) {
-        let query_sql = `INSERT INTO usuarios (nombre, email, password) VALUES (?, ?, ?)`
-        
-        - pool.execute sanitiza los valores a inyectar en la query 
-        - devuelve un array con [resultado, tablas]
-        
-        const [result] = await pool.execute(
-            query_sql,
-            [
-                nombre,
-                email,
-                password
-            ]
-        )
-        console.log('[UserRepository.create]:', result)
-        return result.insertId
-    }
-
-    async get() {
-        const [result] = await pool.execute(`SELECT * FROM usuarios`)
-        console.log('[UserRepository.get]:', result)
-        const result_formatted = result.map(
-            (user) => {
-                return new UserDTO(
-                    user.id,
-                    user.nombre,
-                    user.email,
-                    user.password,
-                    user.activo,
-                    user.fecha_creacion
-                )
-            }
-        )
-        return result_formatted
-    } */
-
-
-    //MONGO DB
     async get() {
         const result = await User.find()
         return result
     }
-
 
     async getByCreationDate(min_date, max_date) {
         const result = await User.find({
@@ -93,48 +46,18 @@ class UserRepository {
         return result
     }
 
-    
-     //MongoDB
-    async getById (user_id){
+    async getById(user_id) {
         const result = await User.findById(user_id)
-    
+
         return result
     }
 
-    //Version MYSQL
-
-    /* async getById(user_id) {
-        const [result] = await pool.execute(
-            'SELECT * FROM usuarios WHERE id = ?',
-            [user_id]
-        )
-
-        const user_found = result[0]
-        console.log('[UserRepository.get]:', user_found)
-
-        if (user_found) {
-            return new UserDTO(
-                user_found.id,
-                user_found.nombre,
-                user_found.email,
-                user_found.password,
-                user_found.activo,
-                user_found.fecha_creacion
-            )
-        }
-        else {
-            return null
-        }
-    } */
-
     async softDeleteById(user_id) {
-        const result = await User.findByIdAndUpdate(user_id, { activo: false })
-        console.log(result)
+        return await User.findByIdAndUpdate(user_id, { activo: false }, { new: true })
     }
 
     async deleteById(user_id) {
-        const result = await User.findByIdAndDelete(user_id)
-        console.log(result)
+        return await User.findByIdAndDelete(user_id)
     }
 
     async getByEmail(email) {
@@ -147,7 +70,8 @@ class UserRepository {
     async updateById(user_id, update_data) {
         return await User.findByIdAndUpdate(
             user_id,
-            update_data
+            update_data,
+            { new: true }
         )
     }
 
@@ -156,7 +80,8 @@ class UserRepository {
             user_id,
             {
                 password: password_hash
-            }
+            },
+            { new: true }
         )
     }
 

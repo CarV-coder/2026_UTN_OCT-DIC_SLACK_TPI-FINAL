@@ -1,70 +1,86 @@
 import Member from "../models/member.model.js"
 
 class MemberRepository {
-    async create(userId, workspaceId, role) {
-        await Member.create({
+    async create(userId, workspaceId, role, invitacion_aceptada = false) {
+        return await Member.create({
             fk_id_usuario: userId,
             fk_id_espacio_trabajo: workspaceId,
-            rol: role
+            rol: role,
+            invitacion_aceptada
         })
     }
 
+    async getById(memberId) {
+        return await Member.findById(memberId)
+    }
 
     async deleteById(memberId) {
-        const result = await Member.findByIdAndDelete(memberId)
-        console.log(result)
-        return result
+        return await Member.findByIdAndDelete(memberId)
+    }
+
+    async deleteAllByWorkspaceId(workspace_id) {
+        return await Member.deleteMany({ fk_id_espacio_trabajo: workspace_id })
     }
 
     async updateRoleById(memberId, role) {
-        const result = await Member.findByIdAndUpdate(memberId, { rol: role })
-        console.log(result)
-        return result
+        return await Member.findByIdAndUpdate(memberId, { rol: role }, { new: true })
+    }
+
+    async acceptInvitationById(memberId) {
+        return await Member.findByIdAndUpdate(
+            memberId,
+            { invitacion_aceptada: true, activo: true },
+            { new: true }
+        )
     }
 
     /* 
     formato: 
         {
             member_id,
-            member_role,
+            member_rol,
             workspace_id,
-            workspace_name
+            workspace_nombre,
             workspace_fecha_creacion
         }
 
     */
     async getAllWorkspaceByUserId(user_id) {
-        //Traer todas las membresias de un usuario
+        //Traer todas las membresias aceptadas de un usuario
         const result = await Member
-            .find({ fk_id_usuario: user_id })
-            .select('role fecha_creacion fk_id_espacio_trabajo')
+            .find({
+                fk_id_usuario: user_id,
+                invitacion_aceptada: { $ne: false }
+            })
+            .select('rol fecha_creacion fk_id_espacio_trabajo')
             .populate(
                 'fk_id_espacio_trabajo',
-                'nombre fecha_creacion'
+                'nombre description fecha_creacion'
             )
 
-        return result.map(
-            membership => {
-                return {
-                    member_id: membership._id,
-                    member_rol: membership.rol,
-                    workspace_id: membership.fk_id_espacio_trabajo._id,
-                    workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
-                    workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
+        return result
+            .filter(membership => membership.fk_id_espacio_trabajo)
+            .map(
+                membership => {
+                    return {
+                        member_id: membership._id,
+                        member_rol: membership.rol,
+                        workspace_id: membership.fk_id_espacio_trabajo._id,
+                        workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
+                        workspace_description: membership.fk_id_espacio_trabajo.description,
+                        workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
+                    }
                 }
-            }
-        )
+            )
     }
     //Traer todos miembros de un espacio de trabajo
     async getAllMembershipsByWorkspaceid(workspace_id) {
-        const result = await Member
+        return await Member
             .find({ fk_id_espacio_trabajo: workspace_id })
             .populate(
                 'fk_id_usuario',
                 'nombre email fecha_creacion'
             )
-        console.log(result)
-        return result
     }
 
     async getMembershipByUserAndWorkspace(user_id, workspace_id) {

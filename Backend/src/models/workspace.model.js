@@ -9,7 +9,7 @@ const workspaceSchema = new mongoose.Schema(
         },
         description: {
             type: String,
-            maxlength: 200,
+            maxlength: 255,
             trim: true   
         },
         fecha_creacion: {

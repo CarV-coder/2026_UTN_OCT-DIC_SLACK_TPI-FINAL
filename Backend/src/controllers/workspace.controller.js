@@ -1,27 +1,83 @@
-import workspace_repository from "../repositories/workspace.repository.js"
-import member_repository from "../repositories/member.repository.js"
+import {
+    createWorkspace as createWorkspace_service,
+    deleteWorkspace as deleteWorkspace_service,
+    getWorkspacesByUserId,
+    updateWorkspace as updateWorkspace_service
+} from "../services/workspace.service.js"
 
 export async function createWorkspace(request, response) {
-    //Quien carancho quiere hacer esta operacion ?????
-    console.log('[CREATE WORKSPACE]', request.user)
-    const { name, description } = request.body
+    const { name, description } = request.body || {}
 
-    const workspace_created = await workspace_repository.createWorkspace(name, description)
-    const owner_membership = await member_repository.create(
+    const { workspace_created, owner_membership } = await createWorkspace_service(
         request.user.id,
-        workspace_created._id,
-        'owner'
+        { name, description }
     )
 
-    return response.status(201).send(
-        {
-            ok: true,
-            status: 201,
-            message: "Por ahora todo bien",
-            data: {
-                workspace_created,
-                owner_membership
-            }
+    return response.status(201).send({
+        ok: true,
+        status: 201,
+        message: "Workspace creado correctamente",
+        data: {
+            workspace_created,
+            owner_membership
         }
+    })
+}
+
+export async function getWorkspaces(request, response) {
+    const workspaces = await getWorkspacesByUserId(request.user.id)
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Workspaces obtenidos",
+        data: {
+            workspaces
+        }
+    })
+}
+
+export async function getWorkspaceById(request, response) {
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Workspace obtenido correctamente",
+        data: {
+            workspace_selected: request.workspace
+        }
+    })
+}
+
+export async function updateWorkspace(request, response) {
+    const { workspace_id } = request.params
+    const { name, description } = request.body || {}
+
+    const workspace_updated = await updateWorkspace_service(
+        workspace_id,
+        { name, description }
     )
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Workspace actualizado correctamente",
+        data: {
+            workspace_updated
+        }
+    })
+}
+
+export async function deleteWorkspace(request, response) {
+    const { workspace_id } = request.params
+
+    const workspace_deleted = await deleteWorkspace_service(workspace_id)
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Workspace eliminado correctamente",
+        data: {
+            workspace_deleted
+        }
+    })
 }

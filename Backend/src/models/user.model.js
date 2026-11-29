@@ -8,15 +8,18 @@ const userSchema = new mongoose.Schema(
         nombre: {
             type: String,
             required: true,
+            maxlength: 50
         },
         email: {
             type: String,
             required: true,
-            unique: true
+            unique: true,
+            maxlength: 50
         },
         password: {
             type: String,
-            required: true
+            required: true,
+            maxlength: 100
         },
         fecha_creacion: {
             type: Date,

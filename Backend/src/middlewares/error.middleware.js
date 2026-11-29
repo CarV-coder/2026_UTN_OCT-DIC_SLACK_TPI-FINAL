@@ -6,7 +6,7 @@ function errorHandlerMiddleware(error, request, response, next) {
 
     //Error esperable del sistema
     if (error.status) {
-        return response.send(
+        return response.status(error.status).send(
             {
                 ok: false,
                 status: error.status,
@@ -14,18 +14,27 @@ function errorHandlerMiddleware(error, request, response, next) {
             }
         )
     }
-    //Es un error inesperado
-    else {
-        console.log('[Middleware de Error]:', error)
-        //Error generico
-        return response.send(
+
+    if (error.name === 'CastError') {
+        return response.status(400).send(
             {
                 ok: false,
-                status: 500,
-                message: 'Internal server error'
+                status: 400,
+                message: 'Identificador inválido'
             }
         )
     }
+
+    //Es un error inesperado
+    console.log('[Middleware de Error]:', error)
+    //Error generico
+    return response.status(500).send(
+        {
+            ok: false,
+            status: 500,
+            message: 'Internal server error'
+        }
+    )
 }
 
 export default errorHandlerMiddleware

@@ -1,5 +1,5 @@
 import mongoose from "mongoose"
-import { MEMBER_COLLECTION_NAME } from "./member.model"
+import { MEMBER_COLLECTION_NAME } from "./member.model.js"
 
 const directMessageSchema = new mongoose.Schema(
     {
@@ -15,9 +15,10 @@ const directMessageSchema = new mongoose.Schema(
         },
         contenido: {
             type: String,
-            required: true
+            required: true,
+            maxlength: 3000
         },
-        fecha_envio: {
+        fecha_creacion: {
             type: Date,
             default: Date.now
         }
