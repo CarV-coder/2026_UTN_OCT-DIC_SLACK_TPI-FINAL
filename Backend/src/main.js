@@ -32,14 +32,14 @@ app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
 app.use('/api/workspaces', workspace_router)
 
-// 404 en JSON para rutas que no existen
+/* // 404 en JSON para rutas que no existen
 app.use((request, response) => {
     return response.status(404).send({
         ok: false,
         status: 404,
         message: 'Ruta no encontrada'
     })
-})
+}) */
 
 app.use(errorHandlerMiddleware)
 
