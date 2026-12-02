@@ -25,7 +25,7 @@ class MessageChannelRepository {
         return await MessageChannel.findByIdAndUpdate(
             message_id,
             { contenido: content },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 

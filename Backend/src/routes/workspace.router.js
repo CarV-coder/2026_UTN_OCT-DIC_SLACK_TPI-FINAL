@@ -3,6 +3,7 @@ import {
     acceptInvitation,
     getMembers,
     inviteMember,
+    redirectToAcceptInvitation,
     removeMember,
     updateMemberRole
 } from "../controllers/member.controller.js"
@@ -71,9 +72,18 @@ workspace_router.post(
     inviteMember
 )
 
-// Sin auth: el link del mail lo abre el navegador directo
+/*
+Link del mail: el navegador lo abre con GET, pero este endpoint NO muta nada.
+Solo redirige al frontend, que confirma la invitacion con el POST de abajo.
+*/
 workspace_router.get(
     "/:workspace_id/members/accept-invite/:invitation_token",
+    redirectToAcceptInvitation
+)
+
+// Sin auth: el token de invitacion es la credencial
+workspace_router.post(
+    "/:workspace_id/members/accept-invite",
     acceptInvitation
 )
 

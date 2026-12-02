@@ -42,7 +42,14 @@ function workspaceMiddleware(valid_roles = []) {
             )
         }
 
-        if (membership.invitacion_aceptada === false) {
+        if (!membership.activo) {
+            throw new ServerError(
+                'Tu membresia en este workspace ha sido desactivada',
+                403
+            )
+        }
+
+        if (!membership.invitacion_aceptada) {
             throw new ServerError(
                 'Debes aceptar la invitación para acceder a este workspace',
                 403

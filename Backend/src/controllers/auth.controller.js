@@ -48,10 +48,7 @@ export async function verifyEmail(request, response) {
 }
 
 export async function resendVerificationEmail(request, response) {
-    // El email llega URL-encoded en el param, hay que decodificarlo
-    const raw_email = request.params.email
-        ? decodeURIComponent(request.params.email)
-        : (request.body?.email || "")
+    const raw_email = request.params.email || request.body?.email
 
     await resendEmailVerification(raw_email)
 
@@ -65,7 +62,7 @@ export async function resendVerificationEmail(request, response) {
 export async function forgotPassword(request, response) {
     const { email } = request.body || {}
 
-    await requestPasswordReset((email || "").trim())
+    await requestPasswordReset(email)
 
     return response.status(200).send({
         ok: true,

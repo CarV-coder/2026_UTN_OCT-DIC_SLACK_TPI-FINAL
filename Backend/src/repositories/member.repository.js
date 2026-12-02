@@ -18,19 +18,43 @@ class MemberRepository {
         return await Member.findByIdAndDelete(memberId)
     }
 
+    async softDeleteById(memberId) {
+        return await Member.findByIdAndUpdate(
+            memberId,
+            { activo: false },
+            { returnDocument: 'after' }
+        )
+    }
+
+    async reactivateInvitationById(memberId, role) {
+        return await Member.findByIdAndUpdate(
+            memberId,
+            {
+                rol: role,
+                invitacion_aceptada: false,
+                activo: true
+            },
+            { returnDocument: 'after' }
+        )
+    }
+
+    async getAllIdsByWorkspaceId(workspace_id) {
+        return await Member.find({ fk_id_espacio_trabajo: workspace_id }).distinct('_id')
+    }
+
     async deleteAllByWorkspaceId(workspace_id) {
         return await Member.deleteMany({ fk_id_espacio_trabajo: workspace_id })
     }
 
     async updateRoleById(memberId, role) {
-        return await Member.findByIdAndUpdate(memberId, { rol: role }, { new: true })
+        return await Member.findByIdAndUpdate(memberId, { rol: role }, { returnDocument: 'after' })
     }
 
     async acceptInvitationById(memberId) {
         return await Member.findByIdAndUpdate(
             memberId,
             { invitacion_aceptada: true, activo: true },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 
@@ -46,11 +70,12 @@ class MemberRepository {
 
     */
     async getAllWorkspaceByUserId(user_id) {
-        //Traer todas las membresias aceptadas de un usuario
+        //Traer todas las membresias activas de un usuario
         const result = await Member
             .find({
                 fk_id_usuario: user_id,
-                invitacion_aceptada: { $ne: false }
+                activo: true,
+                invitacion_aceptada: true
             })
             .select('rol fecha_creacion fk_id_espacio_trabajo')
             .populate(
@@ -76,7 +101,7 @@ class MemberRepository {
     //Traer todos miembros de un espacio de trabajo
     async getAllMembershipsByWorkspaceid(workspace_id) {
         return await Member
-            .find({ fk_id_espacio_trabajo: workspace_id })
+            .find({ fk_id_espacio_trabajo: workspace_id, activo: true })
             .populate(
                 'fk_id_usuario',
                 'nombre email fecha_creacion'

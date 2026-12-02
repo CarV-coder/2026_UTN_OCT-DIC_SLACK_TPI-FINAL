@@ -4,6 +4,7 @@ import mailer_transporter from "../config/mailer.config.js"
 import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
 import { compareHash, generateHash } from "../utils/bcrypt.util.js"
+import { resetPasswordEmailTemplate, verificationEmailTemplate } from "../utils/email-templates.js"
 
 const RESET_TOKEN_EXPIRATION = "1h"
 const VERIFY_EMAIL_TOKEN_EXPIRATION = "7d"
@@ -12,36 +13,39 @@ const MAX_USERNAME_LENGTH = 50
 const MAX_EMAIL_LENGTH = 50
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+function getFrontendBaseUrl() {
+    const frontend_url = (ENVIRONMENT.URL_FRONTEND || "").trim().replace(/\/+$/, "")
+    if (!frontend_url) {
+        throw new ServerError("Falta configurar URL_FRONTEND en el servidor", 500)
+    }
+    return frontend_url
+}
+
 /* ==================== EMAIL ==================== */
 
 /*
 Genera el token de verificación y envía el correo.
 */
 export async function sendVerificationEmail(email) {
+    const frontend_url = getFrontendBaseUrl()
+
     const verify_email_token = jwt.sign(
         { email, purpose: "email_verification" },
         ENVIRONMENT.JWT_SECRET_KEY,
         { expiresIn: VERIFY_EMAIL_TOKEN_EXPIRATION }
     )
 
-    const frontend_url = (ENVIRONMENT.URL_FRONTEND || "").replace(/\/$/, "")
-    const backend_url = (ENVIRONMENT.URL_BACKEND || "").replace(/\/$/, "")
-    const verify_link = frontend_url
-        ? `${frontend_url}/verify-email?verification_token=${encodeURIComponent(verify_email_token)}`
-        : `${backend_url}/api/auth/verify-email/${verify_email_token}`
+    const verification_email_url =
+        `${frontend_url}/verify-email?verification_token=${encodeURIComponent(verify_email_token)}`
 
-    await mailer_transporter.sendMail({
-        to: email,
-        from: ENVIRONMENT.GMAIL_USER,
-        subject: "Verifica tu cuenta",
-        html: `
-        <body>
-        <h1>Bienvenido a Slack</h1>
-        <p>Necesitamos verificar este correo electronico</p>
-        <a href="${verify_link}">Click aqui para verificar tu cuenta</a>
-        </body>
-        `
-    })
+    await mailer_transporter.sendMail(
+        {
+            to: email,
+            from: ENVIRONMENT.GMAIL_USER,
+            subject: "Verifica tu cuenta",
+            html: verificationEmailTemplate(verification_email_url)
+        }
+    )
 }
 
 /* ==================== REGISTRO ==================== */
@@ -85,8 +89,20 @@ export async function registerUser(username, email, password) {
     }
 
     const password_hash = await generateHash(password)
-    await user_repository.create(trimmed_username, trimmed_email, password_hash)
-    await sendVerificationEmail(trimmed_email)
+    const user_created = await user_repository.create(trimmed_username, trimmed_email, password_hash)
+
+    /*
+    Si el mail falla, borramos el usuario recien creado.
+    Sin esto quedaba una cuenta que no podia iniciar sesion (email sin verificar)
+    y el registro devolvia 500 igual.
+    */
+    try {
+        await sendVerificationEmail(trimmed_email)
+    } catch (error) {
+        await user_repository.deleteById(user_created._id)
+        console.error("[registerUser] Error enviando el mail de verificacion:", error)
+        throw new ServerError("No se pudo enviar el correo de verificación, intenta nuevamente", 500)
+    }
 }
 
 /* ==================== LOGIN ==================== */
@@ -105,7 +121,7 @@ export async function loginUser(email, password) {
         throw new ServerError("Email is incorrect", 400)
     }
 
-    const user = await user_repository.getByEmail(trimmed_email)
+    const user = await user_repository.getByEmailWithPassword(trimmed_email)
     if (!user) {
         throw new ServerError("Invalid email or password", 401)
     }
@@ -127,7 +143,13 @@ export async function loginUser(email, password) {
     }
 
     const auth_token = jwt.sign(
-        { id: user._id, name: user.nombre, email: user.email, purpose: "auth" },
+        {
+            id: user._id,
+            name: user.nombre,
+            email: user.email,
+            purpose: "auth",
+            token_version: user.token_version ?? 0
+        },
         ENVIRONMENT.JWT_SECRET_KEY,
         { expiresIn: "1d" }
     )
@@ -155,7 +177,7 @@ export async function verifyUserEmail(token) {
         throw error
     }
 
-    if (payload.purpose && payload.purpose !== "email_verification") {
+    if (payload.purpose !== "email_verification") {
         throw new ServerError("Token de verificación inválido", 400)
     }
 
@@ -221,45 +243,42 @@ export async function requestPasswordReset(email) {
         throw new ServerError("Email is required", 400)
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    const trimmed_email = email.trim()
+
+    if (!EMAIL_REGEX.test(trimmed_email)) {
         throw new ServerError("Email is incorrect", 400)
     }
 
-    const user = await user_repository.getByEmail(email)
+    const user = await user_repository.getByEmail(trimmed_email)
 
     if (!user || !user.activo) {
         return { email_sent: false }
     }
 
-    const reset_token = jwt.sign(
-        { id: user._id, email: user.email, purpose: "password_reset" },
+    const frontend_url = getFrontendBaseUrl()
+
+    const reset_password_token = jwt.sign(
+        {
+            id: user._id,
+            email: user.email,
+            purpose: "password_reset",
+            token_version: user.token_version ?? 0
+        },
         ENVIRONMENT.JWT_SECRET_KEY,
         { expiresIn: RESET_TOKEN_EXPIRATION }
     )
 
-    const frontend_url = (ENVIRONMENT.URL_FRONTEND || "").replace(/\/$/, "")
-    const reset_link = `${frontend_url}/reset-password?reset_token=${encodeURIComponent(reset_token)}`
+    const reset_password_url =
+        `${frontend_url}/reset-password?reset_token=${encodeURIComponent(reset_password_token)}`
 
-    try {
-        await mailer_transporter.sendMail({
+    await mailer_transporter.sendMail(
+        {
             to: user.email,
             from: ENVIRONMENT.GMAIL_USER,
-            subject: "Restablecé tu contraseña",
-            html: `
-            <body>
-            <h1>Restablecé tu contraseña</h1>
-            <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta.</p>
-            <a href="${reset_link}">Click aquí para crear una nueva contraseña</a>
-            <p>Este enlace expira en 1 hora. Si no solicitaste este cambio, ignorá este correo.</p>
-            </body>
-            `
-        })
-    } catch (error) {
-        console.error("[requestPasswordReset] Error enviando el mail:", error)
-        return { email_sent: false }
-    }
-
-    return { email_sent: true }
+            subject: "Restablece tu contrasena",
+            html: resetPasswordEmailTemplate(reset_password_url)
+        }
+    )
 }
 
 export async function resetPassword(reset_token, new_password) {
@@ -300,6 +319,14 @@ export async function resetPassword(reset_token, new_password) {
 
     if (!user || user.email !== token_payload.email) {
         throw new ServerError("Token de restablecimiento inválido", 400)
+    }
+
+    /*
+    El token es de un solo uso: al restablecer la contraseña se incrementa
+    token_version, asi que reutilizar el mismo link deja de funcionar.
+    */
+    if ((token_payload.token_version ?? 0) !== (user.token_version ?? 0)) {
+        throw new ServerError("El enlace de restablecimiento ya fue utilizado", 400)
     }
 
     if (!user.activo) {

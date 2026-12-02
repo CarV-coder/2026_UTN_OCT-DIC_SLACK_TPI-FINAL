@@ -10,6 +10,7 @@ import {
 
 const auth_router = express.Router()
 
+
 auth_router.post(
     "/register",
     register
@@ -26,12 +27,17 @@ auth_router.get(
 )
 
 auth_router.get(
-    "/verify-email/:email/resend",
+    "/verify-email/resend/:email",
     resendVerificationEmail
 )
 
 auth_router.post(
     "/verify-email/resend",
+    resendVerificationEmail
+)
+
+auth_router.post(
+    "/verify-email/resend/:email",
     resendVerificationEmail
 )
 

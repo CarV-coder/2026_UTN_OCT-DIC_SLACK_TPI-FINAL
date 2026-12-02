@@ -6,6 +6,7 @@ import user_router from "./routes/user.router.js"
 import workspace_router from "./routes/workspace.router.js"
 import cors from "cors"
 import ENVIRONMENT from "./config/environment.config.js"
+import ServerError from "./utils/error.util.js"
 
 const PORT = ENVIRONMENT.PORT
 const app = express()
@@ -13,13 +14,39 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
+/*
+Aseguramos la conexion a MongoDB en cada request.
+connectMongoDB() es idempotente (reutiliza la conexion ya abierta),
+asi funciona tanto en local como en serverless (Vercel).
+*/
+app.use(async (request, response, next) => {
+    try {
+        await connectMongoDB()
+        next()
+    } catch (error) {
+        next(error)
+    }
+})
+
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
 app.use('/api/workspaces', workspace_router)
+
+// 404 en JSON para rutas que no existen
+app.use((request, response) => {
+    return response.status(404).send({
+        ok: false,
+        status: 404,
+        message: 'Ruta no encontrada'
+    })
+})
+
 app.use(errorHandlerMiddleware)
 
-// Conectar a MongoDB una sola vez antes de levantar el servidor
-await connectMongoDB()
+/*
+En Vercel no hay que llamar a listen(): la plataforma importa la app
+y la ejecuta como handler. En local si levantamos el servidor.
+*/
 app.listen(
     PORT,
     () => {

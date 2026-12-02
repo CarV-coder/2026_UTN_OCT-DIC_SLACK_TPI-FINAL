@@ -17,11 +17,23 @@ class DirectMessageRepository {
         return await DirectMessage.findByIdAndDelete(message_id)
     }
 
+    async deleteAllByMemberIds(member_ids) {
+        if (!member_ids || member_ids.length === 0) {
+            return { deletedCount: 0 }
+        }
+        return await DirectMessage.deleteMany({
+            $or: [
+                { fk_id_emisor: { $in: member_ids } },
+                { fk_id_receptor: { $in: member_ids } }
+            ]
+        })
+    }
+
     async updateDirectMessage(message_id, content) {
         return await DirectMessage.findByIdAndUpdate(
             message_id,
             { contenido: content },
-            { new: true }
+            { returnDocument: 'after' }
         )
     }
 

@@ -10,7 +10,7 @@ const workspaceSchema = new mongoose.Schema(
         description: {
             type: String,
             maxlength: 255,
-            trim: true   
+            trim: true
         },
         fecha_creacion: {
             type: Date,
@@ -18,7 +18,7 @@ const workspaceSchema = new mongoose.Schema(
         }
     }
 );
-export const WORKSPACE_COLLECTION_NAME = 'EspacioTrabajo'
+export const WORKSPACE_COLLECTION_NAME = 'EspaciosTrabajo'
 const Workspace = mongoose.model(WORKSPACE_COLLECTION_NAME, workspaceSchema);
 
 export default Workspace;

@@ -25,6 +25,30 @@ function errorHandlerMiddleware(error, request, response, next) {
         )
     }
 
+    if (error.name === 'ValidationError') {
+        const message = Object.values(error.errors || {})
+            .map((err) => err.message)
+            .join(', ') || 'Datos inválidos'
+
+        return response.status(400).send(
+            {
+                ok: false,
+                status: 400,
+                message
+            }
+        )
+    }
+
+    if (error.code === 11000) {
+        return response.status(409).send(
+            {
+                ok: false,
+                status: 409,
+                message: 'Ya existe un registro con esos datos'
+            }
+        )
+    }
+
     //Es un error inesperado
     console.log('[Middleware de Error]:', error)
     //Error generico

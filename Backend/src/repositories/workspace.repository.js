@@ -6,7 +6,7 @@ class WorkspaceRepository {
         const workspace_created = await Workspace.create({ nombre: name, description: description })
         return workspace_created
     }
-    
+
     async getById(workspace_id) {
         return await Workspace.findById(workspace_id)
     }
@@ -16,7 +16,7 @@ class WorkspaceRepository {
     }
 
     async updateById(workspace_id, update_data) {
-        return await Workspace.findByIdAndUpdate(workspace_id, update_data, { new: true })
+        return await Workspace.findByIdAndUpdate(workspace_id, update_data, { returnDocument: 'after' })
     }
 }
 

@@ -1,4 +1,5 @@
 import channel_repository from "../repositories/channel.repository.js"
+import directMessage_repository from "../repositories/directMessage.repository.js"
 import member_repository from "../repositories/member.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
 import workspace_repository from "../repositories/workspace.repository.js"
@@ -48,12 +49,18 @@ export async function createWorkspace(user_id, { name, description }) {
     )
 
     const workspace_created = await workspace_repository.createWorkspace(nombre, valid_description)
-    const owner_membership = await member_repository.create(
-        user_id,
-        workspace_created._id,
-        "owner",
-        true
-    )
+    let owner_membership
+    try {
+        owner_membership = await member_repository.create(
+            user_id,
+            workspace_created._id,
+            "owner",
+            true
+        )
+    } catch (error) {
+        await workspace_repository.deleteById(workspace_created._id)
+        throw error
+    }
 
     return {
         workspace_created,
@@ -81,10 +88,15 @@ export async function updateWorkspace(workspace_id, { name, description }) {
 }
 
 export async function deleteWorkspace(workspace_id) {
-    const channels = await channel_repository.getAllChannelsByWorkspaceId(workspace_id)
-    await Promise.all(
-        channels.map((channel) => messageChannel_repository.deleteAllByChannelId(channel._id))
-    )
+    const [channels, member_ids] = await Promise.all([
+        channel_repository.getAllChannelsByWorkspaceId(workspace_id),
+        member_repository.getAllIdsByWorkspaceId(workspace_id)
+    ])
+
+    await Promise.all([
+        ...channels.map((channel) => messageChannel_repository.deleteAllByChannelId(channel._id)),
+        directMessage_repository.deleteAllByMemberIds(member_ids)
+    ])
 
     await channel_repository.deleteAllByWorkspaceId(workspace_id)
     await member_repository.deleteAllByWorkspaceId(workspace_id)

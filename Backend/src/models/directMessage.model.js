@@ -25,7 +25,7 @@ const directMessageSchema = new mongoose.Schema(
     }
 )
 
-export const DIRECT_MESSAGE_COLLECTION_NAME = "direct_messages"
+export const DIRECT_MESSAGE_COLLECTION_NAME = "MensajeDirecto"
 const DirectMessage = mongoose.model(DIRECT_MESSAGE_COLLECTION_NAME, directMessageSchema)
 
 export default DirectMessage

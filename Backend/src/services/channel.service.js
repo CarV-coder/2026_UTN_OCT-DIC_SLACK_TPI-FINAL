@@ -4,6 +4,7 @@ import messageChannel_repository from "../repositories/messageChannel.repository
 import ServerError from "../utils/error.util.js"
 
 const MAX_CHANNEL_DESCRIPTION_LENGTH = 500
+const MAX_CHANNEL_NAME_LENGTH = 30
 
 function validateChannelFields({ name, description }, { requireName = false } = {}) {
     const update_data = {}
@@ -12,7 +13,14 @@ function validateChannelFields({ name, description }, { requireName = false } = 
         if (!name || typeof name !== "string" || !name.trim()) {
             throw new ServerError("El nombre del canal es requerido", 400)
         }
-        update_data.name = name.trim()
+        const trimmed_name = name.trim()
+        if (trimmed_name.length > MAX_CHANNEL_NAME_LENGTH) {
+            throw new ServerError(
+                `El nombre del canal no puede superar los ${MAX_CHANNEL_NAME_LENGTH} caracteres`,
+                400
+            )
+        }
+        update_data.name = trimmed_name
     }
 
     if (description !== undefined) {

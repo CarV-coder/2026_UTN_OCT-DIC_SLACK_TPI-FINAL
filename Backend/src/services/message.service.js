@@ -23,7 +23,7 @@ function validateMessageContent(contenido) {
     return trimmed_content
 }
 
-async function getValidReceiverMember(workspace_id, receiver_member_id) {
+async function getValidReceiverMember(workspace_id, receiver_member_id, { requireActive = true } = {}) {
     if (!mongoose.Types.ObjectId.isValid(receiver_member_id)) {
         throw new ServerError("Receiver member id inválido", 400)
     }
@@ -31,6 +31,10 @@ async function getValidReceiverMember(workspace_id, receiver_member_id) {
     const receiver = await member_repository.getById(receiver_member_id)
     if (!receiver || String(receiver.fk_id_espacio_trabajo) !== String(workspace_id)) {
         throw new ServerError("Miembro receptor no encontrado en este workspace", 404)
+    }
+
+    if (requireActive && !receiver.activo) {
+        throw new ServerError("El miembro receptor ya no pertenece a este workspace", 400)
     }
 
     if (receiver.invitacion_aceptada === false) {
@@ -70,7 +74,7 @@ async function getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_
     }
 
     const receiver = await member_repository.getById(message.fk_id_receptor)
-    if (!receiver || String(receiver.fk_id_espacio_trabajo) !== String(workspace_id)) {
+    if (receiver && String(receiver.fk_id_espacio_trabajo) !== String(workspace_id)) {
         throw new ServerError("Mensaje directo no pertenece a este workspace", 404)
     }
 
@@ -148,7 +152,7 @@ export async function sendDirectMessage(
 }
 
 export async function getDirectMessages(workspace_id, sender_member_id, receiver_member_id) {
-    await getValidReceiverMember(workspace_id, receiver_member_id)
+    await getValidReceiverMember(workspace_id, receiver_member_id, { requireActive: false })
     return await directMessage_repository.getAllMessagesBetweenMembers(
         sender_member_id,
         receiver_member_id

@@ -1,4 +1,5 @@
 import Channel from "../models/channel.model.js"
+import { escapeRegex } from "../utils/regex.util.js"
 
 class ChannelRepository {
     async createChannel(name, description, workspace_id) {
@@ -15,7 +16,10 @@ class ChannelRepository {
 
     async getByNameAndWorkspaceId(name, workspace_id) {
         return await Channel.findOne({
-            name,
+            name: {
+                $regex: `^${escapeRegex(name)}$`,
+                $options: 'i'
+            },
             fk_id_espacio_trabajo: workspace_id
         })
     }
@@ -32,7 +36,7 @@ class ChannelRepository {
         return await Channel.findByIdAndUpdate(
             channel_id,
             update_data,
-            { new: true } //Hace que te devuelva el canal actualizado
+            { returnDocument: 'after' }
         )
     }
 
@@ -43,7 +47,7 @@ class ChannelRepository {
     async getBySearchTerm(term, workspace_id) {
         const filter = {
             name: {
-                $regex: term,
+                $regex: escapeRegex(term),
                 $options: 'i'
             }
         }

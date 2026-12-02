@@ -4,7 +4,8 @@ import { WORKSPACE_COLLECTION_NAME } from './workspace.model.js'
 const channelSchema = new mongoose.Schema(
     {
         name: {
-            type: String,  
+            type: String,
+            maxlength: 30,
             required: true,
         },
         description: {
@@ -22,6 +23,11 @@ const channelSchema = new mongoose.Schema(
             ref: WORKSPACE_COLLECTION_NAME
         }
     }
+)
+
+channelSchema.index(
+    { fk_id_espacio_trabajo: 1, name: 1 },
+    { unique: true, collation: { locale: 'en', strength: 2 } }
 )
 
 export const CHANNEL_COLLECTION_NAME = 'Canal'

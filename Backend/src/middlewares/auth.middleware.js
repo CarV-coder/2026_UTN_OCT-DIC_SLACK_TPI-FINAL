@@ -1,9 +1,10 @@
 import jwt from 'jsonwebtoken'
 import ENVIRONMENT from '../config/environment.config.js'
+import user_repository from '../repositories/user.repository.js'
 import ServerError from '../utils/error.util.js'
 
-function authMiddleware (request, response, next){
-    try{
+async function authMiddleware(request, response, next) {
+    try {
         /* 
         Cuando un usuario haga alguna operacion que necesite auth:
             - Crear un espacio de trabajo
@@ -12,54 +13,73 @@ function authMiddleware (request, response, next){
         Vamos a recibir de los headers de la consulta el auth_token, lo solemos esperar en un header llamado authorization pero podes cambiarlo
         */
         const auth_header = request.headers.authorization //'Bearer token_value'
-        if(!auth_header){
-            throw new ServerError('Auth header is requered', 400)
-        }
-    
-        //auth_header.split(' ') = ['Bearer', 'token_value']
-        const auth_token = auth_header.split(' ')[1] //token_value
-        if(!auth_token){
-            throw new ServerError('Auth header is malformed', 400)
+        if (!auth_header) {
+            throw new ServerError('Auth header es requerido', 401)
         }
 
-    
+        //auth_header.split(' ') = ['Bearer', 'token_value']
+        const [auth_scheme, auth_token] = auth_header.split(' ')
+        if (!auth_token || auth_scheme.toLowerCase() !== 'bearer') {
+            throw new ServerError('Auth header malformado', 400)
+        }
+
+
         //Verificamos la firma, para ver si coinciden (Si esto falla lanza error)
         //Si todo sale bien podemos leer el contenido que dejamos en ese token
-        const {id, name, email, purpose} = jwt.verify(auth_token, ENVIRONMENT.JWT_SECRET_KEY)
-        
+        const payload = jwt.verify(auth_token, ENVIRONMENT.JWT_SECRET_KEY)
+
         //Solo aceptamos tokens emitidos para iniciar sesion.
         //Asi un token de verificacion de email o de reseteo no sirve como credencial.
-        if(purpose !== 'auth'){
+        if (payload.purpose !== 'auth') {
             throw new ServerError('Auth token is invalid!', 401)
+        }
+
+        if (!payload.id) {
+            throw new ServerError('Auth token is invalid!', 401)
+        }
+
+        /*
+        Revisamos que el usuario siga activo y que el token siga vigente.
+        Al cambiar la contraseña se incrementa token_version, por lo que
+        cualquier token emitido antes deja de ser valido.
+        */
+        const auth_state = await user_repository.getAuthStateById(payload.id)
+
+        if (!auth_state || auth_state.activo === false) {
+            throw new ServerError('Usuario no encontrado o desactivado', 401)
+        }
+
+        if ((payload.token_version ?? 0) !== (auth_state.token_version ?? 0)) {
+            throw new ServerError('La sesión expiró, inicia sesión nuevamente', 401)
         }
 
         //Mutamos la request para que ahora guarde dentro de la nueva propiedad user los datos de la credencial
         request.user = {
-            id: id,
-            name: name,
-            email: email
+            id: payload.id,
+            name: payload.name,
+            email: payload.email
         }
 
         //Que vaya al sig middleware/controlador
         next()
     }
-    catch(error){
+    catch (error) {
         //Si hubo algun fallo al verificar el token
-        if(
+        if (
             error instanceof jwt.JsonWebTokenError //Falla verificacion o esta mal escrito
-            || 
+            ||
             error instanceof jwt.NotBeforeError //Es un token del futuro
             ||
             error instanceof jwt.TokenExpiredError //Es un token expirado
-        ){
+        ) {
             return response.status(401).send({
-                ok:false,
+                ok: false,
                 status: 401,
                 message: 'Auth token is invalid!'
             })
         }
-        
-        if(error.status){
+
+        if (error.status) {
             return response.status(error.status).send(
                 {
                     ok: false,
