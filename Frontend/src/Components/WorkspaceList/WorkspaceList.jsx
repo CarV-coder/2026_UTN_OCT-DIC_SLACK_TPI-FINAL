@@ -21,13 +21,14 @@ function getMemberColor(member_name) {
 }
 
 export default function WorkspaceList() {
-
     const {
-        workspaces_error, 
-        workspaces_loading, 
-        workspaces_response, 
+        workspaces_error,
+        workspaces_loading,
+        workspaces_response,
         reloadWorkspaces
     } = useWorkspaceList()
+
+    const workspaces = workspaces_response?.data?.workspaces || []
 
     return (
         <div className='workspace-list-card'>
@@ -36,31 +37,39 @@ export default function WorkspaceList() {
             </div>
 
             <div className='workspace-list-body'>
-                {workspaces_loading && <span className='workspace-list-message'>Cargando...</span>}
+                {workspaces_loading && (
+                    <span className='workspace-list-message'>Cargando espacios de trabajo...</span>
+                )}
 
                 {!workspaces_loading && workspaces_error && (
                     <div className='workspace-list-message'>
                         <span className='error-text'>Error: {workspaces_error}</span>
-                        <button onClick={reloadWorkspaces}> Recargar </button>
+                        <button type='button' className='workspace-reload-btn' onClick={reloadWorkspaces}>
+                            Recargar
+                        </button>
                     </div>
                 )}
 
                 {!workspaces_loading && !workspaces_error && !workspaces_response && (
                     <div className='workspace-list-message'>
-                        <span className='error-text'>Error: Ocurrio un problema al obtener la lista de espacios de trabajo</span>
-                        <button onClick={reloadWorkspaces}> Recargar </button>
+                        <span className='error-text'>
+                            Error: Ocurrió un problema al obtener la lista de espacios de trabajo
+                        </span>
+                        <button type='button' className='workspace-reload-btn' onClick={reloadWorkspaces}>
+                            Recargar
+                        </button>
                     </div>
                 )}
 
-                {!workspaces_loading && !workspaces_error && workspaces_response && workspaces_response.data.workspaces.length === 0 && (
-                    <p className='workspace-list-message'>Aún no creaste ningún espacio de trabajo</p>
+                {!workspaces_loading && !workspaces_error && workspaces_response && workspaces.length === 0 && (
+                    <p className='workspace-list-message'>Aún no pertenecés a ningún espacio de trabajo</p>
                 )}
 
-                {!workspaces_loading && !workspaces_error && workspaces_response && workspaces_response.data.workspaces.length > 0 && (
+                {!workspaces_loading && !workspaces_error && workspaces_response && workspaces.length > 0 && (
                     <>
                         <h3 className='workspace-list-section-title'>Listo para comenzar</h3>
                         <ul className='workspace-list-items'>
-                            {workspaces_response.data.workspaces.map((workspace) => (
+                            {workspaces.map((workspace) => (
                                 <li key={workspace.workspace_id}>
                                     <Link
                                         className='workspace-item'
@@ -73,7 +82,17 @@ export default function WorkspaceList() {
                                         />
 
                                         <div className='workspace-item-info'>
-                                            <span className='workspace-item-name'>{workspace.workspace_nombre}</span>
+                                            <span className='workspace-item-name'>
+                                                {workspace.workspace_nombre}
+                                                {workspace.member_rol && (
+                                                    <span className='workspace-item-role'>{workspace.member_rol}</span>
+                                                )}
+                                            </span>
+                                            {workspace.workspace_description && (
+                                                <span className='workspace-item-desc'>
+                                                    {workspace.workspace_description}
+                                                </span>
+                                            )}
                                             {workspace.members && (
                                                 <span className='workspace-item-members'>
                                                     {workspace.members.map((member) => (
@@ -96,7 +115,7 @@ export default function WorkspaceList() {
                                         </div>
 
                                         <span className='workspace-item-arrow' aria-hidden='true'>
-                                            <FaArrowRight/>
+                                            <FaArrowRight />
                                         </span>
                                     </Link>
                                 </li>
@@ -107,7 +126,9 @@ export default function WorkspaceList() {
             </div>
 
             <div className='workspace-list-footer'>
-                <Link className='workspace-list-footer-link' to='/workspaces/new'>Crea un nuevo espacio de trabajo</Link>
+                <Link className='workspace-list-footer-link' to='/workspaces/new'>
+                    Crea un nuevo espacio de trabajo
+                </Link>
                 <span className='workspace-list-footer-help'>
                     ¿No puedes ver tu espacio de trabajo? <Link to='/login'>Prueba con otro correo electrónico</Link>
                 </span>

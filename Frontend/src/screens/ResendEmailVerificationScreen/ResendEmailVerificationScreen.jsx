@@ -20,7 +20,7 @@ function ResendEmailVerificationScreen() {
   async function handleSubmit(event) {
     event.preventDefault()
     sendRequest(
-      () => resendEmailVerification(formState.email)
+      (signal) => resendEmailVerification(formState.email, signal)
     )
   }
 

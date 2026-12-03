@@ -1,19 +1,34 @@
-import React from 'react'
-import { Outlet, Navigate} from 'react-router'
+import React, { useEffect, useState } from 'react'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+import { isAuthTokenValid, removeAuthToken } from '../utils/authToken'
 
 export default function AuthMiddleware() {
-    const auth_token = localStorage.getItem('auth_token')
-    /* 
-    Obtengo el token de auth
-    Si existe sigue su ruta normal
-    Sino redirecciona a login
-    */
+    const location = useLocation()
+    const navigate = useNavigate()
+    const [isAuthenticated, setIsAuthenticated] = useState(() => isAuthTokenValid())
 
-    if(auth_token){
-        return <Outlet/>
+    useEffect(() => {
+        const valid = isAuthTokenValid()
+        if (!valid) {
+            removeAuthToken()
+        }
+        setIsAuthenticated(valid)
+    }, [location.pathname])
+
+    useEffect(() => {
+        function handleUnauthorized() {
+            removeAuthToken()
+            setIsAuthenticated(false)
+            navigate('/login', { replace: true, state: { from: location } })
+        }
+
+        window.addEventListener('auth:unauthorized', handleUnauthorized)
+        return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
+    }, [navigate, location])
+
+    if (isAuthenticated) {
+        return <Outlet />
     }
-    else{
-        return <Navigate to={'/login'}/>
-    }
-   
+
+    return <Navigate to='/login' replace state={{ from: location }} />
 }

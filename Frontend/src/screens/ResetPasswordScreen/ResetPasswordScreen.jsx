@@ -35,7 +35,7 @@ function ResetPasswordScreen() {
 
     setConfirmationError(null)
     sendRequest(
-      () => resetPassword(reset_token, formState.password)
+      (signal) => resetPassword(reset_token, formState.password, signal)
     )
   }
 

@@ -88,12 +88,55 @@ tarjeta con header, filas de workspaces con avatar, iniciales de miembros y flec
 }
 
 .workspace-item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   font-weight: 800;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.workspace-item-role {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: rgba(72, 26, 84, 0.1);
+  color: var(--brand);
+}
+
+.workspace-item-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error-text {
+  color: var(--error-color);
+  font-weight: 600;
+}
+
+.workspace-reload-btn {
+  align-self: center;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-reload-btn:hover {
+  background-color: var(--brand-dark);
 }
 
 /* Fila de iniciales de miembros + contador */

@@ -1,5 +1,5 @@
-import React from 'react'
-import { useNavigate } from 'react-router'
+import React, { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { createWorkspace } from '../../services/workspaceService'
@@ -8,24 +8,39 @@ import TextArea from '../../Components/Form/TextArea'
 import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
 
-const DESCRIPTION_MAX_LENGTH = 1000
+const NAME_MAX_LENGTH = 30
+const DESCRIPTION_MAX_LENGTH = 255
 
 function CreateWorkspaceScreen() {
   const initial_state = { name: '', description: '' }
   const { formState, handleChangeInput } = useForm(initial_state)
   const { loading, response, error, sendRequest } = useRequest()
+  const [validationError, setValidationError] = useState(null)
   const navigate = useNavigate()
 
   async function handleSubmit(event) {
     event.preventDefault()
-    sendRequest(
-      async () => {
-        const res = await createWorkspace(formState.name, formState.description)
-        navigate('/home')
-        return res
-      }
+
+    if (!formState.name.trim()) {
+      setValidationError('El nombre del workspace es requerido')
+      return
+    }
+
+    setValidationError(null)
+    sendRequest((signal) =>
+      createWorkspace(formState.name, formState.description, signal)
     )
   }
+
+  useEffect(() => {
+    const createdId = response?.data?.workspace_created?._id
+    if (createdId) {
+      const timeout = setTimeout(() => {
+        navigate(`/workspace/${createdId}`, { replace: true })
+      }, 600)
+      return () => clearTimeout(timeout)
+    }
+  }, [response, navigate])
 
   return (
     <div className='form-screen'>
@@ -50,6 +65,8 @@ function CreateWorkspaceScreen() {
             value={formState.name}
             onChange={handleChangeInput}
             autoComplete='off'
+            maxLength={NAME_MAX_LENGTH}
+            required
           />
           <TextArea
             name='description'
@@ -59,22 +76,17 @@ function CreateWorkspaceScreen() {
             maxLength={DESCRIPTION_MAX_LENGTH}
             rows={4}
           />
-          {
-            error
-            &&
-            !loading
-            &&
-            <Alert type='error'>{error}</Alert>
-          }
+          {(validationError || (error && !loading)) && (
+            <Alert type='error'>{validationError || error}</Alert>
+          )}
           <FormButton loading={loading} loadingText='Creando…'>Crear espacio de trabajo</FormButton>
-          {
-            response
-            &&
-            !loading
-            &&
-            <Alert type='success'>Espacio de trabajo creado correctamente</Alert>
-          }
+          {response && !loading && (
+            <Alert type='success'>Espacio de trabajo creado correctamente. Entrando…</Alert>
+          )}
         </form>
+        <p className='form-footer'>
+          <Link to='/home'>Volver a mis espacios de trabajo</Link>
+        </p>
       </div>
     </div>
   )

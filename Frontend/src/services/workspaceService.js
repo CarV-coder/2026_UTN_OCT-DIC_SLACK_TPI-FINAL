@@ -1,83 +1,56 @@
-const API_URL = import.meta.env.VITE_APP_URL_BACKEND
+import { apiRequest } from './apiClient'
 
-export async function getAllWorkspaces(){
-    const auth_token = localStorage.getItem('auth_token')
-    const response_http = await fetch(
-            API_URL + '/api/workspaces',
-            {
-                method: 'GET',
-                headers: {
-                    'Authorization': `bearer ${auth_token}`
-                }
-            }
-        )
-    const response_body = await response_http.json()
-
-    if(!response_body.ok){
-        throw new Error(response_body.message)
-    }
-
-    return response_body
+export async function getAllWorkspaces(signal) {
+  return apiRequest('/api/workspaces', {
+    method: 'GET',
+    signal
+  })
 }
 
-export async function getWorkspaceById(workspace_id){
-    const auth_token = localStorage.getItem('auth_token')
-    const response_http = await fetch(
-            API_URL + `/api/workspaces/${workspace_id}`,
-            {
-                method: 'GET',
-                headers: {
-                    'Authorization': `bearer ${auth_token}`
-                }
-            }
-        )
-    const response_body = await response_http.json()
-
-    if(!response_body.ok){
-        throw new Error(response_body.message)
-    }
-
-    return response_body
+export async function getWorkspaceById(workspace_id, signal) {
+  return apiRequest(`/api/workspaces/${encodeURIComponent(workspace_id)}`, {
+    method: 'GET',
+    signal
+  })
 }
 
-export async function getWorkspaceMembers(workspace_id){
-    const auth_token = localStorage.getItem('auth_token')
-    const response_http = await fetch(
-            API_URL + `/api/workspaces/${workspace_id}/members`,
-            {
-                method: 'GET',
-                headers: {
-                    'Authorization': `bearer ${auth_token}`
-                }
-            }
-        )
-    const response_body = await response_http.json()
-
-    if(!response_body.ok){
-        throw new Error(response_body.message)
+export async function createWorkspace(name, description, signal) {
+  return apiRequest('/api/workspaces', {
+    method: 'POST',
+    signal,
+    body: {
+      name: name.trim(),
+      description: description?.trim() ?? ''
     }
-
-    return response_body
+  })
 }
 
-export async function createWorkspace(name, description){
-    const auth_token = localStorage.getItem('auth_token')
-    const response_http = await fetch(
-            API_URL + '/api/workspaces',
-            {
-                method: 'POST',
-                headers: {
-                    'Authorization': `bearer ${auth_token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ name, description })
-            }
-        )
-    const response_body = await response_http.json()
+export async function updateWorkspace(workspace_id, { name, description }, signal) {
+  const payload = {}
+  if (name !== undefined) {
+    payload.name = name.trim()
+  }
+  if (description !== undefined) {
+    payload.description = description.trim()
+  }
 
-    if(!response_body.ok){
-        throw new Error(response_body.message)
-    }
+  return apiRequest(`/api/workspaces/${encodeURIComponent(workspace_id)}`, {
+    method: 'PUT',
+    signal,
+    body: payload
+  })
+}
 
-    return response_body
+export async function deleteWorkspace(workspace_id, signal) {
+  return apiRequest(`/api/workspaces/${encodeURIComponent(workspace_id)}`, {
+    method: 'DELETE',
+    signal
+  })
+}
+
+export async function getWorkspaceMembers(workspace_id, signal) {
+  return apiRequest(`/api/workspaces/${encodeURIComponent(workspace_id)}/members`, {
+    method: 'GET',
+    signal
+  })
 }

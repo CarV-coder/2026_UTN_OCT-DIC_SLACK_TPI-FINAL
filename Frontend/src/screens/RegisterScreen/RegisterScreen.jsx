@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
@@ -9,15 +9,30 @@ import Alert from '../../Components/Alert/Alert'
 
 function RegisterScreen() {
   const initial_state = { name: '', email: '', password: '' }
-  const { formState, handleChangeInput } = useForm(initial_state)
+  const { formState, handleChangeInput, resetForm } = useForm(initial_state)
   const { loading, response, error, sendRequest } = useRequest()
+  const [validationError, setValidationError] = useState(null)
 
   async function handleSubmit(event) {
     event.preventDefault()
-    sendRequest(
-      () => register(formState.name, formState.email, formState.password)
+
+    if (!formState.name.trim() || !formState.email.trim() || !formState.password) {
+      setValidationError('Todos los campos son obligatorios')
+      return
+    }
+
+    if (formState.password.length < 8) {
+      setValidationError('La contraseña debe tener al menos 8 caracteres')
+      return
+    }
+
+    setValidationError(null)
+    const res = await sendRequest((signal) =>
+      register(formState.name, formState.email, formState.password, signal)
     )
-    console.log('Usuario intenta registrarse', formState)
+    if (res) {
+      resetForm()
+    }
   }
 
   return (
@@ -40,6 +55,8 @@ function RegisterScreen() {
             value={formState.name}
             onChange={handleChangeInput}
             autoComplete='name'
+            maxLength={50}
+            required
           />
           <TextField
             name='email'
@@ -48,6 +65,8 @@ function RegisterScreen() {
             value={formState.email}
             onChange={handleChangeInput}
             autoComplete='email'
+            maxLength={50}
+            required
           />
           <TextField
             name='password'
@@ -56,25 +75,18 @@ function RegisterScreen() {
             value={formState.password}
             onChange={handleChangeInput}
             autoComplete='new-password'
+            minLength={8}
+            required
           />
-          {
-            error
-            &&
-            !loading
-            &&
-            <Alert type='error'>{error}</Alert>
-          }
+          {(validationError || (error && !loading)) && (
+            <Alert type='error'>{validationError || error}</Alert>
+          )}
           <FormButton loading={loading} loadingText='Registrando…'>Registrarse</FormButton>
-          {
-            response
-            &&
-            !loading
-            &&
+          {response && !loading && (
             <Alert type='success'>
-              Registro exitoso, revisa tu correo electronico para verificar la
-              cuenta
+              Registro exitoso, revisá tu correo electrónico para verificar la cuenta.
             </Alert>
-          }
+          )}
         </form>
         <p className='form-footer'>
           ¿Ya tenés cuenta? <Link to='/login'>Inicia sesión</Link>

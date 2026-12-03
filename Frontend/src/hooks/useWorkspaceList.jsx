@@ -1,26 +1,17 @@
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
 import useRequest from "./useRequest"
 import { getAllWorkspaces } from "../services/workspaceService"
 
-function useWorkspaceList (){
+function useWorkspaceList() {
     const { response, error, loading, sendRequest } = useRequest()
 
-    //Con este efecto me aseguro que sendrequest se ejecute una sola vez, cuando el componente que use este hook se monte
-    useEffect(
-        () => {
-            sendRequest(
-                () => getAllWorkspaces()
-            )
-        },
-        []
-    )
-    
-    function reloadWorkspaces() {
-        sendRequest(
-            () => getAllWorkspaces()
-        )
-    }
+    const reloadWorkspaces = useCallback(() => {
+        return sendRequest((signal) => getAllWorkspaces(signal))
+    }, [sendRequest])
 
+    useEffect(() => {
+        reloadWorkspaces()
+    }, [reloadWorkspaces])
 
     return {
         workspaces_response: response,

@@ -21,7 +21,7 @@ function ForgotPasswordScreen() {
   async function handleSubmit(event) {
     event.preventDefault()
     sendRequest(
-      () => forgotPassword(formState.email)
+      (signal) => forgotPassword(formState.email, signal)
     )
   }
 
