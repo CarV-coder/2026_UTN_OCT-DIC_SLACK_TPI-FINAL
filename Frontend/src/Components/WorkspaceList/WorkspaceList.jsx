@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
 import { Link } from 'react-router'
 import { FaArrowRight } from 'react-icons/fa6'
@@ -20,7 +21,7 @@ function getMemberColor(member_name) {
     return MEMBER_COLORS[hash]
 }
 
-export default function WorkspaceList() {
+export default function WorkspaceList({ reloadSignal = 0 }) {
     const {
         workspaces_error,
         workspaces_loading,
@@ -29,6 +30,16 @@ export default function WorkspaceList() {
     } = useWorkspaceList()
 
     const workspaces = workspaces_response?.data?.workspaces || []
+
+    /*
+    Permite que el Home pida una recarga desde el botón "Actualizar espacios"
+    sin duplicar el hook ni el estado de la lista.
+    */
+    useEffect(() => {
+        if (reloadSignal > 0) {
+            reloadWorkspaces()
+        }
+    }, [reloadSignal, reloadWorkspaces])
 
     return (
         <div className='workspace-list-card'>
@@ -95,6 +106,7 @@ export default function WorkspaceList() {
                                             className='workspace-item-avatar'
                                             src={WORKSPACE_AVATAR_URL}
                                             alt={`Avatar de ${workspace.workspace_nombre}`}
+                                            loading='lazy'
                                         />
 
                                         <div className='workspace-item-info'>
@@ -142,9 +154,6 @@ export default function WorkspaceList() {
             </div>
 
             <div className='workspace-list-footer'>
-                <Link className='workspace-list-footer-link' to='/workspaces/new'>
-                    Crea un nuevo espacio de trabajo
-                </Link>
                 <span className='workspace-list-footer-help'>
                     ¿No puedes ver tu espacio de trabajo? <Link to='/login'>Prueba con otro correo electrónico</Link>
                 </span>

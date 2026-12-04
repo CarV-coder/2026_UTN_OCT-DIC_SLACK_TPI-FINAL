@@ -1,0 +1,82 @@
+/*
+  ProfileModals.css
+  Detalles visuales de los modales de perfil y desactivación.
+*/
+
+.profile-modal__intro {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.profile-modal__email {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.profile-modal__email strong {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.profile-modal__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  background-color: var(--danger-bg);
+  border: 1px solid rgba(218, 55, 60, 0.28);
+  border-radius: 8px;
+}
+
+.profile-modal__warning svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--danger-ink);
+}
+
+.profile-modal__warning p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #ffb3b5;
+}
+
+/* El botón de guardar comparte fila con "Cancelar". */
+.modal-actions .form-btn {
+  width: auto;
+  min-height: 38px;
+  margin-top: 0;
+  padding: 9px 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions .form-btn,
+  .modal-actions .modal-btn-secondary,
+  .modal-actions .modal-btn-danger {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .profile-modal__intro,
+  .profile-modal__warning p {
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    gap: 8px;
+  }
+}
