@@ -1,8 +1,14 @@
+/*
+  ChannelView.css
+  Cabecera del canal / mensaje directo, estilo Discord.
+*/
+
 .channel-view {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
+  background-color: var(--bg-primary);
 }
 
 .ws-main-header {
@@ -10,35 +16,50 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 20px;
+  min-height: 48px;
+  padding: 0 16px;
+  background-color: var(--bg-primary);
   border-bottom: 1px solid var(--border);
-  background-color: var(--surface);
-  min-height: 62px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
 }
 
 .ws-main-header__info {
-  min-width: 0;
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 }
 
 .ws-main-header__title {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.1rem;
-  font-weight: 800;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--text-primary);
 }
 
+.ws-main-header__title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ws-main-header__hash {
-  font-size: 0.95rem;
-  color: var(--text-muted);
+  flex-shrink: 0;
+  font-size: 20px;
+  color: var(--text-faint);
 }
 
 .ws-main-header__subtitle {
-  font-size: 0.82rem;
-  color: var(--text-muted);
   overflow: hidden;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -46,7 +67,7 @@
 .ws-main-header__actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -54,22 +75,43 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background-color: var(--surface);
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
   color: var(--text-muted);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ws-main-header__btn:hover {
   color: var(--text-primary);
-  border-color: var(--border-strong);
-  background-color: #f8f5f9;
+  background-color: var(--bg-accent);
+}
+
+.ws-main-header__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
 }
 
 .ws-main-header__btn--danger:hover {
-  color: var(--error-color);
-  border-color: rgba(224, 30, 90, 0.4);
+  color: var(--danger-ink);
+  background-color: var(--danger-bg);
+}
+
+@media (max-width: 480px) {
+  .ws-main-header {
+    padding: 0 10px;
+  }
+
+  .ws-main-header__subtitle {
+    display: none;
+  }
+
+  .ws-main-header__btn {
+    width: 30px;
+    height: 30px;
+  }
 }

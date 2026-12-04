@@ -1,0 +1,14 @@
+/*
+  AuthModals.css
+  Ajustes menores para los modales de autenticación (olvido de contraseña
+  y reenvío de verificación). El formulario y los botones reutilizan las
+  clases globales de Form.css y Modal.css.
+*/
+
+.auth-modal__intro {
+  margin-bottom: 16px;
+}
+
+.auth-modal__close {
+  width: 100%;
+}

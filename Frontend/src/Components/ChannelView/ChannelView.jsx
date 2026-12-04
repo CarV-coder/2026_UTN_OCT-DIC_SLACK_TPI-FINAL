@@ -56,7 +56,13 @@ function ChannelView() {
 
   if (channel_loading && !channel) {
     return (
-      <div className='ws-panel-state'>
+      <div
+        className='ws-panel-state ws-panel-state--loading'
+        role='status'
+        aria-live='polite'
+        aria-busy='true'
+      >
+        <span className='spinner spinner--lg' aria-hidden='true'></span>
         <span>Cargando canal…</span>
       </div>
     )
@@ -174,6 +180,9 @@ function ChannelView() {
               onClick={handleConfirmDeleteChannel}
               disabled={deletingChannel}
             >
+              {deletingChannel && (
+                <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
+              )}
               {deletingChannel ? 'Eliminando…' : 'Eliminar canal'}
             </button>
           </div>

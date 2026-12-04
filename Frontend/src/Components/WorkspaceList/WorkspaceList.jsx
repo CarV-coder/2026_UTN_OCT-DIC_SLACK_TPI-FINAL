@@ -38,7 +38,23 @@ export default function WorkspaceList() {
 
             <div className='workspace-list-body'>
                 {workspaces_loading && (
-                    <span className='workspace-list-message'>Cargando espacios de trabajo...</span>
+                    <div
+                        className='workspace-skeletons'
+                        role='status'
+                        aria-live='polite'
+                        aria-busy='true'
+                    >
+                        <span className='sr-only'>Cargando espacios de trabajo…</span>
+                        {[0, 1, 2].map((row) => (
+                            <div className='workspace-skeleton' key={row} aria-hidden='true'>
+                                <span className='skeleton workspace-skeleton__avatar'></span>
+                                <span className='workspace-skeleton__info'>
+                                    <span className='skeleton workspace-skeleton__title'></span>
+                                    <span className='skeleton workspace-skeleton__desc'></span>
+                                </span>
+                            </div>
+                        ))}
+                    </div>
                 )}
 
                 {!workspaces_loading && workspaces_error && (

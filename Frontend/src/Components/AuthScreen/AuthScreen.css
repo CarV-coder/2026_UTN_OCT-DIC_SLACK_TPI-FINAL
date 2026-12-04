@@ -1,0 +1,708 @@
+/*
+  AuthScreen.css
+  Layout compartido para las pantallas de verificación de email y
+  restablecimiento de contraseña. Toma la estética de Landing/Login/Register:
+  nebulosa animada, estrellas, tarjeta oscura, tipografía display y acento
+  blurple. Todo el estilo está scoped bajo .auth-* para no afectar otras
+  pantallas.
+*/
+
+.auth-screen {
+  /* Paleta base (reset de contraseña): índigo → violeta → blurple. */
+  --auth-bg-deep: #1a0738;
+  --auth-bg-mid: #241075;
+  --auth-bg-accent: #1f3fc4;
+  --auth-bg-bright: #1d6fe0;
+  --auth-glow-a: rgba(126, 44, 190, 0.55);
+  --auth-glow-b: rgba(35, 110, 235, 0.65);
+  --auth-glow-c: rgba(45, 150, 235, 0.55);
+  --auth-nebula-a: rgba(88, 101, 242, 0.5);
+  --auth-nebula-b: rgba(168, 92, 255, 0.45);
+  --auth-nebula-c: rgba(90, 160, 255, 0.45);
+  --auth-orbit: rgba(180, 150, 255, 0.28);
+  --auth-orbit-alt: rgba(140, 190, 255, 0.3);
+  --auth-orb-core: #7c89ff;
+  --auth-orb-deep: #30267a;
+  --auth-orb-glow: rgba(88, 101, 242, 0.65);
+  --auth-ring: rgba(201, 207, 255, 0.5);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 2rem);
+  overflow: hidden;
+  color: #f2f3f5;
+  background:
+    radial-gradient(90% 80% at 6% 18%, var(--auth-glow-a), transparent 62%),
+    radial-gradient(85% 85% at 86% 26%, var(--auth-glow-b), transparent 66%),
+    radial-gradient(70% 70% at 96% 96%, var(--auth-glow-c), transparent 62%),
+    linear-gradient(
+      115deg,
+      var(--auth-bg-deep) 0%,
+      var(--auth-bg-mid) 32%,
+      var(--auth-bg-accent) 68%,
+      var(--auth-bg-bright) 100%
+    );
+  font-family: var(--font-stack, system-ui, sans-serif);
+}
+
+/* Variante de verificación: azul profundo → azul → celeste. */
+.auth-screen--verify {
+  --auth-bg-deep: #06102e;
+  --auth-bg-mid: #0b1d5c;
+  --auth-bg-accent: #123aa8;
+  --auth-bg-bright: #1b7bd6;
+  --auth-glow-a: rgba(45, 150, 235, 0.5);
+  --auth-glow-b: rgba(27, 123, 214, 0.45);
+  --auth-glow-c: rgba(80, 200, 255, 0.35);
+  --auth-nebula-a: rgba(45, 150, 235, 0.45);
+  --auth-nebula-b: rgba(20, 90, 190, 0.45);
+  --auth-nebula-c: rgba(90, 200, 255, 0.35);
+  --auth-orbit: rgba(140, 200, 255, 0.28);
+  --auth-orbit-alt: rgba(143, 214, 255, 0.3);
+  --auth-orb-core: #7cc7ff;
+  --auth-orb-deep: #0b2a6b;
+  --auth-orb-glow: rgba(45, 150, 235, 0.65);
+  --auth-ring: rgba(143, 214, 255, 0.5);
+}
+
+/* ============================================================
+   Fondo animado
+   ============================================================ */
+
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auth-stars {
+  position: absolute;
+  inset: -25%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.auth-stars--far {
+  background-image:
+    radial-gradient(1px 1px at 22px 28px, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 68px 104px, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 112px 52px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 130px 130px;
+  opacity: 0.5;
+  animation: auth-drift-far 140s linear infinite;
+}
+
+.auth-stars--mid {
+  background-image:
+    radial-gradient(1.4px 1.4px at 36px 48px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 126px 134px, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 164px 40px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 80px 174px, rgba(255, 255, 255, 0.45), transparent 60%);
+  background-size: 200px 200px;
+  opacity: 0.6;
+  animation: auth-drift-mid 100s linear infinite;
+}
+
+.auth-stars--near {
+  background-image:
+    radial-gradient(1.8px 1.8px at 44px 56px, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 156px 88px, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(2px 2px at 228px 174px, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 98px 218px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 262px 36px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 290px 290px;
+  opacity: 0.7;
+  animation: auth-drift-near 75s linear infinite,
+    auth-twinkle 9s ease-in-out infinite;
+}
+
+.auth-screen--verify .auth-stars--near {
+  opacity: 0.8;
+  animation-duration: 62s, 7s;
+}
+
+.auth-nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  will-change: transform, opacity;
+}
+
+.auth-nebula--top {
+  top: -22%;
+  left: 30%;
+  width: clamp(260px, 38vw, 560px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--auth-nebula-a), transparent 66%);
+  animation: auth-pulse 16s ease-in-out infinite;
+}
+
+.auth-nebula--left {
+  left: -10%;
+  top: 34%;
+  width: clamp(200px, 28vw, 380px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--auth-nebula-b), transparent 66%);
+  animation: auth-float 22s ease-in-out infinite;
+}
+
+.auth-nebula--right {
+  right: 2%;
+  bottom: 14%;
+  width: clamp(180px, 26vw, 360px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--auth-nebula-c), transparent 66%);
+  animation: auth-float 26s ease-in-out infinite reverse;
+}
+
+.auth-screen--verify .auth-nebula--top {
+  left: 12%;
+}
+
+.auth-screen--verify .auth-nebula--right {
+  right: -6%;
+  bottom: 8%;
+}
+
+/* Aros difuminados tipo planetas. */
+.auth-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 14px solid var(--auth-orbit);
+  filter: blur(14px);
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.auth-orbit--left {
+  left: 3%;
+  top: 34%;
+  width: clamp(110px, 15vw, 210px);
+  aspect-ratio: 1;
+  animation: auth-spin 48s linear infinite;
+}
+
+.auth-orbit--right {
+  right: 8%;
+  top: 22%;
+  width: clamp(90px, 12vw, 170px);
+  aspect-ratio: 1;
+  border-color: var(--auth-orbit-alt);
+  animation: auth-spin 36s linear infinite reverse;
+}
+
+/* ============================================================
+   Tarjeta
+   ============================================================ */
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  background-color: #1e1f22;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Orbe decorativo (sin logo). */
+.auth-orb {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+}
+
+/* En verificación el indicador de estado ocupa el lugar del orbe. */
+.auth-screen--verify .auth-orb {
+  display: none;
+}
+
+.auth-orb__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--auth-ring);
+  border-radius: 50%;
+  animation: auth-spin 22s linear infinite;
+}
+
+.auth-orb__core {
+  position: absolute;
+  inset: 13px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffffff 0%,
+    var(--auth-orb-core) 42%,
+    var(--auth-orb-deep) 100%
+  );
+  border-radius: 50%;
+  box-shadow: 0 0 26px var(--auth-orb-glow);
+  animation: auth-core-pulse 7s ease-in-out infinite;
+}
+
+.auth-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 4vw, 1.625rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-align: center;
+  color: #f2f3f5;
+}
+
+.auth-subtitle {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+  color: #b5bac1;
+}
+
+/* ============================================================
+   Formulario
+   ============================================================ */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-field__label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f2f3f5;
+}
+
+.auth-field__required {
+  margin-left: 3px;
+  color: #f23f43;
+}
+
+.auth-field__control {
+  position: relative;
+}
+
+.auth-field__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #f2f3f5;
+  background-color: #191a1e;
+  border: 1px solid #2b2d31;
+  border-radius: 4px;
+  outline: none;
+  font-size: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-field__input::placeholder {
+  color: #949ba4;
+}
+
+.auth-field__input:hover:not(:focus) {
+  border-color: #3f4147;
+}
+
+.auth-field__input:focus {
+  border-color: #5865f2;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.35);
+}
+
+.auth-field__input--password {
+  padding-right: 46px;
+}
+
+.auth-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #b5bac1;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.auth-field__toggle:hover {
+  color: #f2f3f5;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.auth-field__toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.5);
+}
+
+.auth-field__toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Alertas dentro de la tarjeta oscura */
+.auth-card .alert {
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Botón primario
+   ============================================================ */
+
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  color: #ffffff;
+  background-color: #5865f2;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 50ms ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background-color: #4752c4;
+}
+
+.auth-submit:active:not(:disabled) {
+  background-color: #3c45a5;
+  transform: scale(0.995);
+}
+
+.auth-submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.55);
+}
+
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.auth-submit .spinner {
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Estado de verificación
+   ============================================================ */
+
+.auth-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.auth-status__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+  color: #c9cfff;
+  background-color: rgba(88, 101, 242, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 34px rgba(88, 101, 242, 0.28);
+}
+
+.auth-status__badge svg {
+  width: 28px;
+  height: 28px;
+}
+
+.auth-status__badge .spinner {
+  border-color: rgba(201, 207, 255, 0.25);
+  border-top-color: #c9cfff;
+}
+
+.auth-status__badge--success {
+  color: #7ee2a8;
+  background-color: rgba(35, 165, 90, 0.14);
+  border-color: rgba(35, 165, 90, 0.35);
+  box-shadow: 0 0 34px rgba(35, 165, 90, 0.25);
+}
+
+.auth-status__badge--error {
+  color: #ff9a9c;
+  background-color: rgba(218, 55, 60, 0.14);
+  border-color: rgba(218, 55, 60, 0.35);
+  box-shadow: 0 0 34px rgba(218, 55, 60, 0.22);
+}
+
+.auth-status__badge--idle {
+  color: #8fd6ff;
+  background-color: rgba(0, 168, 252, 0.12);
+  border-color: rgba(0, 168, 252, 0.28);
+  box-shadow: 0 0 34px rgba(0, 168, 252, 0.22);
+}
+
+.auth-status__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b5bac1;
+}
+
+.auth-status .alert {
+  text-align: left;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+.auth-footer {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: #b5bac1;
+}
+
+.auth-footer a {
+  color: #00a8fc;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+.auth-footer a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px rgba(0, 168, 252, 0.5);
+}
+
+/* ============================================================
+   Responsive (hasta 320px)
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .auth-screen {
+    align-items: flex-start;
+    padding: 20px 16px 32px;
+  }
+
+  .auth-card {
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+
+  .auth-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-screen {
+    padding: 14px 12px 24px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .auth-title {
+    font-size: 20px;
+  }
+
+  .auth-subtitle {
+    font-size: 14px;
+  }
+
+  .auth-form {
+    gap: 14px;
+  }
+
+  .auth-footer {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 320px) {
+  .auth-screen {
+    padding: 12px 10px 20px;
+  }
+
+  .auth-card {
+    padding: 18px 14px;
+  }
+
+  .auth-title {
+    font-size: 19px;
+  }
+
+  .auth-orb {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 14px;
+  }
+
+  .auth-orb__core {
+    inset: 11px;
+  }
+
+  .auth-field__label {
+    font-size: 13px;
+  }
+
+  .auth-submit {
+    padding: 10px 14px;
+  }
+
+  .auth-status__badge {
+    width: 60px;
+    height: 60px;
+  }
+
+  .auth-status__badge svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ============================================================
+   Movimiento reducido
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stars,
+  .auth-nebula,
+  .auth-orbit,
+  .auth-orb__ring,
+  .auth-orb__core {
+    animation: none;
+  }
+
+  .auth-field__input,
+  .auth-field__toggle,
+  .auth-submit {
+    transition: none;
+  }
+
+  .auth-submit:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Keyframes
+   ============================================================ */
+
+@keyframes auth-drift-far {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-130px, 65px, 0);
+  }
+}
+
+@keyframes auth-drift-mid {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(200px, -100px, 0);
+  }
+}
+
+@keyframes auth-drift-near {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-290px, 145px, 0);
+  }
+}
+
+@keyframes auth-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes auth-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(16px, -24px, 0);
+  }
+}
+
+@keyframes auth-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-core-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}

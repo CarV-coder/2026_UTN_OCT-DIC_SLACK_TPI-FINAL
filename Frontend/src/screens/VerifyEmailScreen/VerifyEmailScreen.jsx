@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { FaCheck, FaEnvelope, FaTriangleExclamation } from 'react-icons/fa6'
 import useRequest from '../../hooks/useRequest'
 import { verifyEmail } from '../../services/authService'
 import Alert from '../../Components/Alert/Alert'
+import AuthScreen from '../../Components/AuthScreen/AuthScreen'
 
 /*
 Esta pantalla se abre desde el link del correo de verificacion.
@@ -29,45 +31,68 @@ function VerifyEmailScreen() {
     }
   }, [response, navigate])
 
+  const has_error = Boolean(error) || !verification_token
+  const status = loading
+    ? 'loading'
+    : response
+      ? 'success'
+      : has_error
+        ? 'error'
+        : 'idle'
+
+  const StatusIcon = response
+    ? FaCheck
+    : has_error
+      ? FaTriangleExclamation
+      : FaEnvelope
+
   return (
-    <div className='form-screen'>
-      <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
-        <h1 className='form-title'>Verificación de email</h1>
-        <p className='form-subtitle'>Estamos verificando tu cuenta, esperá un momento</p>
-
-        <div className='form-stack'>
-          {!verification_token && (
-            <Alert type='error'>
-              No encontramos el token de verificación en el link.
-            </Alert>
-          )}
-          {loading && (
-            <Alert type='info'>Verificando tu email...</Alert>
-          )}
-          {error && !loading && (
-            <Alert type='error'>
-              {error} Volvé a pedir un correo de verificación si expiró.
-            </Alert>
-          )}
-          {response && !loading && (
-            <Alert type='success'>
-              ¡Email verificado con éxito! Te redirigimos a la página de inicio de sesión en unos segundos...
-            </Alert>
-          )}
-        </div>
-
-        <p className='form-footer'>
+    <AuthScreen
+      variant='verify'
+      title='Verificación de email'
+      subtitle='Estamos verificando tu cuenta, esperá un momento.'
+      footer={
+        <>
           Si no sos redirigido, <Link to='/login'>iniciá sesión acá</Link>
-        </p>
+        </>
+      }
+    >
+      <div className='auth-status'>
+        <span
+          className={`auth-status__badge auth-status__badge--${status}`}
+          aria-hidden='true'
+        >
+          {loading ? (
+            <span className='spinner spinner--lg' />
+          ) : (
+            <StatusIcon />
+          )}
+        </span>
+
+        {loading && (
+          <p className='auth-status__text'>Verificando tu email…</p>
+        )}
+
+        {!verification_token && (
+          <Alert type='error'>
+            No encontramos el token de verificación en el link.
+          </Alert>
+        )}
+
+        {error && !loading && (
+          <Alert type='error'>
+            {error} Volvé a pedir un correo de verificación si expiró.
+          </Alert>
+        )}
+
+        {response && !loading && (
+          <Alert type='success'>
+            ¡Email verificado con éxito! Te redirigimos a la página de inicio de
+            sesión en unos segundos…
+          </Alert>
+        )}
       </div>
-    </div>
+    </AuthScreen>
   )
 }
 

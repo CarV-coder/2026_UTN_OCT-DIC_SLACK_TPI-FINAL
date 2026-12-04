@@ -15,10 +15,14 @@ function FormButton({ loading = false, disabled = false, loadingText = 'Cargando
       type='submit'
       className={`form-btn${loading ? ' form-btn--loading' : ''}`}
       disabled={loading || disabled}
+      aria-busy={loading}
     >
       {loading ? (
         <>
-          <span className='form-btn__spinner' aria-hidden='true'></span>
+          <span
+            className='spinner spinner--sm spinner--on-brand'
+            aria-hidden='true'
+          ></span>
           {loadingText}
         </>
       ) : (

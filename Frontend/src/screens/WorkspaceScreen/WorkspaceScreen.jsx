@@ -46,8 +46,19 @@ function WorkspaceScreen() {
 
   if (workspace_loading && !workspace) {
     return (
-      <div className='ws-fullscreen-state'>
-        <p>Cargando espacio de trabajo…</p>
+      <div
+        className='ws-loading-screen'
+        role='status'
+        aria-live='polite'
+        aria-busy='true'
+      >
+        <div className='ws-loading-screen__card'>
+          <div className='ws-loading-screen__mark' aria-hidden='true'>
+            <FaHashtag />
+          </div>
+          <span className='spinner spinner--lg' aria-hidden='true'></span>
+          <p>Cargando espacio de trabajo…</p>
+        </div>
       </div>
     )
   }

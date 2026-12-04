@@ -150,7 +150,19 @@ function WorkspaceSidebar({ onNavigate }) {
           </div>
 
           {channels_loading && (
-            <p className='ws-sidebar__status'>Cargando canales…</p>
+            <div
+              className='ws-sidebar__skeletons'
+              role='status'
+              aria-live='polite'
+              aria-busy='true'
+            >
+              <span className='sr-only'>Cargando canales…</span>
+              {[0, 1, 2, 3, 4, 5].map((row) => (
+                <span className='ws-sidebar__skeleton-row' key={row} aria-hidden='true'>
+                  <span className='skeleton ws-sidebar__skeleton-line'></span>
+                </span>
+              ))}
+            </div>
           )}
 
           {!channels_loading && channels_error && (
@@ -206,7 +218,24 @@ function WorkspaceSidebar({ onNavigate }) {
           </div>
 
           {members_loading && (
-            <p className='ws-sidebar__status'>Cargando miembros…</p>
+            <div
+              className='ws-sidebar__skeletons'
+              role='status'
+              aria-live='polite'
+              aria-busy='true'
+            >
+              <span className='sr-only'>Cargando miembros…</span>
+              {[0, 1, 2, 3].map((row) => (
+                <span
+                  className='ws-sidebar__skeleton-row ws-sidebar__skeleton-row--member'
+                  key={row}
+                  aria-hidden='true'
+                >
+                  <span className='skeleton skeleton--circle'></span>
+                  <span className='skeleton ws-sidebar__skeleton-line'></span>
+                </span>
+              ))}
+            </div>
           )}
 
           {!members_loading && members_error && (

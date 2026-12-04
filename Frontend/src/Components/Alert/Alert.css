@@ -1,7 +1,7 @@
 /*
-  Alertas inline (variables semanticas definidas en globals.css).
-  Aparecen dentro del flujo del formulario y empujan el contenido,
-  sin overlay ni modal.
+  Alert.css
+  Mensajes inline de feedback (éxito, error, info, aviso) con estética
+  Discord: fondo tintado, acento lateral y icono semántico.
 */
 
 .alert {
@@ -10,15 +10,17 @@
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
-  font-size: 0.925rem;
+  font-size: 14px;
   line-height: 1.45;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
   text-align: left;
-  animation: alert-in 0.25s ease-out;
+  color: var(--text-secondary);
+  background-color: var(--bg-accent);
+  border: 1px solid transparent;
+  border-left-width: 4px;
+  border-radius: var(--radius-xs);
+  animation: alert-in 0.2s ease-out;
 }
 
-/* Indicador visual a la izquierda compatible con la flexbox del banner */
 .alert::before {
   flex-shrink: 0;
   font-weight: 700;
@@ -26,46 +28,66 @@
 }
 
 .alert--error {
-  background-color: var(--error-bg);
-  border-color: rgba(224, 30, 90, 0.35);
-  border-left: 4px solid var(--error-color);
-  color: var(--error-ink);
+  color: var(--danger-ink);
+  background-color: var(--danger-bg);
+  border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+  border-left-color: var(--danger);
 }
 
 .alert--error::before {
   content: '⚠';
-  color: var(--error-color);
+  color: var(--danger);
 }
 
 .alert--success {
-  background-color: var(--success-bg);
-  border-color: rgba(43, 172, 118, 0.35);
-  border-left: 4px solid var(--success-color);
   color: var(--success-ink);
+  background-color: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) 22%, transparent);
+  border-left-color: var(--success);
 }
 
 .alert--success::before {
   content: '✓';
-  color: var(--success-color);
+  color: var(--success);
 }
 
 .alert--info {
-  background-color: var(--info-bg);
-  border-color: rgba(18, 100, 163, 0.3);
-  border-left: 4px solid var(--info-color);
   color: var(--info-ink);
+  background-color: var(--info-bg);
+  border-color: color-mix(in srgb, var(--info) 22%, transparent);
+  border-left-color: var(--info);
 }
 
 .alert--info::before {
   content: 'ⓘ';
-  color: var(--info-color);
+  color: var(--info);
+}
+
+.alert--warning {
+  color: var(--warning-ink);
+  background-color: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) 26%, transparent);
+  border-left-color: var(--warning);
+}
+
+.alert--warning::before {
+  content: '⚠';
+  color: var(--warning);
+}
+
+/* Contenido con spinner dentro de una alerta. */
+.alert__loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
 
 @keyframes alert-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-3px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

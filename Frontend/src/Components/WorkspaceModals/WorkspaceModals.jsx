@@ -281,6 +281,9 @@ export function WorkspaceSettingsModal({ isOpen, onClose }) {
                   onClick={handleDelete}
                   disabled={deleting}
                 >
+                  {deleting && (
+                    <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
+                  )}
                   {deleting ? 'Eliminando…' : 'Confirmar eliminación'}
                 </button>
               </div>
@@ -369,7 +372,10 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
           onClick={handleRemove}
           disabled={loading}
         >
-          Eliminar del workspace
+          {loading && (
+            <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
+          )}
+          {loading ? 'Eliminando…' : 'Eliminar del workspace'}
         </button>
       </form>
     </Modal>

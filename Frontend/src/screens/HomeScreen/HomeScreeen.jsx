@@ -10,7 +10,7 @@ function HomeScreeen() {
 
   function handleLogout() {
     removeAuthToken()
-    navigate('/login', { replace: true })
+    navigate('/', { replace: true })
   }
 
   return (

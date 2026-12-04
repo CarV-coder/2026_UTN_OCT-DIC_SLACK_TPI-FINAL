@@ -1,95 +1,220 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { FaEye, FaEyeSlash, FaCommentDots } from 'react-icons/fa6'
 import useForm from '../../hooks/useForm'
 import { login } from '../../services/authService'
 import useRequest from '../../hooks/useRequest'
-import TextField from '../../Components/Form/TextField'
-import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import {
+  ForgotPasswordModal,
+  ResendEmailVerificationModal
+} from '../../Components/AuthModals/AuthModals'
 import { setAuthToken } from '../../utils/authToken'
+import './LoginScreen.css'
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function LoginScreen() {
-    const initial_state = { email: '', password: '' }
-    const { formState, handleChangeInput } = useForm(initial_state)
-    const { loading, response, error, sendRequest } = useRequest()
-    const [validationError, setValidationError] = useState(null)
+  const initial_state = { email: '', password: '' }
+  const { formState, handleChangeInput } = useForm(initial_state)
+  const { loading, response, error, sendRequest } = useRequest()
+  const [validationError, setValidationError] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
+  const [activeModal, setActiveModal] = useState(null)
 
-    const navigate = useNavigate()
-    const location = useLocation()
-    const redirectTo = location.state?.from?.pathname
-        ? `${location.state.from.pathname}${location.state.from.search || ''}`
-        : '/'
+  const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTo = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ''}`
+    : '/home'
 
-    async function handleSubmit(event) {
-        event.preventDefault()
+  async function handleSubmit(event) {
+    event.preventDefault()
 
-        if (!formState.email.trim() || !formState.password) {
-            setValidationError('Completá tu email y contraseña')
-            return
-        }
+    const trimmed_email = formState.email.trim()
 
-        setValidationError(null)
-        sendRequest((signal) => login(formState.email, formState.password, signal))
+    if (!trimmed_email || !formState.password) {
+      setValidationError('Completá tu correo y contraseña')
+      return
     }
 
-    useEffect(() => {
-        if (response?.data?.auth_token) {
-            setAuthToken(response.data.auth_token)
-            navigate(redirectTo, { replace: true })
-        }
-    }, [response, navigate, redirectTo])
+    if (!EMAIL_REGEX.test(trimmed_email)) {
+      setValidationError('Ingresá un correo electrónico válido')
+      return
+    }
 
-    return (
-        <div className='form-screen'>
-            <div className='form-card'>
-                <img
-                    className='form-logo'
-                    alt='Slack'
-                    height='26'
-                    title='Slack'
-                    src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-                />
-                <h1 className='form-title'>Iniciar sesión</h1>
-                <p className='form-subtitle'>Ingresá con tu cuenta para volver a trabajar</p>
-                <form className='form-stack' onSubmit={handleSubmit}>
-                    <TextField
-                        name='email'
-                        label='Email:'
-                        type='email'
-                        value={formState.email}
-                        onChange={handleChangeInput}
-                        autoComplete='email'
-                        required
-                    />
-                    <TextField
-                        name='password'
-                        label='Password:'
-                        type='password'
-                        value={formState.password}
-                        onChange={handleChangeInput}
-                        autoComplete='current-password'
-                        required
-                    />
-                    {(validationError || (error && !loading)) && (
-                        <Alert type='error'>{validationError || error}</Alert>
-                    )}
+    setValidationError(null)
+    sendRequest((signal) => login(trimmed_email, formState.password, signal))
+  }
 
-                    <FormButton loading={loading} loadingText='Iniciando sesión…'>Iniciar sesión</FormButton>
+  useEffect(() => {
+    if (response?.data?.auth_token) {
+      setAuthToken(response.data.auth_token)
+      navigate(redirectTo, { replace: true })
+    }
+  }, [response, navigate, redirectTo])
 
-                    {response && !loading && (
-                        <Alert type='success'>Inicio de sesión exitoso</Alert>
-                    )}
-                </form>
-                <p className='form-footer'>
-                    ¿Olvidaste tu contraseña? <Link to='/forgot-password'>Recuperala acá</Link>
-                    <br />
-                    ¿No recibiste el mail de verificación? <Link to='/resend-email-verification'>Reenviar verificación</Link>
-                    <br />
-                    ¿No tenés cuenta? <Link to='/register'>Registrate</Link>
-                </p>
+  return (
+    <main className='login-screen'>
+      <div className='login-bg' aria-hidden='true'>
+        <div className='login-stars login-stars--far' />
+        <div className='login-stars login-stars--mid' />
+        <div className='login-stars login-stars--near' />
+        <span className='login-nebula login-nebula--top' />
+        <span className='login-nebula login-nebula--left' />
+        <span className='login-nebula login-nebula--right' />
+        <span className='login-orbit login-orbit--left' />
+        <span className='login-orbit login-orbit--right' />
+      </div>
+
+      <section className='login-card' aria-labelledby='login-title'>
+        <div className='login-form-panel'>
+          <h1 className='login-title' id='login-title'>
+            ¡Hola de nuevo!
+          </h1>
+          <p className='login-subtitle'>¡Nos alegra mucho volver a verte!</p>
+
+          <form className='login-form' onSubmit={handleSubmit} noValidate>
+            <div className='login-field'>
+              <label className='login-field__label' htmlFor='email'>
+                Correo electrónico
+                <span className='login-field__required'>*</span>
+              </label>
+              <input
+                className='login-field__input'
+                id='email'
+                name='email'
+                type='email'
+                value={formState.email}
+                onChange={handleChangeInput}
+                autoComplete='email'
+                maxLength={50}
+                required
+              />
             </div>
+
+            <div className='login-field'>
+              <label className='login-field__label' htmlFor='password'>
+                Contraseña
+                <span className='login-field__required'>*</span>
+              </label>
+              <div className='login-field__control'>
+                <input
+                  className='login-field__input login-field__input--password'
+                  id='password'
+                  name='password'
+                  type={showPassword ? 'text' : 'password'}
+                  value={formState.password}
+                  onChange={handleChangeInput}
+                  autoComplete='current-password'
+                  required
+                />
+                <button
+                  type='button'
+                  className='login-field__toggle'
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={
+                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                  }
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showPassword ? (
+                    <FaEyeSlash aria-hidden='true' />
+                  ) : (
+                    <FaEye aria-hidden='true' />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <p className='login-forgot'>
+              <button
+                type='button'
+                className='login-link-button'
+                onClick={() => setActiveModal('forgot')}
+              >
+                ¿Has olvidado la contraseña?
+              </button>
+            </p>
+
+            {(validationError || (error && !loading)) && (
+              <Alert type='error'>{validationError || error}</Alert>
+            )}
+
+            <button
+              type='submit'
+              className='login-submit'
+              disabled={loading}
+              aria-busy={loading}
+            >
+              {loading ? (
+                <>
+                  <span
+                    className='spinner spinner--sm spinner--on-brand'
+                    aria-hidden='true'
+                  />
+                  Iniciando sesión…
+                </>
+              ) : (
+                'Iniciar sesión'
+              )}
+            </button>
+          </form>
+
+          <p className='login-footer'>
+            ¿Necesitas una cuenta? <Link to='/register'>Regístrate</Link>
+            <span className='login-footer__mobile'>
+              {' '}
+              ·{' '}
+              <button
+                type='button'
+                className='login-link-button'
+                onClick={() => setActiveModal('resend')}
+              >
+                Reenviar verificación
+              </button>
+            </span>
+          </p>
         </div>
-    )
+
+        <aside className='login-side' aria-labelledby='login-side-title'>
+          <span className='login-side__badge' aria-hidden='true'>
+            <FaCommentDots />
+          </span>
+          <h2 className='login-side__title' id='login-side-title'>
+            ¿Primera vez por acá?
+          </h2>
+          <p className='login-side__text'>
+            Creá tu cuenta en segundos y empezá a coordinar con tu equipo en un
+            solo lugar.
+          </p>
+          <Link className='login-side__cta' to='/register'>
+            Crear cuenta
+          </Link>
+          <div className='login-side__links'>
+            <button
+              type='button'
+              className='login-link-button'
+              onClick={() => setActiveModal('resend')}
+            >
+              Reenviar verificación de correo
+            </button>
+            <Link to='/'>Volver al inicio</Link>
+          </div>
+        </aside>
+      </section>
+
+      <ForgotPasswordModal
+        isOpen={activeModal === 'forgot'}
+        onClose={() => setActiveModal(null)}
+      />
+      <ResendEmailVerificationModal
+        isOpen={activeModal === 'resend'}
+        onClose={() => setActiveModal(null)}
+      />
+    </main>
+  )
 }
 
 export default LoginScreen

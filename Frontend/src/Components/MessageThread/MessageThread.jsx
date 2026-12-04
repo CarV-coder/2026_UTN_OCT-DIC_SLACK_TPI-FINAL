@@ -119,8 +119,36 @@ function MessageThread({
   return (
     <div className='message-thread'>
       <div className='message-thread__list'>
-        {loading && (
-          <div className='message-thread__state'>Cargando mensajes...</div>
+        {loading && messages.length === 0 && (
+          <div
+            className='message-skeletons'
+            role='status'
+            aria-live='polite'
+            aria-busy='true'
+          >
+            <span className='sr-only'>Cargando mensajes…</span>
+            {[0, 1, 2, 3, 4, 5].map((row) => (
+              <div className='message-skeleton' key={row} aria-hidden='true'>
+                <span className='skeleton message-skeleton__avatar'></span>
+                <span className='message-skeleton__body'>
+                  <span className='message-skeleton__meta'>
+                    <span className='skeleton message-skeleton__author'></span>
+                    <span className='skeleton message-skeleton__time'></span>
+                  </span>
+                  <span className='skeleton message-skeleton__line'></span>
+                  <span className='skeleton message-skeleton__line message-skeleton__line--short'></span>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {loading && messages.length > 0 && (
+          <div
+            className='message-thread__progress'
+            role='status'
+            aria-label='Actualizando mensajes'
+          ></div>
         )}
 
         {!loading && error && (
@@ -140,7 +168,7 @@ function MessageThread({
           </div>
         )}
 
-        {!loading && !error && messages.length > 0 && (
+        {messages.length > 0 && !error && (
           <ul className='message-list'>
             {messages.map((message) => {
               const sender = extractSender(message)
@@ -194,7 +222,13 @@ function MessageThread({
                             className='message-item__btn-save'
                             disabled={actionLoading || !editingContent.trim()}
                           >
-                            Guardar
+                            {actionLoading && (
+                              <span
+                                className='spinner spinner--sm spinner--on-brand'
+                                aria-hidden='true'
+                              ></span>
+                            )}
+                            {actionLoading ? 'Guardando…' : 'Guardar'}
                           </button>
                         </div>
                       </form>
@@ -270,8 +304,15 @@ function MessageThread({
               disabled={!draft.trim() || actionLoading || loading}
               aria-label='Enviar mensaje'
             >
-              <FaPaperPlane />
-              <span>Enviar</span>
+              {actionLoading ? (
+                <span
+                  className='spinner spinner--on-brand'
+                  aria-hidden='true'
+                ></span>
+              ) : (
+                <FaPaperPlane />
+              )}
+              <span>{actionLoading ? 'Enviando…' : 'Enviar'}</span>
             </button>
           </div>
         </form>

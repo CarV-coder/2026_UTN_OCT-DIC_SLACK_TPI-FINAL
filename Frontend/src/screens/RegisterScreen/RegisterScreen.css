@@ -1,38 +1,494 @@
+/*
+  RegisterScreen.css
+  Pantalla de registro inspirada en la referencia: nebulosa azul/violeta
+  animada, tarjeta oscura centrada y formulario funcional.
+  Todo el estilo está scoped bajo .register-* para no afectar otras pantallas.
+*/
+
+.register-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 2rem);
+  overflow: hidden;
+  color: #f2f3f5;
+  background:
+    radial-gradient(
+      90% 80% at 6% 18%,
+      rgba(126, 44, 190, 0.55),
+      transparent 62%
+    ),
+    radial-gradient(
+      85% 85% at 86% 26%,
+      rgba(35, 110, 235, 0.65),
+      transparent 66%
+    ),
+    radial-gradient(
+      70% 70% at 96% 96%,
+      rgba(45, 150, 235, 0.55),
+      transparent 62%
+    ),
+    linear-gradient(115deg, #1a0738 0%, #241075 32%, #1f3fc4 68%, #1d6fe0 100%);
+  font-family: var(--font-stack, system-ui, sans-serif);
+}
+
 /* ============================================================
-   RegisterScreen.css
-   Estilos propios de la pantalla de registro.
-   Las variables y clases compartidas (auth-page, auth-card,
-   field, btn-primary, form-error...) viven en src/styles/globals.css
+   Fondo animado
    ============================================================ */
 
-.register-head {
-  text-align: center;
-  margin-bottom: var(--space-5);
+.register-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.register-stars {
+  position: absolute;
+  inset: -25%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.register-stars--far {
+  background-image:
+    radial-gradient(1px 1px at 22px 28px, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 68px 104px, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 112px 52px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 130px 130px;
+  opacity: 0.5;
+  animation: register-drift-far 140s linear infinite;
+}
+
+.register-stars--mid {
+  background-image:
+    radial-gradient(1.4px 1.4px at 36px 48px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 126px 134px, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 164px 40px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 80px 174px, rgba(255, 255, 255, 0.45), transparent 60%);
+  background-size: 200px 200px;
+  opacity: 0.6;
+  animation: register-drift-mid 100s linear infinite;
+}
+
+.register-stars--near {
+  background-image:
+    radial-gradient(1.8px 1.8px at 44px 56px, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 156px 88px, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(2px 2px at 228px 174px, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 98px 218px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 262px 36px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 290px 290px;
+  opacity: 0.7;
+  animation: register-drift-near 75s linear infinite,
+    register-twinkle 9s ease-in-out infinite;
+}
+
+.register-nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  will-change: transform, opacity;
+}
+
+.register-nebula--top {
+  top: -22%;
+  left: 30%;
+  width: clamp(260px, 38vw, 560px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(88, 101, 242, 0.5), transparent 66%);
+  animation: register-pulse 16s ease-in-out infinite;
+}
+
+.register-nebula--left {
+  left: -10%;
+  top: 34%;
+  width: clamp(200px, 28vw, 380px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(168, 92, 255, 0.45), transparent 66%);
+  animation: register-float 22s ease-in-out infinite;
+}
+
+.register-nebula--right {
+  right: 2%;
+  bottom: 14%;
+  width: clamp(180px, 26vw, 360px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(90, 160, 255, 0.45), transparent 66%);
+  animation: register-float 26s ease-in-out infinite reverse;
+}
+
+/* Aros difuminados tipo planetas de la referencia. */
+.register-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 14px solid rgba(180, 150, 255, 0.28);
+  filter: blur(14px);
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.register-orbit--left {
+  left: 3%;
+  top: 34%;
+  width: clamp(110px, 15vw, 210px);
+  aspect-ratio: 1;
+  animation: register-spin 48s linear infinite;
+}
+
+.register-orbit--right {
+  right: 8%;
+  top: 22%;
+  width: clamp(90px, 12vw, 170px);
+  aspect-ratio: 1;
+  border-color: rgba(140, 190, 255, 0.3);
+  animation: register-spin 36s linear infinite reverse;
+}
+
+/* ============================================================
+   Tarjeta
+   ============================================================ */
+
+.register-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(1.75rem, 4vw, 2.25rem);
+  background-color: #1e1f22;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
 }
 
 .register-title {
-  margin: 0;
-  font-size: 24px;
-  line-height: 1.2;
-  letter-spacing: -0.2px;
-  color: var(--brand);
+  margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 4vw, 1.625rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-align: center;
+  color: #f2f3f5;
 }
 
-.register-subtitle {
-  margin: var(--space-2) 0 0;
+/* ============================================================
+   Formulario
+   ============================================================ */
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.register-field__label {
+  margin-bottom: 8px;
+  font-size: clamp(0.875rem, 1.6vw, 1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f2f3f5;
+}
+
+.register-field__required {
+  margin-left: 3px;
+  color: #f23f43;
+}
+
+.register-field__control {
+  position: relative;
+}
+
+.register-field__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #f2f3f5;
+  background-color: #191a1e;
+  border: 1px solid #2b2d31;
+  border-radius: 4px;
+  outline: none;
+  font-size: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.register-field__input::placeholder {
+  color: #949ba4;
+}
+
+.register-field__input:hover:not(:focus) {
+  border-color: #3f4147;
+}
+
+.register-field__input:focus {
+  border-color: #5865f2;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.35);
+}
+
+.register-field__input--password {
+  padding-right: 46px;
+}
+
+.register-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #b5bac1;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.register-field__toggle:hover {
+  color: #f2f3f5;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.register-field__toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.5);
+}
+
+.register-field__toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Alertas dentro de la tarjeta oscura */
+.register-form .alert {
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Botón
+   ============================================================ */
+
+.register-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  color: #ffffff;
+  background-color: #5865f2;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 50ms ease;
+}
+
+.register-submit:hover:not(:disabled) {
+  background-color: #4752c4;
+}
+
+.register-submit:active:not(:disabled) {
+  background-color: #3c45a5;
+  transform: scale(0.995);
+}
+
+.register-submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.55);
+}
+
+.register-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.register-submit .spinner {
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+.register-footer {
+  margin: 20px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  text-align: left;
+  color: #b5bac1;
 }
 
-/* ---------- Responsive: teléfonos ---------- */
+.register-footer a {
+  color: #00a8fc;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.register-footer a:hover {
+  text-decoration: underline;
+}
+
+.register-footer a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px rgba(0, 168, 252, 0.5);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
 
 @media (max-width: 480px) {
-  .register-head {
-    margin-bottom: var(--space-4);
+  .register-screen {
+    align-items: flex-start;
+    padding: 20px 16px 32px;
+  }
+
+  .register-card {
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+
+  .register-title {
+    font-size: 22px;
+  }
+
+  .register-orbit {
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 360px) {
+  .register-screen {
+    padding: 14px 12px 24px;
+  }
+
+  .register-card {
+    padding: 20px 16px;
   }
 
   .register-title {
     font-size: 20px;
+  }
+
+  .register-field__label {
+    font-size: 14px;
+  }
+
+  .register-form {
+    gap: 16px;
+  }
+
+  .register-footer {
+    font-size: 13px;
+  }
+}
+
+/* ============================================================
+   Movimiento reducido
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .register-stars,
+  .register-nebula,
+  .register-orbit {
+    animation: none;
+  }
+
+  .register-submit {
+    transition: none;
+  }
+
+  .register-submit:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Keyframes
+   ============================================================ */
+
+@keyframes register-drift-far {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-130px, 65px, 0);
+  }
+}
+
+@keyframes register-drift-mid {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(200px, -100px, 0);
+  }
+}
+
+@keyframes register-drift-near {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-290px, 145px, 0);
+  }
+}
+
+@keyframes register-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes register-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes register-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(16px, -24px, 0);
+  }
+}
+
+@keyframes register-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -1,23 +1,34 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router'
+import { FaEye, FaEyeSlash } from 'react-icons/fa6'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { register } from '../../services/authService'
-import TextField from '../../Components/Form/TextField'
-import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import './RegisterScreen.css'
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function RegisterScreen() {
   const initial_state = { name: '', email: '', password: '' }
   const { formState, handleChangeInput, resetForm } = useForm(initial_state)
   const { loading, response, error, sendRequest } = useRequest()
   const [validationError, setValidationError] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!formState.name.trim() || !formState.email.trim() || !formState.password) {
-      setValidationError('Todos los campos son obligatorios')
+    const trimmed_name = formState.name.trim()
+    const trimmed_email = formState.email.trim()
+
+    if (!trimmed_name || !trimmed_email || !formState.password) {
+      setValidationError('Completá todos los campos')
+      return
+    }
+
+    if (!EMAIL_REGEX.test(trimmed_email)) {
+      setValidationError('Ingresá un correo electrónico válido')
       return
     }
 
@@ -28,71 +39,136 @@ function RegisterScreen() {
 
     setValidationError(null)
     const res = await sendRequest((signal) =>
-      register(formState.name, formState.email, formState.password, signal)
+      register(trimmed_name, trimmed_email, formState.password, signal)
     )
     if (res) {
       resetForm()
+      setShowPassword(false)
     }
   }
 
   return (
-    <div className='form-screen'>
-      <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
-        <h1 className='form-title'>Registro de usuario</h1>
-        <p className='form-subtitle'>Creá tu cuenta para empezar a usar la app</p>
-        <form className='form-stack' onSubmit={handleSubmit}>
-          <TextField
-            name='name'
-            label='Nombre:'
-            type='text'
-            value={formState.name}
-            onChange={handleChangeInput}
-            autoComplete='name'
-            maxLength={50}
-            required
-          />
-          <TextField
-            name='email'
-            label='Email:'
-            type='email'
-            value={formState.email}
-            onChange={handleChangeInput}
-            autoComplete='email'
-            maxLength={50}
-            required
-          />
-          <TextField
-            name='password'
-            label='Password:'
-            type='password'
-            value={formState.password}
-            onChange={handleChangeInput}
-            autoComplete='new-password'
-            minLength={8}
-            required
-          />
-          {(validationError || (error && !loading)) && (
-            <Alert type='error'>{validationError || error}</Alert>
-          )}
-          <FormButton loading={loading} loadingText='Registrando…'>Registrarse</FormButton>
+    <main className='register-screen'>
+      <div className='register-bg' aria-hidden='true'>
+        <div className='register-stars register-stars--far' />
+        <div className='register-stars register-stars--mid' />
+        <div className='register-stars register-stars--near' />
+        <span className='register-nebula register-nebula--top' />
+        <span className='register-nebula register-nebula--left' />
+        <span className='register-nebula register-nebula--right' />
+        <span className='register-orbit register-orbit--left' />
+        <span className='register-orbit register-orbit--right' />
+      </div>
+
+      <section className='register-card' aria-labelledby='register-title'>
+        <h1 className='register-title' id='register-title'>
+          Crear una cuenta
+        </h1>
+
+        <form className='register-form' onSubmit={handleSubmit} noValidate>
+          <div className='register-field'>
+            <label className='register-field__label' htmlFor='email'>
+              Correo electrónico
+              <span className='register-field__required'>*</span>
+            </label>
+            <input
+              className='register-field__input'
+              id='email'
+              name='email'
+              type='email'
+              value={formState.email}
+              onChange={handleChangeInput}
+              autoComplete='email'
+              maxLength={50}
+              required
+            />
+          </div>
+
+          <div className='register-field'>
+            <label className='register-field__label' htmlFor='name'>
+              Nombre de visualización
+              <span className='register-field__required'>*</span>
+            </label>
+            <input
+              className='register-field__input'
+              id='name'
+              name='name'
+              type='text'
+              value={formState.name}
+              onChange={handleChangeInput}
+              autoComplete='name'
+              maxLength={50}
+              required
+            />
+          </div>
+
+          <div className='register-field'>
+            <label className='register-field__label' htmlFor='password'>
+              Contraseña
+              <span className='register-field__required'>*</span>
+            </label>
+            <div className='register-field__control'>
+              <input
+                className='register-field__input register-field__input--password'
+                id='password'
+                name='password'
+                type={showPassword ? 'text' : 'password'}
+                value={formState.password}
+                onChange={handleChangeInput}
+                autoComplete='new-password'
+                minLength={8}
+                required
+              />
+              <button
+                type='button'
+                className='register-field__toggle'
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-pressed={showPassword}
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {showPassword ? (
+                  <FaEyeSlash aria-hidden='true' />
+                ) : (
+                  <FaEye aria-hidden='true' />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {validationError && <Alert type='error'>{validationError}</Alert>}
+          {error && !loading && <Alert type='error'>{error}</Alert>}
           {response && !loading && (
             <Alert type='success'>
               Registro exitoso, revisá tu correo electrónico para verificar la cuenta.
             </Alert>
           )}
+
+          <button
+            type='submit'
+            className='register-submit'
+            disabled={loading}
+            aria-busy={loading}
+          >
+            {loading ? (
+              <>
+                <span
+                  className='spinner spinner--sm spinner--on-brand'
+                  aria-hidden='true'
+                />
+                Creando cuenta…
+              </>
+            ) : (
+              'Crear cuenta'
+            )}
+          </button>
         </form>
-        <p className='form-footer'>
-          ¿Ya tenés cuenta? <Link to='/login'>Inicia sesión</Link>
+
+        <p className='register-footer'>
+          ¿Ya tienes una cuenta? <Link to='/login'>Inicia sesión</Link>
         </p>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }
 
