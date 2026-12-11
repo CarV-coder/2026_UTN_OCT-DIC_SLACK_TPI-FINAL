@@ -1,19 +1,21 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { FaArrowsRotate, FaHashtag, FaPen, FaTrash } from 'react-icons/fa6'
+import { FaHashtag } from 'react-icons/fa6'
 import { useChannelContext } from '../../Contexts/ChannelContext'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
 import Alert from '../Alert/Alert'
+import ConversationHeader from '../ConversationHeader/ConversationHeader'
 import MessageThread from '../MessageThread/MessageThread'
 import Modal from '../Modal/Modal'
 import { ChannelFormModal } from '../WorkspaceModals/WorkspaceModals'
 import './ChannelView.css'
 
-function ChannelView() {
+function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
   const navigate = useNavigate()
   const {
     workspace_id,
     currentMember,
+    members,
     canManage,
     deleteWorkspaceChannel
   } = useWorkspaceContext()
@@ -79,59 +81,39 @@ function ChannelView() {
     )
   }
 
+  const channel_name = channel?.name || 'canal'
+
   return (
     <div className='channel-view'>
-      <header className='ws-main-header'>
-        <div className='ws-main-header__info'>
-          <h1 className='ws-main-header__title'>
-            <FaHashtag className='ws-main-header__hash' />
-            <span>{channel?.name || 'Canal'}</span>
-          </h1>
-          {channel?.description && (
-            <p className='ws-main-header__subtitle'>{channel.description}</p>
-          )}
-        </div>
-
-        <div className='ws-main-header__actions'>
-          <button
-            type='button'
-            className='ws-main-header__btn'
-            onClick={reloadMessages}
-            title='Actualizar mensajes'
-            aria-label='Actualizar mensajes'
-          >
-            <FaArrowsRotate />
-          </button>
-
-          {canManage && channel && (
-            <>
-              <button
-                type='button'
-                className='ws-main-header__btn'
-                onClick={() => setIsEditModalOpen(true)}
-                title='Editar canal'
-                aria-label='Editar canal'
-              >
-                <FaPen />
-              </button>
-              <button
-                type='button'
-                className='ws-main-header__btn ws-main-header__btn--danger'
-                onClick={() => {
-                  setDeleteError(null)
-                  setIsDeleteModalOpen(true)
-                }}
-                title='Eliminar canal'
-                aria-label='Eliminar canal'
-              >
-                <FaTrash />
-              </button>
-            </>
-          )}
-        </div>
-      </header>
+      <ConversationHeader
+        icon={<FaHashtag />}
+        title={channel?.name || 'Canal'}
+        topic={channel?.description}
+        onRefresh={reloadMessages}
+        canManage={canManage && Boolean(channel)}
+        onEdit={channel ? () => setIsEditModalOpen(true) : undefined}
+        onDelete={
+          channel
+            ? () => {
+                setDeleteError(null)
+                setIsDeleteModalOpen(true)
+              }
+            : undefined
+        }
+        onToggleMembers={onToggleMembers}
+        onOpenSidebar={onOpenSidebar}
+        membersOpen={membersOpen}
+        memberCount={members?.length || 0}
+      />
 
       <MessageThread
+        intro={{
+          icon: <FaHashtag />,
+          title: `Bienvenido a #${channel_name}`,
+          description:
+            channel?.description ||
+            `Este es el comienzo del canal #${channel_name}.`
+        }}
         messages={messages}
         loading={messages_loading}
         error={messages_error}
@@ -144,8 +126,8 @@ function ChannelView() {
         onDeleteMessage={removeMessage}
         currentMemberId={currentMember?._id}
         canModerate={canManage}
-        placeholder={`Enviar un mensaje a #${channel?.name || 'canal'}`}
-        emptyText={`Todavía no hay mensajes en #${channel?.name || 'este canal'}. ¡Escribí el primero!`}
+        placeholder={`Enviar un mensaje a #${channel_name}`}
+        emptyText={`Todavía no hay mensajes en #${channel_name}. ¡Escribí el primero!`}
       />
 
       <ChannelFormModal

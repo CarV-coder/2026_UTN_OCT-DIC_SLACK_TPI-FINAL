@@ -1,0 +1,334 @@
+/*
+  WorkspaceRail.css
+  Barra angosta de íconos a la izquierda del panel del workspace.
+*/
+
+.ws-rail {
+  display: flex;
+  width: 72px;
+  height: 100%;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  background-color: var(--rail-bg);
+  border-right: 1px solid var(--border);
+}
+
+.ws-rail__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 19px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  background-color: var(--bg-secondary);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    border-radius 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ws-rail__btn:hover:not(:disabled) {
+  color: #ffffff;
+  background-color: var(--brand);
+  border-radius: 15px;
+}
+
+.ws-rail__btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--rail-bg),
+    0 0 0 4px #ffffff;
+}
+
+.ws-rail__btn:disabled {
+  color: var(--text-faint);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ws-rail__btn--add {
+  color: var(--online);
+}
+
+.ws-rail__btn--add:hover:not(:disabled) {
+  color: #ffffff;
+  background-color: var(--success);
+}
+
+.ws-rail__divider {
+  width: 30px;
+  height: 2px;
+  flex-shrink: 0;
+  margin: 2px 0;
+  background-color: var(--border-strong);
+  border-radius: 2px;
+}
+
+/* ---------- Espacio actual ---------- */
+
+.ws-rail__server {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-decoration: none;
+  background-image: linear-gradient(145deg, #7c89ff, var(--brand) 62%, #3c45a5);
+  border-radius: 15px;
+  transition: border-radius 0.15s ease;
+}
+
+.ws-rail__server:hover {
+  border-radius: 13px;
+}
+
+.ws-rail__server:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--rail-bg),
+    0 0 0 4px #ffffff;
+}
+
+/* Píldora blanca del ítem activo, como en la referencia. */
+.ws-rail__server--active::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -13px;
+  width: 4px;
+  height: 26px;
+  margin-top: -13px;
+  background-color: #ffffff;
+  border-radius: 0 4px 4px 0;
+}
+
+.ws-rail__server-label {
+  user-select: none;
+}
+
+.ws-rail__decorative {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-height: 560px) {
+  .ws-rail__decorative {
+    display: none;
+  }
+}
+
+/* ---------- Usuario y menú ---------- */
+
+.ws-rail__bottom {
+  position: relative;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.ws-rail__avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background-image: linear-gradient(145deg, #7c89ff, var(--brand) 60%, #3c45a5);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    border-radius 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ws-rail__avatar:hover {
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.35);
+}
+
+.ws-rail__avatar:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--rail-bg),
+    0 0 0 4px #ffffff;
+}
+
+.ws-rail__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  background-color: var(--online);
+  border: 2px solid var(--rail-bg);
+  border-radius: 50%;
+}
+
+.ws-rail__menu {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 14px);
+  z-index: 70;
+  width: 226px;
+  max-width: calc(100vw - 24px);
+  padding: 7px;
+  background-color: #111214;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+.ws-rail__menu-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 7px 9px;
+}
+
+.ws-rail__menu-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background-image: linear-gradient(145deg, #7c89ff, var(--brand) 60%, #3c45a5);
+  border-radius: 50%;
+}
+
+.ws-rail__menu-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ws-rail__menu-copy strong,
+.ws-rail__menu-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-rail__menu-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ws-rail__menu-copy span {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.ws-rail__menu-role {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ws-rail__menu-divider {
+  height: 1px;
+  margin: 0 4px 5px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.ws-rail__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.ws-rail__menu-item svg {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.ws-rail__menu-item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.ws-rail__menu-item--danger {
+  color: var(--danger-ink);
+}
+
+.ws-rail__menu-item--danger svg {
+  color: var(--danger-ink);
+}
+
+.ws-rail__menu-item--danger:hover {
+  color: #ffd2d3;
+  background-color: rgba(218, 55, 60, 0.16);
+}
+
+@media (max-width: 1023px) {
+  .ws-rail {
+    width: 64px;
+  }
+
+  .ws-rail__btn,
+  .ws-rail__server {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ws-rail__server--active::before {
+    left: -11px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ws-rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-rail__btn,
+  .ws-rail__server,
+  .ws-rail__avatar {
+    transition: none;
+  }
+}

@@ -32,6 +32,16 @@
   --bg-selected: #404249;
   --bg-composer: #383a40;
 
+  /* ---------- Columna izquierda (rail + panel) ---------- */
+  --rail-bg: #1e1f22;
+  --sidebar-head-from: #4b2a8f;
+  --sidebar-head-to: #3a206f;
+  --sidebar-head-ink: #ffffff;
+  --sidebar-head-muted: #cbbceb;
+  --sidebar-head-border: rgba(255, 255, 255, 0.12);
+  --sidebar-head-hover: rgba(255, 255, 255, 0.12);
+  --online: #23a55a;
+
   /* ---------- Texto ---------- */
   --text-primary: #f2f3f5;
   --text-secondary: #dbdee1;
@@ -103,8 +113,8 @@
   --radius-lg: 16px;
 
   /* ---------- Tipografía ---------- */
-  --font-stack: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial,
-    sans-serif;
+  --font-stack: "gg sans", "Segoe UI", "Noto Sans", "Helvetica Neue", Helvetica,
+    Arial, sans-serif;
   --font-display: 'Anton', "gg sans", "Noto Sans", "Helvetica Neue", Helvetica,
     Arial, sans-serif;
   --font-base: var(--font-stack);

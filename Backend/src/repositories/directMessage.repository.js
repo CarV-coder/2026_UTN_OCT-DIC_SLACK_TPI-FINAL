@@ -63,6 +63,43 @@ class DirectMessageRepository {
             })
             .sort({ fecha_creacion: 1 })
     }
+
+    /*
+    Trae todos los mensajes directos en los que participa alguna de las
+    membresias del usuario. Se usa para armar la bandeja de conversaciones
+    de /direct-messages: el orden descendente permite quedarse con el
+    primer mensaje de cada conversacion (el mas reciente).
+    */
+    async getAllMessagesByMemberIds(member_ids) {
+        if (!member_ids || member_ids.length === 0) {
+            return []
+        }
+
+        return await DirectMessage
+            .find({
+                $or: [
+                    { fk_id_emisor: { $in: member_ids } },
+                    { fk_id_receptor: { $in: member_ids } }
+                ]
+            })
+            .populate({
+                path: 'fk_id_emisor',
+                select: 'rol activo invitacion_aceptada fk_id_usuario',
+                populate: {
+                    path: 'fk_id_usuario',
+                    select: 'nombre email'
+                }
+            })
+            .populate({
+                path: 'fk_id_receptor',
+                select: 'rol activo invitacion_aceptada fk_id_usuario',
+                populate: {
+                    path: 'fk_id_usuario',
+                    select: 'nombre email'
+                }
+            })
+            .sort({ fecha_creacion: -1 })
+    }
 }
 const directMessage_repository = new DirectMessageRepository()
 export default directMessage_repository

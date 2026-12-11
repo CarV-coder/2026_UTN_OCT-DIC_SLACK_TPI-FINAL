@@ -1,117 +1,14 @@
 /*
   ChannelView.css
-  Cabecera del canal / mensaje directo, estilo Discord.
+  Contenedor de la conversación (canal o mensaje directo).
+  La cabecera vive en ConversationHeader.
 */
 
 .channel-view {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   background-color: var(--bg-primary);
-}
-
-.ws-main-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 48px;
-  padding: 0 16px;
-  background-color: var(--bg-primary);
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
-}
-
-.ws-main-header__info {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-
-.ws-main-header__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text-primary);
-}
-
-.ws-main-header__title > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ws-main-header__hash {
-  flex-shrink: 0;
-  font-size: 20px;
-  color: var(--text-faint);
-}
-
-.ws-main-header__subtitle {
-  overflow: hidden;
-  margin-top: 1px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ws-main-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.ws-main-header__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
-  color: var(--text-muted);
-  background-color: transparent;
-  border: none;
-  border-radius: var(--radius-xs);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.ws-main-header__btn:hover {
-  color: var(--text-primary);
-  background-color: var(--bg-accent);
-}
-
-.ws-main-header__btn:focus-visible {
-  outline: none;
-  box-shadow: var(--ring-focus);
-}
-
-.ws-main-header__btn--danger:hover {
-  color: var(--danger-ink);
-  background-color: var(--danger-bg);
-}
-
-@media (max-width: 480px) {
-  .ws-main-header {
-    padding: 0 10px;
-  }
-
-  .ws-main-header__subtitle {
-    display: none;
-  }
-
-  .ws-main-header__btn {
-    width: 30px;
-    height: 30px;
-  }
 }

@@ -1,10 +1,12 @@
 /*
   WorkspaceScreen.css
-  Layout general del workspace (sidebar + panel), estados y versión móvil.
+  Layout general del workspace: rail + panel + conversación + miembros.
+  Incluye estados de carga y versión móvil.
 */
 
 .workspace-layout {
   display: flex;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -241,10 +243,10 @@
   .ws-mobile-topbar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
+    gap: 8px;
     min-height: 48px;
-    padding: 0 12px;
+    flex-shrink: 0;
+    padding: 0 8px;
     color: var(--text-primary);
     background-color: var(--bg-secondary);
     border-bottom: 1px solid var(--border);
@@ -255,9 +257,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
+    padding: 0;
+    font-size: 16px;
     color: var(--text-secondary);
     background-color: var(--bg-accent);
     border: none;
@@ -276,9 +280,10 @@
   }
 
   .ws-mobile-topbar__title {
+    flex: 1;
     overflow: hidden;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -297,12 +302,48 @@
     bottom: 0;
     left: 0;
     z-index: 50;
+    max-width: 88vw;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
   }
 
   .ws-sidebar-container--open {
     transform: translateX(0);
+  }
+
+  .ws-welcome-empty {
+    padding: 20px;
+  }
+
+  .ws-welcome-empty__icon {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+  }
+
+  .ws-welcome-empty h2 {
+    font-size: 18px;
+  }
+
+  .ws-welcome-empty p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ws-mobile-topbar {
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  .ws-mobile-menu-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ws-mobile-topbar__title {
+    font-size: 14px;
   }
 }
 

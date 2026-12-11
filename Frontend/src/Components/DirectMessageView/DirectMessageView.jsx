@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react'
 import { useParams } from 'react-router'
-import { FaArrowsRotate, FaCommentDots } from 'react-icons/fa6'
+import { FaCommentDots } from 'react-icons/fa6'
+import ConversationHeader from '../ConversationHeader/ConversationHeader'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
 import useDirectMessages from '../../hooks/useDirectMessages'
 import MessageThread from '../MessageThread/MessageThread'
 import '../ChannelView/ChannelView.css'
 
-function DirectMessageView() {
+function DirectMessageView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
   const { workspace_id, member_id } = useParams()
   const { members, currentMember } = useWorkspaceContext()
 
@@ -36,31 +37,24 @@ function DirectMessageView() {
 
   return (
     <div className='channel-view'>
-      <header className='ws-main-header'>
-        <div className='ws-main-header__info'>
-          <h1 className='ws-main-header__title'>
-            <FaCommentDots className='ws-main-header__hash' />
-            <span>{receiverName}</span>
-          </h1>
-          {receiverEmail && (
-            <p className='ws-main-header__subtitle'>{receiverEmail}</p>
-          )}
-        </div>
-
-        <div className='ws-main-header__actions'>
-          <button
-            type='button'
-            className='ws-main-header__btn'
-            onClick={reloadDirectMessages}
-            title='Actualizar mensajes'
-            aria-label='Actualizar mensajes'
-          >
-            <FaArrowsRotate />
-          </button>
-        </div>
-      </header>
+      <ConversationHeader
+        icon={<FaCommentDots />}
+        title={receiverName}
+        topic={receiverEmail}
+        onRefresh={reloadDirectMessages}
+        onToggleMembers={onToggleMembers}
+        onOpenSidebar={onOpenSidebar}
+        membersOpen={membersOpen}
+        memberCount={members.length}
+      />
 
       <MessageThread
+        intro={{
+          icon: <FaCommentDots />,
+          title: `Conversación con ${receiverName}`,
+          description:
+            'Este es el comienzo de tu historial de mensajes directos con esta persona.'
+        }}
         messages={direct_messages}
         loading={direct_messages_loading}
         error={direct_messages_error}
