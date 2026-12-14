@@ -1,6 +1,7 @@
 import connectMongoDB from "./config/mongo.config.js"
 import express from "express"
 import errorHandlerMiddleware from "./middlewares/error.middleware.js"
+import requestLoggerMiddleware from "./middlewares/requestLogger.middleware.js"
 import auth_router from "./routes/auth.router.js"
 import user_router from "./routes/user.router.js"
 import workspace_router from "./routes/workspace.router.js"
@@ -10,6 +11,15 @@ import ServerError from "./utils/error.util.js"
 
 const PORT = ENVIRONMENT.PORT
 const app = express()
+
+//Vercel esta detras de un proxy: asi request.ip devuelve la IP del cliente.
+app.set('trust proxy', 1)
+
+/*
+El logger va primero para registrar tambien las consultas que fallan en
+cors o al parsear el body.
+*/
+app.use(requestLoggerMiddleware)
 
 app.use(cors())
 app.use(express.json())

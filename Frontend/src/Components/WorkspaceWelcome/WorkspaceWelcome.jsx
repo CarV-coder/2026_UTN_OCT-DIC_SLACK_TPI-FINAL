@@ -65,15 +65,12 @@ function WorkspaceWelcome({
                 <i />
                 <i />
               </span>
-              UTN SLACK <span aria-hidden='true'>•</span> CENTRO DE CANALES
+              CHARLY SLACK <span aria-hidden='true'>•</span> CENTRO DE CANALES
             </span>
 
             <h1 className='ws-welcome__title'>
               ¡Te damos la bienvenida a tu{' '}
               <span className='ws-welcome__title-accent'>espacio de trabajo</span>!{' '}
-              <span className='ws-welcome__wave' aria-hidden='true'>
-                👋
-              </span>
             </h1>
 
             <p className='ws-welcome__text'>
@@ -172,7 +169,7 @@ function WorkspaceWelcome({
               <span className='ws-welcome__step-number' aria-hidden='true'>
                 2
               </span>
-              O tocá “+ Crear canal” para uno nuevo
+              O tocá “Añadir canales” para uno nuevo
             </li>
             <li>
               <span className='ws-welcome__step-number' aria-hidden='true'>
