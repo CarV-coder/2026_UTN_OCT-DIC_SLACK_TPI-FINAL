@@ -7,6 +7,8 @@ import {
   DeactivateAccountModal,
   EditProfileModal
 } from '../../Components/ProfileModals/ProfileModals'
+import useRefreshSpin from '../../hooks/useRefreshSpin'
+import useWorkspaceList from '../../hooks/useWorkspaceList'
 import { getUserProfile } from '../../services/userService'
 import { getCurrentUserFromToken, removeAuthToken } from '../../utils/authToken'
 import './HomeScreen.css'
@@ -15,7 +17,14 @@ function HomeScreeen() {
   const navigate = useNavigate()
   const [currentUser, setCurrentUser] = useState(() => getCurrentUserFromToken())
   const [activeModal, setActiveModal] = useState(null)
-  const [reloadSignal, setReloadSignal] = useState(0)
+
+  const {
+    workspaces_error,
+    workspaces_loading,
+    workspaces_response,
+    reloadWorkspaces
+  } = useWorkspaceList()
+  const { isSpinning: workspaces_spinning, run: runWorkspacesRefresh } = useRefreshSpin()
 
   /*
   El JWT conserva el nombre con el que se inició sesión. Para que un cambio
@@ -60,6 +69,10 @@ function HomeScreeen() {
   function handleDeactivated() {
     removeAuthToken()
     navigate('/', { replace: true })
+  }
+
+  function handleRefreshWorkspaces() {
+    runWorkspacesRefresh(reloadWorkspaces)
   }
 
   function handleProfileUpdated(updated_user) {
@@ -107,9 +120,17 @@ function HomeScreeen() {
               <button
                 type='button'
                 className='home-button home-button--light'
-                onClick={() => setReloadSignal((previous) => previous + 1)}
+                onClick={handleRefreshWorkspaces}
+                aria-busy={workspaces_spinning}
               >
-                <FaRotateRight aria-hidden='true' />
+                <FaRotateRight
+                  aria-hidden='true'
+                  className={
+                    workspaces_spinning
+                      ? 'refresh-icon refresh-icon--spinning'
+                      : 'refresh-icon'
+                  }
+                />
                 Actualizar espacios
               </button>
               <Link
@@ -123,7 +144,12 @@ function HomeScreeen() {
           </div>
 
           <div className='home-workspaces'>
-            <WorkspaceList reloadSignal={reloadSignal} />
+            <WorkspaceList
+              workspaces_error={workspaces_error}
+              workspaces_loading={workspaces_loading}
+              workspaces_response={workspaces_response}
+              onReload={reloadWorkspaces}
+            />
           </div>
         </section>
       </main>

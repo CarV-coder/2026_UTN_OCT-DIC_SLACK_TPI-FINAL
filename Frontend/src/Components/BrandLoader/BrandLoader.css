@@ -1,0 +1,356 @@
+/*
+  BrandLoader.css
+  Pantalla de carga a pantalla completa con el mismo lenguaje visual de la
+  landing: estrellas en movimiento, glows blurple y anillos girando alrededor
+  de un núcleo. Todo el estilo está scoped bajo .brand-loader.
+*/
+
+.brand-loader {
+  --brand-loader-deep: #0a0824;
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #4c3ec0 0%, transparent 60%),
+    radial-gradient(
+      90% 70% at 82% 28%,
+      rgba(88, 101, 242, 0.35),
+      transparent 65%
+    ),
+    radial-gradient(
+      80% 80% at 12% 92%,
+      rgba(88, 101, 242, 0.18),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #1b1560 0%, #120e3d 45%, var(--brand-loader-deep) 100%);
+}
+
+/* ============================================================
+   Fondo animado
+   ============================================================ */
+
+.brand-loader__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brand-loader__stars {
+  position: absolute;
+  inset: -25%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.brand-loader__stars--far {
+  background-image:
+    radial-gradient(1px 1px at 18px 24px, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 62px 96px, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 108px 48px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 120px 120px;
+  opacity: 0.55;
+  animation: brand-loader-drift-far 130s linear infinite;
+}
+
+.brand-loader__stars--mid {
+  background-image:
+    radial-gradient(1.4px 1.4px at 32px 44px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 120px 128px, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 156px 36px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 74px 166px, rgba(255, 255, 255, 0.45), transparent 60%);
+  background-size: 190px 190px;
+  opacity: 0.6;
+  animation: brand-loader-drift-mid 95s linear infinite;
+}
+
+.brand-loader__stars--near {
+  background-image:
+    radial-gradient(1.8px 1.8px at 40px 52px, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 148px 84px, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(2px 2px at 218px 166px, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 92px 208px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 250px 34px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size: 280px 280px;
+  opacity: 0.7;
+  animation:
+    brand-loader-drift-near 70s linear infinite,
+    brand-loader-twinkle 9s ease-in-out infinite;
+}
+
+.brand-loader__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform, opacity;
+}
+
+.brand-loader__glow--top {
+  top: -18%;
+  left: 50%;
+  width: clamp(300px, 48vw, 680px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(88, 101, 242, 0.55), transparent 65%);
+  transform: translateX(-50%);
+  animation: brand-loader-pulse 14s ease-in-out infinite;
+}
+
+.brand-loader__glow--right {
+  right: -14%;
+  bottom: -16%;
+  width: clamp(240px, 36vw, 520px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(150, 70, 255, 0.38), transparent 65%);
+  animation: brand-loader-float 20s ease-in-out infinite;
+}
+
+.brand-loader__glow--left {
+  left: -12%;
+  top: 42%;
+  width: clamp(200px, 30vw, 420px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(76, 62, 192, 0.32), transparent 68%);
+  animation: brand-loader-float 24s ease-in-out infinite reverse;
+}
+
+/* ============================================================
+   Contenido
+   ============================================================ */
+
+.brand-loader__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  padding: 24px;
+  text-align: center;
+}
+
+.brand-loader__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(220px, 30vw, 320px);
+  aspect-ratio: 1;
+}
+
+.brand-loader__ring,
+.brand-loader__core {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.brand-loader__ring {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 60px rgba(88, 101, 242, 0.18);
+}
+
+.brand-loader__ring--outer {
+  width: 100%;
+  aspect-ratio: 1;
+  animation: brand-loader-spin 3.2s linear infinite;
+}
+
+.brand-loader__ring--outer::after {
+  content: '';
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+}
+
+.brand-loader__ring--inner {
+  width: 72%;
+  aspect-ratio: 1;
+  border-style: dashed;
+  border-color: rgba(137, 148, 255, 0.4);
+  animation: brand-loader-spin 2.4s linear infinite reverse;
+}
+
+.brand-loader__core {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  aspect-ratio: 1;
+  font-size: clamp(28px, 5vw, 44px);
+  color: rgba(255, 255, 255, 0.92);
+  background: radial-gradient(
+    circle at 35% 30%,
+    #c9cfff 0%,
+    #7c89ff 28%,
+    #5865f2 55%,
+    #30267a 100%
+  );
+  box-shadow:
+    0 0 48px rgba(88, 101, 242, 0.65),
+    0 0 120px rgba(88, 101, 242, 0.35);
+  animation: brand-loader-heartbeat 2.6s ease-in-out infinite;
+}
+
+.brand-loader__mote {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.75;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+.brand-loader__mote--one {
+  top: 16%;
+  right: 24%;
+  animation: brand-loader-mote 11s ease-in-out infinite;
+}
+
+.brand-loader__mote--two {
+  bottom: 22%;
+  left: 20%;
+  width: 4px;
+  height: 4px;
+  animation: brand-loader-mote 14s ease-in-out infinite 1.5s;
+}
+
+.brand-loader__mote--three {
+  top: 58%;
+  right: 12%;
+  width: 5px;
+  height: 5px;
+  animation: brand-loader-mote 9s ease-in-out infinite 3s;
+}
+
+.brand-loader__label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(226, 228, 255, 0.82);
+}
+
+/* ============================================================
+   Movimiento reducido
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__stars,
+  .brand-loader__glow,
+  .brand-loader__ring,
+  .brand-loader__core,
+  .brand-loader__mote {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Keyframes
+   ============================================================ */
+
+@keyframes brand-loader-drift-far {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-120px, 60px, 0);
+  }
+}
+
+@keyframes brand-loader-drift-mid {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(190px, -95px, 0);
+  }
+}
+
+@keyframes brand-loader-drift-near {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-280px, 140px, 0);
+  }
+}
+
+@keyframes brand-loader-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes brand-loader-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+@keyframes brand-loader-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -26px, 0);
+  }
+}
+
+@keyframes brand-loader-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-loader-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 48px rgba(88, 101, 242, 0.65),
+      0 0 120px rgba(88, 101, 242, 0.35);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 64px rgba(88, 101, 242, 0.8),
+      0 0 150px rgba(88, 101, 242, 0.45);
+  }
+}
+
+@keyframes brand-loader-mote {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(0, -14px, 0);
+  }
+}

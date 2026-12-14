@@ -528,16 +528,6 @@ function WorkspaceSidebar({ onNavigate }) {
           >
             <FaHeadphones aria-hidden='true' />
           </button>
-          {canManage && (
-            <button
-              type='button'
-              onClick={() => setIsSettingsOpen(true)}
-              title='Configuración del espacio'
-              aria-label='Configuración del espacio'
-            >
-              <FaGear aria-hidden='true' />
-            </button>
-          )}
           <button
             type='button'
             onClick={handleLogout}

@@ -31,9 +31,18 @@ Consulta las tres APIs principales del workspace mediante hooks dedicados:
 
 const WorkspaceContext = createContext(null)
 
+/*
+El wrapper keyea el contenido por workspace_id: al cambiar de espacio todos
+los hooks (workspace, canales y miembros) arrancan limpios y no quedan datos
+del espacio anterior durante el primer render.
+*/
 export function WorkspaceProvider() {
     const { workspace_id } = useParams()
 
+    return <WorkspaceProviderInner key={workspace_id} workspace_id={workspace_id} />
+}
+
+function WorkspaceProviderInner({ workspace_id }) {
     const {
         workspace_loading,
         workspace_response,

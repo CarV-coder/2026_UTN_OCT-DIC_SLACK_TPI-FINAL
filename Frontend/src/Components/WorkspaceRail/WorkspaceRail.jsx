@@ -2,19 +2,20 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   FaBoxArchive,
-  FaCommentDots,
   FaEllipsis,
+  FaHouse,
   FaPlus,
   FaRightFromBracket,
   FaScrewdriverWrench
 } from 'react-icons/fa6'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import useWorkspaceList from '../../hooks/useWorkspaceList'
 import { removeAuthToken } from '../../utils/authToken'
 import './WorkspaceRail.css'
 
 /*
 Barra de íconos de la izquierda (estilo Discord):
-- Acceso a "Mis espacios", al espacio actual y a la creación de uno nuevo.
+- Acceso a "Mis espacios", a todos los espacios del usuario y a la creación de uno nuevo.
 - Accesos visuales a Archivos/Herramientas/Más (sin backend todavía).
 - Avatar del usuario con un menú mínimo.
 
@@ -39,6 +40,7 @@ function getInitials(value = '') {
 function WorkspaceRail() {
   const navigate = useNavigate()
   const { workspace_id, workspace, currentUser, currentMember } = useWorkspaceContext()
+  const { workspaces_response } = useWorkspaceList()
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
@@ -85,6 +87,25 @@ function WorkspaceRail() {
         ? 'Administrador'
         : 'Miembro'
 
+  const workspaces = workspaces_response?.data?.workspaces || []
+  const current_workspace = workspace_id
+    ? {
+        workspace_id,
+        workspace_nombre: workspace_name
+      }
+    : null
+  const current_workspace_in_list = workspaces.some(
+    (item) => String(item.workspace_id) === String(workspace_id)
+  )
+  const rail_workspaces = current_workspace_in_list
+    ? workspaces
+    : current_workspace
+      ? [current_workspace, ...workspaces]
+      : workspaces
+  const create_workspace_to = workspace_id
+    ? `/workspaces/new?fromWorkspace=${encodeURIComponent(workspace_id)}`
+    : '/workspaces/new'
+
   return (
     <nav className='ws-rail' aria-label='Navegación de espacios'>
       <Link
@@ -93,23 +114,35 @@ function WorkspaceRail() {
         title='Mis espacios de trabajo'
         aria-label='Mis espacios de trabajo'
       >
-        <FaCommentDots aria-hidden='true' />
+        <FaHouse aria-hidden='true' />
       </Link>
 
       <span className='ws-rail__divider' aria-hidden='true'></span>
 
-      <Link
-        to={`/workspace/${workspace_id}`}
-        className='ws-rail__server ws-rail__server--active'
-        title={workspace_name}
-        aria-label={`Espacio actual: ${workspace_name}`}
-        aria-current='page'
-      >
-        <span className='ws-rail__server-label'>{getInitials(workspace_name)}</span>
-      </Link>
+      <div className='ws-rail__workspaces'>
+        {rail_workspaces.map((rail_workspace) => {
+          const item_id = rail_workspace.workspace_id
+          const item_name = rail_workspace.workspace_nombre || 'Espacio'
+          const is_active = String(item_id) === String(workspace_id)
+
+          return (
+            <Link
+              key={item_id}
+              to={`/workspace/${item_id}`}
+              className={`ws-rail__server${is_active ? ' ws-rail__server--active' : ''}`}
+              title={item_name}
+              aria-label={`${is_active ? 'Espacio actual' : 'Cambiar al espacio'}: ${item_name}`}
+              aria-current={is_active ? 'page' : undefined}
+            >
+              <span className='ws-rail__server-label'>{getInitials(item_name)}</span>
+            </Link>
+          )
+        })}
+      </div>
 
       <Link
-        to='/workspaces/new'
+        to={create_workspace_to}
+        state={workspace_id ? { fromWorkspaceName: workspace_name } : undefined}
         className='ws-rail__btn ws-rail__btn--add'
         title='Crear espacio de trabajo'
         aria-label='Crear espacio de trabajo'
@@ -171,7 +204,7 @@ function WorkspaceRail() {
               role='menuitem'
               onClick={() => setIsUserMenuOpen(false)}
             >
-              <FaCommentDots aria-hidden='true' />
+              <FaHouse aria-hidden='true' />
               Mis espacios
             </Link>
 

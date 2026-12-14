@@ -269,6 +269,15 @@ a {
   border-top-color: #ffffff;
 }
 
+/* Icono de recarga: gira mientras se actualiza la información. */
+.refresh-icon {
+  transform-origin: center;
+}
+
+.refresh-icon--spinning {
+  animation: discord-spin 0.8s linear infinite;
+}
+
 .skeleton {
   display: block;
   background: linear-gradient(
@@ -427,11 +436,16 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .spinner,
-  .skeleton {
+  .skeleton,
+  .refresh-icon--spinning {
     animation: none;
   }
 
   .skeleton {
     background: var(--skeleton-base);
+  }
+
+  .refresh-icon--spinning {
+    opacity: 0.55;
   }
 }

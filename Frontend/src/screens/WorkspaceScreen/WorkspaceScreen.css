@@ -35,57 +35,6 @@
   display: none;
 }
 
-/* ---------- Pantalla de carga ---------- */
-
-.ws-loading-screen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 24px;
-  background:
-    radial-gradient(
-      620px 420px at 50% 0%,
-      var(--brand-soft),
-      transparent 70%
-    ),
-    var(--bg-tertiary);
-}
-
-.ws-loading-screen__card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  max-width: 360px;
-  padding: 32px 28px;
-  text-align: center;
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-card);
-}
-
-.ws-loading-screen__mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #ffffff;
-  background-color: var(--brand);
-  border-radius: 16px;
-}
-
-.ws-loading-screen__card p {
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
 /* ---------- Estados de pantalla completa ---------- */
 
 .ws-fullscreen-state {
@@ -169,70 +118,6 @@
   box-shadow: var(--ring-focus);
 }
 
-/* ---------- Estado vacío / bienvenida ---------- */
-
-.ws-welcome-empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 32px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.ws-welcome-empty__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  margin-bottom: 6px;
-  font-size: 30px;
-  color: var(--text-muted);
-  background-color: var(--bg-accent);
-  border-radius: 50%;
-}
-
-.ws-welcome-empty h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.ws-welcome-empty p {
-  max-width: 440px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.ws-welcome-empty__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-on-brand);
-  background-color: var(--brand);
-  border: none;
-  border-radius: var(--radius-xs);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.ws-welcome-empty__btn:hover {
-  background-color: var(--brand-hover);
-}
-
-.ws-welcome-empty__btn:focus-visible {
-  outline: none;
-  box-shadow: var(--ring-focus);
-}
-
 /* ---------- Móvil ---------- */
 
 @media (max-width: 768px) {
@@ -309,24 +194,6 @@
 
   .ws-sidebar-container--open {
     transform: translateX(0);
-  }
-
-  .ws-welcome-empty {
-    padding: 20px;
-  }
-
-  .ws-welcome-empty__icon {
-    width: 56px;
-    height: 56px;
-    font-size: 24px;
-  }
-
-  .ws-welcome-empty h2 {
-    font-size: 18px;
-  }
-
-  .ws-welcome-empty p {
-    font-size: 14px;
   }
 }
 

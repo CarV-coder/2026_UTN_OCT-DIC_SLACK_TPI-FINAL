@@ -1,0 +1,732 @@
+/*
+  WorkspaceWelcome.css
+  Pantalla de inicio de un espacio de trabajo.
+  Adapta la composición de la referencia al tema oscuro del proyecto:
+  hero con miniatura animada, pasos para empezar y tarjetas de herramientas.
+*/
+
+.ws-welcome {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(20px, 3vw, 36px);
+  background:
+    radial-gradient(
+      900px 420px at 12% -10%,
+      var(--brand-soft),
+      transparent 70%
+    ),
+    var(--bg-primary);
+}
+
+.ws-welcome__inner {
+  display: flex;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+
+.ws-welcome__hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 44px);
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(88, 101, 242, 0.18), transparent 55%),
+    var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.ws-welcome__hero::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 420px;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    rgba(88, 101, 242, 0.22),
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.ws-welcome__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ws-welcome__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  background-color: rgba(88, 101, 242, 0.14);
+  border: 1px solid rgba(88, 101, 242, 0.35);
+  border-radius: 999px;
+}
+
+.ws-welcome__badge-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ws-welcome__badge-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.ws-welcome__badge-dots i:nth-child(1) {
+  background-color: #4dd4c4;
+}
+
+.ws-welcome__badge-dots i:nth-child(2) {
+  background-color: #f0b232;
+}
+
+.ws-welcome__badge-dots i:nth-child(3) {
+  background-color: #eb459e;
+}
+
+.ws-welcome__title {
+  margin: 0 0 14px;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.ws-welcome__title-accent {
+  color: #a9b1ff;
+}
+
+.ws-welcome__wave {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: ws-welcome-wave 3.2s ease-in-out infinite;
+}
+
+.ws-welcome__text {
+  max-width: 540px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.ws-welcome__description {
+  max-width: 540px;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.ws-welcome__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-on-brand);
+  background-color: var(--brand);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ws-welcome__cta:hover {
+  background-color: var(--brand-hover);
+  transform: translateY(-1px);
+}
+
+.ws-welcome__cta:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+/* ============================================================
+   Miniatura animada del workspace
+   ============================================================ */
+
+.ws-welcome__preview {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  animation: ws-welcome-float 7s ease-in-out infinite;
+}
+
+.ws-welcome__tag {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  z-index: 2;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #23272a;
+  background: linear-gradient(135deg, #f6d477, #f0b232);
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  animation: ws-welcome-tag 5s ease-in-out infinite;
+}
+
+.ws-welcome__mock {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  padding: 14px;
+  background: linear-gradient(160deg, #2c2547, #191826 60%, #14121f);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(88, 101, 242, 0.18),
+    0 0 60px rgba(88, 101, 242, 0.22);
+  transform: perspective(900px) rotateY(-6deg) rotateX(3deg);
+}
+
+.ws-welcome__window-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.ws-welcome__window-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.ws-welcome__window-dots i:nth-child(1) {
+  background-color: #eb6a6a;
+}
+
+.ws-welcome__window-dots i:nth-child(2) {
+  background-color: #f0b232;
+}
+
+.ws-welcome__window-dots i:nth-child(3) {
+  background-color: #23a55a;
+}
+
+.ws-welcome__mock-body {
+  display: grid;
+  grid-template-columns: 34px 82px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 178px;
+}
+
+.ws-welcome__mock-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  background-color: rgba(0, 0, 0, 0.28);
+  border-radius: 8px;
+}
+
+.ws-welcome__rail-logo {
+  width: 16px;
+  height: 16px;
+  background-color: var(--brand);
+  border-radius: 5px;
+  box-shadow: 0 0 12px rgba(88, 101, 242, 0.6);
+}
+
+.ws-welcome__rail-icon {
+  width: 16px;
+  height: 16px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+}
+
+.ws-welcome__rail-icon--active {
+  background-color: #7c89ff;
+  border-radius: 6px;
+}
+
+.ws-welcome__mock-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 8px;
+  background-color: rgba(255, 255, 255, 0.045);
+  border-radius: 8px;
+}
+
+.ws-welcome__sidebar-title {
+  width: 60%;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.28);
+  border-radius: 3px;
+}
+
+.ws-welcome__sidebar-line {
+  width: 100%;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  transform-origin: left center;
+  animation: ws-welcome-bar 6s ease-in-out infinite;
+}
+
+.ws-welcome__sidebar-line:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.ws-welcome__sidebar-line:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+.ws-welcome__sidebar-line:nth-child(4) {
+  animation-delay: 1.3s;
+}
+
+.ws-welcome__sidebar-line:nth-child(5) {
+  animation-delay: 1.7s;
+}
+
+.ws-welcome__sidebar-line--active {
+  background-color: var(--brand);
+}
+
+.ws-welcome__sidebar-line--short {
+  width: 70%;
+}
+
+.ws-welcome__mock-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 9px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+.ws-welcome__chat-head {
+  width: 45%;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.ws-welcome__mock-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 7px;
+}
+
+.ws-welcome__mock-avatar {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  animation: ws-welcome-glow 4s ease-in-out infinite;
+}
+
+.ws-welcome__mock-avatar--blue {
+  background-color: #4aa3f0;
+}
+
+.ws-welcome__mock-avatar--green {
+  background-color: #23a55a;
+  animation-delay: 1.2s;
+}
+
+.ws-welcome__mock-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ws-welcome__mock-line {
+  height: 5px;
+  background-color: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+
+.ws-welcome__mock-line--name {
+  width: 42%;
+  background-color: rgba(255, 255, 255, 0.32);
+}
+
+.ws-welcome__mock-line--wide {
+  width: 86%;
+  transform-origin: left center;
+  animation: ws-welcome-bar 5.5s ease-in-out infinite;
+}
+
+.ws-welcome__mock-message:nth-child(3) .ws-welcome__mock-line--wide {
+  animation-delay: 1.4s;
+}
+
+.ws-welcome__mock-typing {
+  display: inline-flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 6px 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.ws-welcome__mock-typing i {
+  width: 4px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  animation: ws-welcome-typing 1.4s ease-in-out infinite;
+}
+
+.ws-welcome__mock-typing i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.ws-welcome__mock-typing i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.ws-welcome__mock-input {
+  height: 14px;
+  margin-top: auto;
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+
+/* ============================================================
+   Pasos
+   ============================================================ */
+
+.ws-welcome__steps {
+  padding: 16px 22px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ws-welcome__steps-title {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.ws-welcome__steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-welcome__steps-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.ws-welcome__step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--brand);
+  border-radius: 50%;
+}
+
+/* ============================================================
+   Tarjetas de herramientas
+   ============================================================ */
+
+.ws-welcome__features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px 10px;
+}
+
+.ws-welcome__features-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ws-welcome__features-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ws-welcome__features-head span {
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.ws-welcome__features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ws-welcome__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ws-welcome__feature:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.ws-welcome__feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  font-size: 20px;
+  color: #ffffff;
+  border-radius: 12px;
+}
+
+.ws-welcome__feature--brand .ws-welcome__feature-icon {
+  background: linear-gradient(135deg, #6f7bff, #4752c4);
+}
+
+.ws-welcome__feature--green .ws-welcome__feature-icon {
+  background: linear-gradient(135deg, #2fbf71, #1f8f52);
+}
+
+.ws-welcome__feature--amber .ws-welcome__feature-icon {
+  background: linear-gradient(135deg, #f6c453, #d99618);
+}
+
+.ws-welcome__feature--pink .ws-welcome__feature-icon {
+  background: linear-gradient(135deg, #f063a8, #c42d7c);
+}
+
+.ws-welcome__feature-body h3 {
+  margin: 0 0 5px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ws-welcome__feature-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 1080px) {
+  .ws-welcome__hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-welcome__preview {
+    min-height: 220px;
+  }
+
+  .ws-welcome__mock {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 720px) {
+  .ws-welcome {
+    padding: 16px;
+  }
+
+  .ws-welcome__hero {
+    padding: 22px 18px;
+  }
+
+  .ws-welcome__title {
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+
+  .ws-welcome__features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-welcome__steps-list {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ws-welcome__mock {
+    padding: 10px;
+  }
+
+  .ws-welcome__mock-body {
+    grid-template-columns: 28px 62px minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+/* ============================================================
+   Movimiento reducido
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-welcome__preview,
+  .ws-welcome__tag,
+  .ws-welcome__wave,
+  .ws-welcome__sidebar-line,
+  .ws-welcome__mock-line--wide,
+  .ws-welcome__mock-avatar,
+  .ws-welcome__mock-typing i {
+    animation: none;
+  }
+
+  .ws-welcome__feature,
+  .ws-welcome__cta {
+    transition: none;
+  }
+
+  .ws-welcome__feature:hover,
+  .ws-welcome__cta:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Keyframes
+   ============================================================ */
+
+@keyframes ws-welcome-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes ws-welcome-tag {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes ws-welcome-bar {
+  0%,
+  100% {
+    transform: scaleX(0.82);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ws-welcome-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(88, 101, 242, 0);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(88, 101, 242, 0.55);
+  }
+}
+
+@keyframes ws-welcome-typing {
+  0%,
+  60%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translate3d(0, -3px, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ws-welcome-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(12deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+}

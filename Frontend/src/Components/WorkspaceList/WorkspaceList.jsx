@@ -1,5 +1,3 @@
-import { useEffect } from 'react'
-import useWorkspaceList from '../../hooks/useWorkspaceList'
 import { Link } from 'react-router'
 import { FaArrowRight } from 'react-icons/fa6'
 import './WorkspaceList.css'
@@ -21,25 +19,13 @@ function getMemberColor(member_name) {
     return MEMBER_COLORS[hash]
 }
 
-export default function WorkspaceList({ reloadSignal = 0 }) {
-    const {
-        workspaces_error,
-        workspaces_loading,
-        workspaces_response,
-        reloadWorkspaces
-    } = useWorkspaceList()
-
+export default function WorkspaceList({
+    workspaces_error = null,
+    workspaces_loading = false,
+    workspaces_response = null,
+    onReload
+}) {
     const workspaces = workspaces_response?.data?.workspaces || []
-
-    /*
-    Permite que el Home pida una recarga desde el botón "Actualizar espacios"
-    sin duplicar el hook ni el estado de la lista.
-    */
-    useEffect(() => {
-        if (reloadSignal > 0) {
-            reloadWorkspaces()
-        }
-    }, [reloadSignal, reloadWorkspaces])
 
     return (
         <div className='workspace-list-card'>
@@ -71,7 +57,7 @@ export default function WorkspaceList({ reloadSignal = 0 }) {
                 {!workspaces_loading && workspaces_error && (
                     <div className='workspace-list-message'>
                         <span className='error-text'>Error: {workspaces_error}</span>
-                        <button type='button' className='workspace-reload-btn' onClick={reloadWorkspaces}>
+                        <button type='button' className='workspace-reload-btn' onClick={onReload}>
                             Recargar
                         </button>
                     </div>
@@ -82,7 +68,7 @@ export default function WorkspaceList({ reloadSignal = 0 }) {
                         <span className='error-text'>
                             Error: Ocurrió un problema al obtener la lista de espacios de trabajo
                         </span>
-                        <button type='button' className='workspace-reload-btn' onClick={reloadWorkspaces}>
+                        <button type='button' className='workspace-reload-btn' onClick={onReload}>
                             Recargar
                         </button>
                     </div>

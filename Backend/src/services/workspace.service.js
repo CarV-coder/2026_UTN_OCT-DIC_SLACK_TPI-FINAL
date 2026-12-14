@@ -7,6 +7,7 @@ import ServerError from "../utils/error.util.js"
 
 const MAX_WORKSPACE_NAME_LENGTH = 30
 const MAX_WORKSPACE_DESCRIPTION_LENGTH = 255
+const DEFAULT_WORKSPACE_CHANNELS = ["Informal", "Nuevo-canal"]
 
 function validateWorkspaceFields({ name, description }, { requireName = false } = {}) {
     const update_data = {}
@@ -50,6 +51,8 @@ export async function createWorkspace(user_id, { name, description }) {
 
     const workspace_created = await workspace_repository.createWorkspace(nombre, valid_description)
     let owner_membership
+    const default_channels = []
+
     try {
         owner_membership = await member_repository.create(
             user_id,
@@ -57,14 +60,29 @@ export async function createWorkspace(user_id, { name, description }) {
             "owner",
             true
         )
+
+        for (const channel_name of DEFAULT_WORKSPACE_CHANNELS) {
+            default_channels.push(
+                await channel_repository.createChannel(
+                    channel_name,
+                    "",
+                    workspace_created._id
+                )
+            )
+        }
     } catch (error) {
-        await workspace_repository.deleteById(workspace_created._id)
+        await Promise.allSettled([
+            channel_repository.deleteAllByWorkspaceId(workspace_created._id),
+            member_repository.deleteAllByWorkspaceId(workspace_created._id),
+            workspace_repository.deleteById(workspace_created._id)
+        ])
         throw error
     }
 
     return {
         workspace_created,
-        owner_membership
+        owner_membership,
+        default_channels
     }
 }
 

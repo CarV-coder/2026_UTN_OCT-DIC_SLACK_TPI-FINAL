@@ -13,6 +13,7 @@ import {
   FaUsers
 } from 'react-icons/fa6'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import useRefreshSpin from '../../hooks/useRefreshSpin'
 import './ConversationHeader.css'
 
 /*
@@ -55,6 +56,7 @@ function ConversationHeader({
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const { isSpinning: isRefreshing, run: runRefresh } = useRefreshSpin()
 
   const searchRef = useRef(null)
   const inputRef = useRef(null)
@@ -146,6 +148,12 @@ function ConversationHeader({
   function focusSearch() {
     setIsSearchOpen(true)
     inputRef.current?.focus()
+  }
+
+  function handleRefresh() {
+    if (onRefresh) {
+      runRefresh(onRefresh)
+    }
   }
 
   function selectResult(result) {
@@ -341,11 +349,19 @@ function ConversationHeader({
         <button
           type='button'
           className='conv-header__btn'
-          onClick={onRefresh}
-          title='Actualizar mensajes'
+          onClick={handleRefresh}
+          title={isRefreshing ? 'Actualizando mensajes…' : 'Actualizar mensajes'}
           aria-label='Actualizar mensajes'
+          aria-busy={isRefreshing}
         >
-          <FaArrowsRotate aria-hidden='true' />
+          <FaArrowsRotate
+            aria-hidden='true'
+            className={
+              isRefreshing
+                ? 'refresh-icon refresh-icon--spinning'
+                : 'refresh-icon'
+            }
+          />
         </button>
 
         {canManage && (onEdit || onDelete) && (

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
   FaAngleDown,
   FaAngleRight,
+  FaArrowLeft,
   FaCommentDots,
   FaEllipsis,
   FaFolder,
@@ -72,6 +73,8 @@ function parseEmails(raw_value = '') {
 
 function CreateWorkspaceScreen() {
   const [currentUser] = useState(() => getCurrentUserFromToken())
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const { formState, handleChangeInput } = useForm(INITIAL_FORM_STATE)
   const [step, setStep] = useState(1)
   const [inviteEmails, setInviteEmails] = useState('')
@@ -93,6 +96,17 @@ function CreateWorkspaceScreen() {
   const previewUserName = currentUser?.name?.trim() || 'Tu nombre'
   const workspaceInitial = previewName.charAt(0).toUpperCase()
   const userInitials = getInitials(currentUser?.name || '')
+
+  const from_workspace_id = searchParams.get('fromWorkspace')
+  const from_workspace_name = location.state?.fromWorkspaceName
+  const return_to = from_workspace_id
+    ? `/workspace/${encodeURIComponent(from_workspace_id)}`
+    : '/home'
+  const return_label = from_workspace_id
+    ? from_workspace_name
+      ? `Volver a ${from_workspace_name}`
+      : 'Volver al espacio de trabajo'
+    : 'Volver a mis espacios de trabajo'
 
   useEffect(() => {
     if (step > 1) {
@@ -368,6 +382,11 @@ function CreateWorkspaceScreen() {
       <div className='cw-shell'>
         <section className='cw-card'>
           <div className='cw-panel'>
+            <Link className='cw-back' to={return_to}>
+              <FaArrowLeft aria-hidden='true' />
+              <span>{return_label}</span>
+            </Link>
+
             <ol className='cw-steps' aria-label={`Paso ${step} de 3`}>
               {[1, 2, 3].map((step_number) => (
                 <li
@@ -546,10 +565,6 @@ function CreateWorkspaceScreen() {
                 </form>
               )}
             </div>
-
-            <Link className='cw-exit' to='/home'>
-              Volver a mis espacios de trabajo
-            </Link>
           </div>
 
           <aside className='cw-preview' aria-hidden='true' ref={previewRef}>

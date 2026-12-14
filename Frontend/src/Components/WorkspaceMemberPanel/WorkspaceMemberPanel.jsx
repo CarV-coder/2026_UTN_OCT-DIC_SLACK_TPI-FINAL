@@ -1,10 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { FaGear, FaUserPlus, FaXmark } from 'react-icons/fa6'
+import { FaUserPlus, FaXmark } from 'react-icons/fa6'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
-import {
-  InviteMemberModal,
-  WorkspaceSettingsModal
-} from '../WorkspaceModals/WorkspaceModals'
+import { InviteMemberModal } from '../WorkspaceModals/WorkspaceModals'
 import './WorkspaceMemberPanel.css'
 
 const AVATAR_COLORS = ['#2BAC76', '#1264A3', '#E01E5A', '#ECB22E', '#611F69', '#E8912D', '#0EB07D', '#C239B3']
@@ -34,7 +31,6 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
   } = useWorkspaceContext()
 
   const [isInviteOpen, setIsInviteOpen] = useState(false)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
   const { accepted_members, pending_members } = useMemo(() => {
     const accepted = []
@@ -57,7 +53,7 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
   }, [members])
 
   useEffect(() => {
-    if (!isOpen || isInviteOpen || isSettingsOpen) {
+    if (!isOpen || isInviteOpen) {
       return undefined
     }
 
@@ -69,7 +65,7 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, isInviteOpen, isSettingsOpen, onClose])
+  }, [isOpen, isInviteOpen, onClose])
 
   if (!isOpen) {
     return null
@@ -126,17 +122,6 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
           </h2>
 
           <div className='ws-members__header-actions'>
-            {canManage && (
-              <button
-                type='button'
-                className='ws-members__icon-btn'
-                onClick={() => setIsSettingsOpen(true)}
-                title='Configuración del espacio'
-                aria-label='Configuración del espacio'
-              >
-                <FaGear aria-hidden='true' />
-              </button>
-            )}
             <button
               type='button'
               className='ws-members__icon-btn ws-members__close'
@@ -217,11 +202,6 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
         <InviteMemberModal
           isOpen={isInviteOpen}
           onClose={() => setIsInviteOpen(false)}
-        />
-
-        <WorkspaceSettingsModal
-          isOpen={isSettingsOpen}
-          onClose={() => setIsSettingsOpen(false)}
         />
       </aside>
     </>

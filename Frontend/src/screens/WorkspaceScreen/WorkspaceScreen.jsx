@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { FaBars, FaHashtag, FaPlus, FaXmark } from 'react-icons/fa6'
+import { FaBars, FaXmark } from 'react-icons/fa6'
 import { useChannelContext } from '../../Contexts/ChannelContext'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
 import Alert from '../../Components/Alert/Alert'
+import BrandLoader from '../../Components/BrandLoader/BrandLoader'
 import ChannelView from '../../Components/ChannelView/ChannelView'
 import DirectMessageView from '../../Components/DirectMessageView/DirectMessageView'
 import { ChannelFormModal } from '../../Components/WorkspaceModals/WorkspaceModals'
 import WorkspaceMemberPanel from '../../Components/WorkspaceMemberPanel/WorkspaceMemberPanel'
 import WorkspaceRail from '../../Components/WorkspaceRail/WorkspaceRail'
 import WorkspaceSidebar from '../../Components/WorkspaceSidebar/WorkspaceSidebar'
+import WorkspaceWelcome from '../../Components/WorkspaceWelcome/WorkspaceWelcome'
 import './WorkspaceScreen.css'
 
 /*
@@ -22,15 +24,19 @@ Layout (desktop): rail de íconos + panel de canales + conversación + miembros.
 En móvil el panel y la lista de miembros pasan a ser cajones laterales.
 */
 
+// El loader se mantiene visible al menos este tiempo para evitar parpadeos.
+const MIN_LOADER_MS = 2000
+
 function WorkspaceScreen() {
   const navigate = useNavigate()
   const { workspace_id, channel_id, member_id } = useParams()
 
   const {
-    workspace_loading,
     workspace,
     workspace_error,
     channels,
+    channels_response,
+    channels_error,
     channels_loading,
     canManage,
     reloadAllWorkspaceData
@@ -44,12 +50,43 @@ function WorkspaceScreen() {
   })
   const [isCreateChannelOpen, setIsCreateChannelOpen] = useState(false)
 
-  // Si entramos a /workspace/:workspace_id sin canal ni DM, redirigimos al primer canal disponible
+  /*
+  Mientras no haya datos del espacio actual (o de sus canales) mostramos el
+  loader. Con el provider keyeado por workspace_id, al cambiar de espacio el
+  estado arranca vacío, así que el loader aparece desde el primer render.
+  */
+  const is_loading_workspace =
+    !workspace_error &&
+    (!workspace ||
+      (!channel_id && !member_id && !channels_response && !channels_error))
+
+  const [is_loader_visible, setIsLoaderVisible] = useState(is_loading_workspace)
+  const loader_started_at_ref = useRef(Date.now())
+
   useEffect(() => {
-    if (!channel_id && !member_id && !channels_loading && channels.length > 0) {
-      navigate(`/workspace/${workspace_id}/${channels[0]._id}`, { replace: true })
+    if (is_loading_workspace) {
+      if (!is_loader_visible) {
+        loader_started_at_ref.current = Date.now()
+        setIsLoaderVisible(true)
+      }
+      return undefined
     }
-  }, [channel_id, member_id, channels_loading, channels, workspace_id, navigate])
+
+    if (!is_loader_visible) {
+      return undefined
+    }
+
+    const elapsed = Date.now() - loader_started_at_ref.current
+    const remaining = Math.max(0, MIN_LOADER_MS - elapsed)
+
+    if (remaining === 0) {
+      setIsLoaderVisible(false)
+      return undefined
+    }
+
+    const timeout_id = setTimeout(() => setIsLoaderVisible(false), remaining)
+    return () => clearTimeout(timeout_id)
+  }, [is_loading_workspace, is_loader_visible])
 
   // La lista de miembros se muestra por defecto sólo en pantallas grandes.
   useEffect(() => {
@@ -90,23 +127,8 @@ function WorkspaceScreen() {
     setIsMembersOpen((previous) => !previous)
   }
 
-  if (workspace_loading && !workspace) {
-    return (
-      <div
-        className='ws-loading-screen'
-        role='status'
-        aria-live='polite'
-        aria-busy='true'
-      >
-        <div className='ws-loading-screen__card'>
-          <div className='ws-loading-screen__mark' aria-hidden='true'>
-            <FaHashtag />
-          </div>
-          <span className='spinner spinner--lg' aria-hidden='true'></span>
-          <p>Cargando espacio de trabajo…</p>
-        </div>
-      </div>
-    )
+  if (is_loader_visible) {
+    return <BrandLoader />
   }
 
   if (workspace_error && !workspace) {
@@ -190,33 +212,22 @@ function WorkspaceScreen() {
             onOpenSidebar={() => setIsMobileSidebarOpen(true)}
           />
         ) : (
-          <div className='ws-welcome-empty'>
-            <div className='ws-welcome-empty__icon'>
-              <FaHashtag />
-            </div>
-            <h2>Bienvenido a {workspace?.nombre || 'tu workspace'}</h2>
-            <p>
-              {workspace?.description ||
-                'Seleccioná un canal o miembro en la barra lateral para empezar a conversar.'}
-            </p>
-            {!channels_loading && channels.length === 0 && canManage && (
-              <button
-                type='button'
-                className='ws-welcome-empty__btn'
-                onClick={() => setIsCreateChannelOpen(true)}
-              >
-                <FaPlus />
-                <span>Crear primer canal</span>
-              </button>
-            )}
-          </div>
+          <WorkspaceWelcome
+            workspace={workspace}
+            showCreateChannel={
+              canManage && !channels_loading && channels.length === 0
+            }
+            onCreateChannel={() => setIsCreateChannelOpen(true)}
+          />
         )}
       </main>
 
-      <WorkspaceMemberPanel
-        isOpen={isMembersOpen}
-        onClose={() => setIsMembersOpen(false)}
-      />
+      {(channel_id || member_id) && (
+        <WorkspaceMemberPanel
+          isOpen={isMembersOpen}
+          onClose={() => setIsMembersOpen(false)}
+        />
+      )}
 
       <ChannelFormModal
         isOpen={isCreateChannelOpen}

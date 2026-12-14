@@ -74,6 +74,23 @@
   border-radius: 2px;
 }
 
+/* ---------- Espacios de trabajo ---------- */
+
+.ws-rail__workspaces {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.ws-rail__workspaces::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- Espacio actual ---------- */
 
 .ws-rail__server {
