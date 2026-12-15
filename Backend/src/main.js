@@ -7,7 +7,7 @@ import user_router from "./routes/user.router.js"
 import workspace_router from "./routes/workspace.router.js"
 import cors from "cors"
 import ENVIRONMENT from "./config/environment.config.js"
-import ServerError from "./utils/error.util.js"
+import file_router from "./files/file.routes.js"
 
 const PORT = ENVIRONMENT.PORT
 const app = express()
@@ -23,6 +23,8 @@ app.use(requestLoggerMiddleware)
 
 app.use(cors())
 app.use(express.json())
+// Los formularios HTML de los mails (invitaciones, reactivacion) envian urlencoded.
+app.use(express.urlencoded({ extended: false }))
 
 /*
 Aseguramos la conexion a MongoDB en cada request.
@@ -41,15 +43,16 @@ app.use(async (request, response, next) => {
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
 app.use('/api/workspaces', workspace_router)
+app.use("/api/files", file_router)
 
-/* // 404 en JSON para rutas que no existen
+// 404 en JSON para rutas que no existen
 app.use((request, response) => {
     return response.status(404).send({
         ok: false,
         status: 404,
         message: 'Ruta no encontrada'
     })
-}) */
+})
 
 app.use(errorHandlerMiddleware)
 
@@ -57,13 +60,15 @@ app.use(errorHandlerMiddleware)
 En Vercel no hay que llamar a listen(): la plataforma importa la app
 y la ejecuta como handler. En local si levantamos el servidor.
 */
-app.listen(
-    PORT,
-    () => {
-        console.log(
-            `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
-        )
-    }
-)
+if (!process.env.VERCEL) {
+    app.listen(
+        PORT,
+        () => {
+            console.log(
+                `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
+            )
+        }
+    )
+}
 
 export default app

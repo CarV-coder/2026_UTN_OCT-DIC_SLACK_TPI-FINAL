@@ -2,32 +2,37 @@ import mongoose from "mongoose";
 
 import ENVIRONMENT from "./environment.config.js";
 
-let connectionPromise = null;
+const globalCache = globalThis.__mongooseCache || (
+    globalThis.__mongooseCache = { conn: null, promise: null }
+);
 
 async function connectMongoDB() {
-
     if (mongoose.connection.readyState === 1) {
-        return mongoose.connection;
+        globalCache.conn = mongoose.connection;
+        return globalCache.conn;
     }
 
-    if (!connectionPromise) {
-        connectionPromise = mongoose.connect(
+    if (!globalCache.promise) {
+        globalCache.promise = mongoose.connect(
             ENVIRONMENT.MONGO_DB_URI,
             {
                 // dbName por separado: concatenar el nombre al URI rompe
                 // si el URI ya trae query params (?retryWrites=true, etc.)
                 dbName: ENVIRONMENT.MONGO_DB_NAME,
-                serverSelectionTimeoutMS: 10000
+                serverSelectionTimeoutMS: 10000,
+                maxPoolSize: 10,
+                bufferCommands: false
             }
-
-        ).catch(error => {
-            connectionPromise = null;
+        ).then((instance) => {
+            globalCache.conn = instance.connection;
+            return globalCache.conn;
+        }).catch((error) => {
+            globalCache.promise = null;
             throw error;
         });
     }
-    await connectionPromise;
 
-    return mongoose.connection;
+    return await globalCache.promise;
 }
 
 export default connectMongoDB;

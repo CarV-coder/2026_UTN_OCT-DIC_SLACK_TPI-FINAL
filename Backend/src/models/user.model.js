@@ -52,6 +52,7 @@ const userSchema = new mongoose.Schema(
         }
     }
 )
+userSchema.index({ activo: 1 })
 export const USER_COLLECTION_NAME = 'Usuario'
 const User = mongoose.model(USER_COLLECTION_NAME, userSchema)
 

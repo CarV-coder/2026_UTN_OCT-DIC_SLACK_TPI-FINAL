@@ -3,8 +3,7 @@ import {
     getAllUsers,
     getUserById as getUserById_service,
     searchUsers as searchUsers_service,
-    updateUser as updateUser_service,
-    reactivateUser as reactivateUser_service
+    updateUser as updateUser_service
 } from "../services/user.service.js"
 import ServerError from "../utils/error.util.js"
 
@@ -85,22 +84,6 @@ export async function desactivateUser(request, response) {
         ok: true,
         status: 200,
         message: "Usuario desactivado exitosamente",
-        data: {
-            user
-        }
-    })
-}
-
-export async function reactivateUser(request, response) {
-    const { user_id } = request.params
-    requireSelf(request, user_id)
-
-    const user = await reactivateUser_service(user_id)
-
-    return response.status(200).send({
-        ok: true,
-        status: 200,
-        message: "Usuario reactivado exitosamente",
         data: {
             user
         }

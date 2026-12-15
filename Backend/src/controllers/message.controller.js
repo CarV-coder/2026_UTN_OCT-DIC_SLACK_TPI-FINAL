@@ -3,7 +3,6 @@ import {
     deleteChannelMessage as deleteChannelMessage_service,
     deleteDirectMessage as deleteDirectMessage_service,
     getChannelMessages as getChannelMessages_service,
-    getDirectMessageConversations as getDirectMessageConversations_service,
     getDirectMessages as getDirectMessages_service,
     sendDirectMessage as sendDirectMessage_service,
     updateChannelMessage as updateChannelMessage_service,
@@ -19,11 +18,13 @@ function extractMessageContent(body) {
 
 export async function createChannelMessage(request, response) {
     const { workspace_id, channel_id } = request.params
+
     const message = await createChannelMessage_service(
         workspace_id,
         channel_id,
         request.membership._id,
-        extractMessageContent(request.body)
+        extractMessageContent(request.body),
+        request.files || []
     )
 
     return response.status(201).send({
@@ -97,7 +98,8 @@ export async function sendDirectMessage(request, response) {
         workspace_id,
         request.membership._id,
         receiver_member_id,
-        extractMessageContent(request.body)
+        extractMessageContent(request.body),
+        request.files || []
     )
 
     return response.status(201).send({
@@ -124,23 +126,6 @@ export async function getDirectMessages(request, response) {
         message: "Mensajes directos obtenidos correctamente",
         data: {
             messages
-        }
-    })
-}
-
-/*
-Bandeja global: todas las conversaciones directas del usuario autenticado,
-sin depender de un workspace en la URL.
-*/
-export async function getDirectMessageConversations(request, response) {
-    const conversations = await getDirectMessageConversations_service(request.user.id)
-
-    return response.status(200).send({
-        ok: true,
-        status: 200,
-        message: "Conversaciones directas obtenidas correctamente",
-        data: {
-            conversations
         }
     })
 }

@@ -15,13 +15,12 @@ class ChannelRepository {
     }
 
     async getByNameAndWorkspaceId(name, workspace_id) {
-        return await Channel.findOne({
-            name: {
-                $regex: `^${escapeRegex(name)}$`,
-                $options: 'i'
-            },
-            fk_id_espacio_trabajo: workspace_id
-        })
+        return await Channel
+            .findOne({
+                name,
+                fk_id_espacio_trabajo: workspace_id
+            })
+            .collation({ locale: 'en', strength: 2 })
     }
 
     async deleteById(channel_id) {
@@ -36,12 +35,12 @@ class ChannelRepository {
         return await Channel.findByIdAndUpdate(
             channel_id,
             update_data,
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
     async getAllChannelsByWorkspaceId(workspace_id) {
-        return await Channel.find({ fk_id_espacio_trabajo: workspace_id })
+        return await Channel.find({ fk_id_espacio_trabajo: workspace_id }).lean()
     }
 
     async getBySearchTerm(term, workspace_id) {
@@ -54,7 +53,7 @@ class ChannelRepository {
         if (workspace_id) {
             filter.fk_id_espacio_trabajo = workspace_id
         }
-        return await Channel.find(filter).limit(5)
+        return await Channel.find(filter).limit(5).lean()
     }
 }
 const channel_repository = new ChannelRepository()

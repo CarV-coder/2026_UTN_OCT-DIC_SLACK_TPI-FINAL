@@ -19,6 +19,10 @@ function getMemberColor(member_name) {
     return MEMBER_COLORS[hash]
 }
 
+function getMemberDisplayName(member) {
+    return member?.member_nombre?.trim() || 'Miembro'
+}
+
 export default function WorkspaceList({
     workspaces_error = null,
     workspaces_loading = false,
@@ -113,10 +117,10 @@ export default function WorkspaceList({
                                                         <span
                                                             key={member.member_id}
                                                             className='workspace-member-initial'
-                                                            style={{ backgroundColor: getMemberColor(member.member_nombre) }}
-                                                            title={member.member_nombre}
+                                                            style={{ backgroundColor: getMemberColor(getMemberDisplayName(member)) }}
+                                                            title={getMemberDisplayName(member)}
                                                         >
-                                                            {member.member_nombre.charAt(0).toUpperCase()}
+                                                            {getMemberDisplayName(member).charAt(0).toUpperCase()}
                                                         </span>
                                                     ))}
                                                     <span className='workspace-item-members-count'>

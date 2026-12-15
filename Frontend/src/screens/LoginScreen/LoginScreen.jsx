@@ -7,6 +7,7 @@ import useRequest from '../../hooks/useRequest'
 import Alert from '../../Components/Alert/Alert'
 import {
   ForgotPasswordModal,
+  ReactivateAccountModal,
   ResendEmailVerificationModal
 } from '../../Components/AuthModals/AuthModals'
 import { setAuthToken } from '../../utils/authToken'
@@ -136,6 +137,14 @@ function LoginScreen() {
               >
                 ¿Has olvidado la contraseña?
               </button>
+              <span aria-hidden='true'> · </span>
+              <button
+                type='button'
+                className='login-link-button'
+                onClick={() => setActiveModal('reactivate')}
+              >
+                ¿Desactivaste tu cuenta?
+              </button>
             </p>
 
             {(validationError || (error && !loading)) && (
@@ -211,6 +220,10 @@ function LoginScreen() {
       />
       <ResendEmailVerificationModal
         isOpen={activeModal === 'resend'}
+        onClose={() => setActiveModal(null)}
+      />
+      <ReactivateAccountModal
+        isOpen={activeModal === 'reactivate'}
         onClose={() => setActiveModal(null)}
       />
     </main>

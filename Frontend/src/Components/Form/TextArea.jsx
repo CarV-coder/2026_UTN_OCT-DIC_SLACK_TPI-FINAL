@@ -31,7 +31,7 @@ function TextArea({
         className='form-field__textarea'
         id={name}
         name={name}
-        value={value}
+        value={value ?? ''}
         onChange={onChange}
         maxLength={maxLength}
         {...props}
@@ -40,7 +40,7 @@ function TextArea({
         maxLength
         &&
         <span className='form-field__counter'>
-          {value.length}/{maxLength}
+          {value?.length ?? 0}/{maxLength}
         </span>
       }
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import useRequest from '../../hooks/useRequest'
-import { forgotPassword, resendEmailVerification } from '../../services/authService'
+import { forgotPassword, requestAccountReactivation, resendEmailVerification } from '../../services/authService'
 import Alert from '../Alert/Alert'
 import FormButton from '../Form/FormButton'
 import TextField from '../Form/TextField'
@@ -133,6 +133,21 @@ export function ResendEmailVerificationModal({ isOpen, onClose }) {
       loadingLabel='Enviando…'
       successFallback='Si el correo está registrado, te enviamos un nuevo enlace de verificación.'
       request={resendEmailVerification}
+    />
+  )
+}
+
+export function ReactivateAccountModal({ isOpen, onClose }) {
+  return (
+    <EmailActionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title='Reactivar cuenta'
+      description='Ingresá el correo de tu cuenta desactivada y te enviaremos un enlace para reactivarla.'
+      submitLabel='Enviar correo'
+      loadingLabel='Enviando…'
+      successFallback='Si el correo pertenece a una cuenta desactivada, te enviamos un enlace de reactivación.'
+      request={requestAccountReactivation}
     />
   )
 }

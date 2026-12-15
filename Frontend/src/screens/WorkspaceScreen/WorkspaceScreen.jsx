@@ -25,7 +25,7 @@ En móvil el panel y la lista de miembros pasan a ser cajones laterales.
 */
 
 // El loader se mantiene visible al menos este tiempo para evitar parpadeos.
-const MIN_LOADER_MS = 2000
+const MIN_LOADER_MS = 1000
 
 function WorkspaceScreen() {
   const navigate = useNavigate()

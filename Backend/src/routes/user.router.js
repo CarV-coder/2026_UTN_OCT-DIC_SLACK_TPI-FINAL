@@ -3,7 +3,6 @@ import {
     desactivateUser,
     getUserById,
     getUsers,
-    reactivateUser,
     searchUsers,
     updateUser
 } from "../controllers/user.controller.js"
@@ -39,11 +38,6 @@ user_router.delete(
     "/:user_id",
     authMiddleware,
     desactivateUser
-)
-
-user_router.put(
-    "/:user_id/reactivate",
-    reactivateUser
 )
 
 export default user_router

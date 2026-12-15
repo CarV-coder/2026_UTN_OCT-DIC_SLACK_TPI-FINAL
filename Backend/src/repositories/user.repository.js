@@ -5,6 +5,8 @@ Un repository es donde manejamos la comunicacion con nuestros datos (Generalment
 import User from "../models/user.model.js"
 import { escapeRegex } from "../utils/regex.util.js"
 
+const PUBLIC_USER_FIELDS = 'nombre email activo email_verificado fecha_creacion'
+
 class UserRepository {
 
     async create(nombre, email, password) {
@@ -12,45 +14,24 @@ class UserRepository {
     }
 
     async get() {
-        const result = await User.find({ activo: true })
-        return result
-    }
-
-    async getByCreationDate(min_date, max_date) {
-        const result = await User.find({
-            fecha_creacion: {
-                $gte: new Date(min_date), //Establece una fecha minima
-                $lt: new Date(max_date) //Establece una fecha maxima
-            }
-        })
-        return result
-    }
-
-    async getByName(name) {
-        const result = await User.find({
-            nombre: name,
-            activo: true
-        })
-        return result
+        return await User.find({ activo: true }).select(PUBLIC_USER_FIELDS).lean()
     }
 
     async getBySearchTerm(term) {
-        const result = await User.find({
+        return await User.find({
             nombre: {
                 $regex: escapeRegex(term),
                 $options: 'i' //Permite buscar de forma 'no case sensitive' (Sin diferenciar entre mayus y minus)
             },
             activo: true
         })
+            .select(PUBLIC_USER_FIELDS)
             .limit(5)
-
-        return result
+            .lean()
     }
 
     async getById(user_id) {
-        const result = await User.findById(user_id)
-
-        return result
+        return await User.findById(user_id).lean()
     }
 
     /*
@@ -65,14 +46,14 @@ class UserRepository {
     }
 
     async softDeleteById(user_id) {
-        return await User.findByIdAndUpdate(
-            user_id,
+        return await User.findOneAndUpdate(
+            { _id: user_id, activo: true },
             {
                 $set: { activo: false },
                 // Invalida los JWT y los links de reset emitidos antes de desactivar
                 $inc: { token_version: 1 }
             },
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
@@ -80,20 +61,34 @@ class UserRepository {
         return await User.findByIdAndDelete(user_id)
     }
 
+    /*
+    Reactiva una cuenta desactivada e invalida el link de reactivacion.
+    El $inc de token_version hace que el JWT de reactivacion sea de un solo uso.
+    */
+    async reactivateById(user_id) {
+        return await User.findOneAndUpdate(
+            { _id: user_id, activo: false },
+            {
+                $set: { activo: true },
+                $inc: { token_version: 1 }
+            },
+            { returnDocument: 'after', runValidators: true }
+        )
+    }
+
     async getByEmail(email) {
-        //Te devuelve null (si no encuentra) o un objeto con el resultado
-        return await User.findOne({ email: email })
+        return await User.findOne({ email: String(email).trim().toLowerCase() })
     }
 
     async getByEmailWithPassword(email) {
-        return await User.findOne({ email: email }).select("+password")
+        return await User.findOne({ email: String(email).trim().toLowerCase() }).select("+password")
     }
 
     async updateById(user_id, update_data) {
         return await User.findByIdAndUpdate(
             user_id,
             update_data,
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
@@ -108,7 +103,7 @@ class UserRepository {
                 // Invalida los JWT y los links de reset emitidos antes del cambio
                 $inc: { token_version: 1 }
             },
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 

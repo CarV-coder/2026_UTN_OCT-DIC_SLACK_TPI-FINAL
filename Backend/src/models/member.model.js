@@ -38,6 +38,7 @@ memberSchema.index(
     { fk_id_usuario: 1, fk_id_espacio_trabajo: 1 },
     { unique: true }
 )
+memberSchema.index({ fk_id_espacio_trabajo: 1, activo: 1 })
 
 export const MEMBER_COLLECTION_NAME = 'Miembro'
 const Member = mongoose.model(MEMBER_COLLECTION_NAME, memberSchema)

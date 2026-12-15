@@ -1,5 +1,5 @@
 {
-  "name": "clase-10",
+  "name": "Charly-Slack",
   "version": "1.0.0",
   "main": "./src/main.js",
   "scripts": {
@@ -11,15 +11,17 @@
   "author": "CaryPepe",
   "license": "ISC",
   "type": "module",
-  "description": "Proyecto de prueba para conectarnos a mongoDB desde node.js",
+  "description": "Proyecto tipo Slack/Discord para Trabajo Final de Programación Web (UTN)",
   "dependencies": {
     "@vercel/functions": "^4.0.0",
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.10.1",
+    "multer": "^2.5.0",
     "nodemailer": "^10.1.0"
   }
 }

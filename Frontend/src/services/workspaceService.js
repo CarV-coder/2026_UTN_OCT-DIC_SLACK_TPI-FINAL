@@ -47,10 +47,3 @@ export async function deleteWorkspace(workspace_id, signal) {
     signal
   })
 }
-
-export async function getWorkspaceMembers(workspace_id, signal) {
-  return apiRequest(`/api/workspaces/${encodeURIComponent(workspace_id)}/members`, {
-    method: 'GET',
-    signal
-  })
-}

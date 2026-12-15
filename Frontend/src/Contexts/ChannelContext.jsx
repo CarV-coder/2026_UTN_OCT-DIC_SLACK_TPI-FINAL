@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from "react"
+import { createContext, useContext, useMemo } from "react"
 import { Outlet, useParams } from "react-router"
 import useChannel from "../hooks/useChannel"
 import useChannelMessages from "../hooks/useChannelMessages"

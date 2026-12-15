@@ -13,7 +13,10 @@ const ENVIRONMENT = {
     GMAIL_PASSWORD: process.env.GMAIL_PASSWORD,
     URL_BACKEND: process.env.URL_BACKEND,
     PORT: process.env.PORT || 4000,
-    URL_FRONTEND: process.env.URL_FRONTEND
+    URL_FRONTEND: process.env.URL_FRONTEND,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET
 }
 
 /*
@@ -35,7 +38,15 @@ if (missing_variables.length > 0) {
 /*
 Estas no impiden arrancar, pero si faltan algunas funciones (mail, links) no van a andar.
 */
-const RECOMMENDED_VARIABLES = ['GMAIL_USER', 'GMAIL_PASSWORD', 'URL_BACKEND', 'URL_FRONTEND']
+const RECOMMENDED_VARIABLES = [
+    'GMAIL_USER',
+    'GMAIL_PASSWORD',
+    'URL_BACKEND',
+    'URL_FRONTEND',
+    'CLOUDINARY_CLOUD_NAME',
+    'CLOUDINARY_API_KEY',
+    'CLOUDINARY_API_SECRET'
+]
 const missing_recommended = RECOMMENDED_VARIABLES.filter(
     (variable_name) => !ENVIRONMENT[variable_name]
 )

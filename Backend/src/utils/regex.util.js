@@ -6,5 +6,3 @@ y provocar un ReDoS que bloquea el event loop del servidor.
 export function escapeRegex(text) {
     return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
-
-export default escapeRegex

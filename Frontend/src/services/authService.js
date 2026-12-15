@@ -89,3 +89,18 @@ export async function resetPassword(reset_token, password, signal) {
     }
   })
 }
+
+/*
+Solicitud de reactivacion de una cuenta desactivada: el backend envia un
+mail con un link firmado solo si el correo pertenece a una cuenta inactiva.
+*/
+export async function requestAccountReactivation(email, signal) {
+  return apiRequest('/api/auth/reactivate/request', {
+    method: 'POST',
+    auth: false,
+    signal,
+    body: {
+      email: email.trim()
+    }
+  })
+}

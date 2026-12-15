@@ -4,10 +4,11 @@ import mailer_transporter from "../config/mailer.config.js"
 import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
 import { compareHash, generateHash } from "../utils/bcrypt.util.js"
-import { resetPasswordEmailTemplate, verificationEmailTemplate } from "../utils/email-templates.js"
+import { reactivationEmailTemplate, resetPasswordEmailTemplate, verificationEmailTemplate } from "../utils/email-templates.js"
 
 const RESET_TOKEN_EXPIRATION = "1h"
 const VERIFY_EMAIL_TOKEN_EXPIRATION = "7d"
+const REACTIVATION_TOKEN_EXPIRATION = "1h"
 const MIN_PASSWORD_LENGTH = 8
 const MAX_USERNAME_LENGTH = 50
 const MAX_EMAIL_LENGTH = 50
@@ -19,6 +20,14 @@ function getFrontendBaseUrl() {
         throw new ServerError("Falta configurar URL_FRONTEND en el servidor", 500)
     }
     return frontend_url
+}
+
+function getBackendBaseUrl() {
+    const backend_url = (ENVIRONMENT.URL_BACKEND || "").trim().replace(/\/+$/, "")
+    if (!backend_url) {
+        throw new ServerError("Falta configurar URL_BACKEND en el servidor", 500)
+    }
+    return backend_url
 }
 
 /* ==================== EMAIL ==================== */
@@ -133,7 +142,7 @@ export async function loginUser(email, password) {
 
     if (!user.activo) {
         throw new ServerError(
-            "Usuario desactivado de la plataforma, contactate con soporte si consideras que esto es un error",
+            "Usuario desactivado de la plataforma. Si querés volver, solicitá la reactivación desde el inicio de sesión",
             403
         )
     }
@@ -340,4 +349,106 @@ export async function resetPassword(reset_token, new_password) {
     await user_repository.updatePasswordById(user._id, password_hash)
 
     return { user_id: user._id }
+}
+
+/* ==================== REACTIVACIÓN DE CUENTA ==================== */
+
+/*
+Envia un link de reactivacion solo si el email pertenece a una cuenta
+desactivada. El controlador responde siempre lo mismo para no revelar
+si la cuenta existe o esta activa.
+*/
+export async function requestAccountReactivation(email) {
+    if (!email || typeof email !== "string") {
+        throw new ServerError("Email is required", 400)
+    }
+
+    const trimmed_email = email.trim()
+
+    if (!EMAIL_REGEX.test(trimmed_email)) {
+        throw new ServerError("Email is incorrect", 400)
+    }
+
+    const user = await user_repository.getByEmail(trimmed_email)
+
+    if (!user || user.activo) {
+        return { email_sent: false }
+    }
+
+    const backend_url = getBackendBaseUrl()
+
+    const reactivation_token = jwt.sign(
+        {
+            id: user._id,
+            email: user.email,
+            purpose: "account_reactivation",
+            token_version: user.token_version ?? 0
+        },
+        ENVIRONMENT.JWT_SECRET_KEY,
+        { expiresIn: REACTIVATION_TOKEN_EXPIRATION }
+    )
+
+    const reactivation_url =
+        `${backend_url}/api/auth/reactivate/${encodeURIComponent(reactivation_token)}`
+
+    await mailer_transporter.sendMail(
+        {
+            to: user.email,
+            from: ENVIRONMENT.GMAIL_USER,
+            subject: "Reactiva tu cuenta",
+            html: reactivationEmailTemplate(reactivation_url)
+        }
+    )
+
+    return { email_sent: true }
+}
+
+/*
+Consume el token del mail. El link es de un solo uso: al reactivar se
+incrementa token_version, por lo que reutilizarlo deja de funcionar.
+*/
+export async function reactivateAccountByToken(reactivation_token) {
+    if (!reactivation_token || typeof reactivation_token !== "string") {
+        throw new ServerError("Token de reactivación requerido", 400)
+    }
+
+    let token_payload
+
+    try {
+        token_payload = jwt.verify(reactivation_token, ENVIRONMENT.JWT_SECRET_KEY)
+    } catch (error) {
+        if (error instanceof jwt.TokenExpiredError) {
+            throw new ServerError("El enlace de reactivación expiró", 400)
+        }
+        if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.NotBeforeError) {
+            throw new ServerError("Token de reactivación inválido", 400)
+        }
+        throw error
+    }
+
+    if (token_payload.purpose !== "account_reactivation") {
+        throw new ServerError("Token de reactivación inválido", 400)
+    }
+
+    const user = await user_repository.getById(token_payload.id)
+
+    if (!user || user.email !== token_payload.email) {
+        throw new ServerError("Token de reactivación inválido", 400)
+    }
+
+    if ((token_payload.token_version ?? 0) !== (user.token_version ?? 0)) {
+        throw new ServerError("El enlace de reactivación ya fue utilizado", 400)
+    }
+
+    if (user.activo) {
+        return { user_id: user._id }
+    }
+
+    const user_reactivated = await user_repository.reactivateById(user._id)
+
+    if (!user_reactivated) {
+        throw new ServerError("La cuenta ya está activa", 400)
+    }
+
+    return { user_id: user_reactivated._id }
 }

@@ -156,8 +156,8 @@ export function DeactivateAccountModal({
       <div className='profile-modal__warning'>
         <FaTriangleExclamation aria-hidden='true' />
         <p>
-          Esta acción desactiva tu cuenta y cierra tu sesión. No podrás volver
-          a iniciar sesión con este correo.
+          Esta acción desactiva tu cuenta y cierra tu sesión. Si querés volver
+          más adelante, podés solicitar la reactivación desde el inicio de sesión.
         </p>
       </div>
 

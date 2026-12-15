@@ -14,6 +14,7 @@ import {
     updateChannelMessage
 } from "../controllers/message.controller.js"
 import ServerError from "../utils/error.util.js"
+import upload from "../middlewares/upload.middleware.js"
 
 const channel_router = express.Router({ mergeParams: true })
 
@@ -41,7 +42,7 @@ channel_router.delete("/:channel_id", requireRole("owner", "admin"), deleteChann
 
 /* ==================== MENSAJES DE CANAL ==================== */
 
-channel_router.post("/:channel_id/messages", createChannelMessage)
+channel_router.post("/:channel_id/messages", upload.array("files", 5), createChannelMessage)
 channel_router.get("/:channel_id/messages", getChannelMessages)
 channel_router.put("/:channel_id/messages/:message_id", updateChannelMessage)
 channel_router.delete("/:channel_id/messages/:message_id", deleteChannelMessage)

@@ -4,23 +4,33 @@ import member_repository from "../repositories/member.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
 import ServerError from "../utils/error.util.js"
 import { getChannelById } from "./channel.service.js"
+import fileService from "../files/file.service.js"
 
 const MAX_MESSAGE_LENGTH = 3000
 
-function validateMessageContent(contenido) {
-    if (!contenido || typeof contenido !== "string" || !contenido.trim()) {
-        throw new ServerError("El contenido del mensaje es requerido", 400)
+function validateMessageContent(contenido, hasAttachments = false) {
+
+    if (typeof contenido !== "string") {
+        contenido = "";
     }
 
-    const trimmed_content = contenido.trim()
+    const trimmed_content = contenido.trim();
+
+    if (!trimmed_content && !hasAttachments) {
+        throw new ServerError(
+            "El mensaje debe contener texto o archivos",
+            400
+        );
+    }
+
     if (trimmed_content.length > MAX_MESSAGE_LENGTH) {
         throw new ServerError(
             `El mensaje no puede superar los ${MAX_MESSAGE_LENGTH} caracteres`,
             400
-        )
+        );
     }
 
-    return trimmed_content
+    return trimmed_content;
 }
 
 async function getValidReceiverMember(workspace_id, receiver_member_id, { requireActive = true } = {}) {
@@ -81,17 +91,75 @@ async function getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_
     return message
 }
 
+async function uploadAttachments(files = []) {
+    if (!files.length) return [];
+
+    const attachments = [];
+
+    try {
+        for (const file of files) {
+            const uploaded = await fileService.uploadFile(file);
+            attachments.push(uploaded);
+        }
+
+        return attachments;
+
+    } catch (error) {
+
+        // Limpiar los archivos que ya se hayan subido
+        await Promise.allSettled(
+            attachments.map(file =>
+                fileService.deleteFile(
+                    file.publicId,
+                    file.resourceType
+                )
+            )
+        );
+
+        throw error;
+    }
+}
+
 /* ==================== MENSAJES DE CANAL ==================== */
 
-export async function createChannelMessage(workspace_id, channel_id, member_id, { contenido }) {
-    await getChannelById(workspace_id, channel_id)
-    const valid_content = validateMessageContent(contenido)
+export async function createChannelMessage(
+    workspace_id,
+    channel_id,
+    member_id,
+    { contenido },
+    files = []
+) {
+    await getChannelById(workspace_id, channel_id);
 
-    return await messageChannel_repository.createMessageChannel(
-        channel_id,
-        member_id,
-        valid_content
-    )
+    const attachments = await uploadAttachments(files);
+
+    try {
+
+        const valid_content = validateMessageContent(
+            contenido,
+            attachments.length > 0
+        );
+
+        return await messageChannel_repository.createMessageChannel(
+            channel_id,
+            member_id,
+            valid_content,
+            attachments
+        );
+
+    } catch (error) {
+
+        await Promise.allSettled(
+            attachments.map(file =>
+                fileService.deleteFile(
+                    file.publicId,
+                    file.resourceType
+                )
+            )
+        );
+
+        throw error;
+    }
 }
 
 export async function getChannelMessages(workspace_id, channel_id) {
@@ -139,16 +207,43 @@ export async function sendDirectMessage(
     workspace_id,
     sender_member_id,
     receiver_member_id,
-    { contenido }
+    { contenido },
+    files = []
 ) {
-    await getValidReceiverMember(workspace_id, receiver_member_id)
-    const valid_content = validateMessageContent(contenido)
+    await getValidReceiverMember(
+        workspace_id,
+        receiver_member_id
+    );
 
-    return await directMessage_repository.createDirectMessage(
-        sender_member_id,
-        receiver_member_id,
-        valid_content
-    )
+    const attachments = await uploadAttachments(files);
+
+    try {
+
+        const valid_content = validateMessageContent(
+            contenido,
+            attachments.length > 0
+        );
+
+        return await directMessage_repository.createDirectMessage(
+            sender_member_id,
+            receiver_member_id,
+            valid_content,
+            attachments
+        );
+
+    } catch (error) {
+
+        await Promise.allSettled(
+            attachments.map(file =>
+                fileService.deleteFile(
+                    file.publicId,
+                    file.resourceType
+                )
+            )
+        );
+
+        throw error;
+    }
 }
 
 export async function getDirectMessages(workspace_id, sender_member_id, receiver_member_id) {
@@ -156,97 +251,6 @@ export async function getDirectMessages(workspace_id, sender_member_id, receiver
     return await directMessage_repository.getAllMessagesBetweenMembers(
         sender_member_id,
         receiver_member_id
-    )
-}
-
-/*
-Bandeja global de conversaciones directas del usuario.
-Recorre todas sus membresias activas y devuelve una entrada por companero
-de conversacion con el ultimo mensaje, el workspace al que pertenece y los
-datos necesarios para navegar a /workspace/:workspace_id/dm/:member_id.
-*/
-export async function getDirectMessageConversations(user_id) {
-    const memberships = await member_repository.getAllWorkspaceByUserId(user_id)
-    if (memberships.length === 0) {
-        return []
-    }
-
-    const membership_by_member_id = new Map(
-        memberships.map((membership) => [String(membership.member_id), membership])
-    )
-
-    const messages = await directMessage_repository.getAllMessagesByMemberIds(
-        memberships.map((membership) => membership.member_id)
-    )
-
-    const conversations = new Map()
-
-    for (const message of messages) {
-        const emisor = message.fk_id_emisor
-        const receptor = message.fk_id_receptor
-        if (!emisor || !receptor) {
-            continue
-        }
-
-        const is_sender = membership_by_member_id.has(String(emisor._id))
-        const is_receiver = membership_by_member_id.has(String(receptor._id))
-        if (!is_sender && !is_receiver) {
-            continue
-        }
-
-        const own_member = is_sender ? emisor : receptor
-        const partner_member = is_sender ? receptor : emisor
-        const own_membership = membership_by_member_id.get(String(own_member._id))
-        const partner_user = partner_member.fk_id_usuario
-
-        if (!own_membership || !partner_user) {
-            continue
-        }
-        // Evitamos conversaciones con uno mismo (mismo usuario en dos espacios).
-        if (String(partner_user._id) === String(user_id)) {
-            continue
-        }
-        if (partner_member.activo === false) {
-            continue
-        }
-        if (partner_member.invitacion_aceptada === false) {
-            continue
-        }
-
-        const conversation_key = `${own_membership.workspace_id}:${partner_member._id}`
-
-        // Los mensajes vienen ordenados del mas reciente al mas viejo:
-        // el primero que aparece por conversacion es el ultimo mensaje.
-        if (conversations.has(conversation_key)) {
-            continue
-        }
-
-        conversations.set(conversation_key, {
-            _id: conversation_key,
-            workspace: {
-                _id: own_membership.workspace_id,
-                nombre: own_membership.workspace_nombre
-            },
-            partner_member_id: partner_member._id,
-            partner: {
-                _id: partner_user._id,
-                nombre: partner_user.nombre || '',
-                email: partner_user.email || '',
-                rol: partner_member.rol
-            },
-            last_message: {
-                _id: message._id,
-                contenido: message.contenido,
-                fecha_creacion: message.fecha_creacion,
-                enviado_por_mi: is_sender
-            }
-        })
-    }
-
-    return Array.from(conversations.values()).sort(
-        (a, b) =>
-            new Date(b.last_message.fecha_creacion) -
-            new Date(a.last_message.fecha_creacion)
     )
 }
 

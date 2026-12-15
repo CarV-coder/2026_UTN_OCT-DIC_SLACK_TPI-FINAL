@@ -44,8 +44,8 @@ const requestLogSchema = new mongoose.Schema(
     }
 )
 
-// Las consultas habituales seran "ultimos accesos" y "accesos de un usuario".
-requestLogSchema.index({ timestamp: -1 })
+// Las consultas habituales seran "ultimos accesos", "accesos de un usuario" y expiracion TTL (30 dias).
+requestLogSchema.index({ timestamp: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 })
 requestLogSchema.index({ user_id: 1, timestamp: -1 })
 
 export const REQUEST_LOG_COLLECTION_NAME = 'RegistroConsulta'

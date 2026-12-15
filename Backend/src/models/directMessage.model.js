@@ -1,5 +1,6 @@
 import mongoose from "mongoose"
 import { MEMBER_COLLECTION_NAME } from "./member.model.js"
+import attachmentSchema from "../files/file.model.js"
 
 const directMessageSchema = new mongoose.Schema(
     {
@@ -15,15 +16,22 @@ const directMessageSchema = new mongoose.Schema(
         },
         contenido: {
             type: String,
-            required: true,
+            default: "",
             maxlength: 3000
         },
         fecha_creacion: {
             type: Date,
             default: Date.now
+        },
+        attachments: {
+            type: [attachmentSchema],
+            default: []
         }
     }
 )
+
+directMessageSchema.index({ fk_id_emisor: 1, fk_id_receptor: 1, fecha_creacion: 1 })
+directMessageSchema.index({ fk_id_receptor: 1, fk_id_emisor: 1, fecha_creacion: 1 })
 
 export const DIRECT_MESSAGE_COLLECTION_NAME = "MensajeDirecto"
 const DirectMessage = mongoose.model(DIRECT_MESSAGE_COLLECTION_NAME, directMessageSchema)

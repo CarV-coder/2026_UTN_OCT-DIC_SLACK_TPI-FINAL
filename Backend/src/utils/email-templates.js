@@ -55,6 +55,17 @@ const VERIFICATION_THEME = {
     orb_glow: "rgba(45, 150, 235, 0.65)"
 }
 
+const REACTIVATION_THEME = {
+    ...DEFAULT_EMAIL_THEME,
+    body_bg: "#07231b",
+    gradient: "linear-gradient(122deg, #07231b 0%, #0b3d2c 36%, #137a4f 70%, #1eb980 100%)",
+    glow_primary: "rgba(30, 185, 128, 0.5)",
+    glow_secondary: "rgba(19, 122, 79, 0.45)",
+    ring: "rgba(168, 255, 220, 0.5)",
+    orb_core: "#6ef0b5",
+    orb_glow: "rgba(30, 185, 128, 0.65)"
+}
+
 function getFrontendOrigin(url) {
     try {
         return new URL(url).origin
@@ -400,6 +411,24 @@ export function resetPasswordEmailTemplate(reset_password_url) {
         ctaUrl: reset_password_url,
         footnote: "Este enlace vence en 1 hora y solo puede usarse una vez. Si no pediste restablecer tu contraseña, ignorá este mensaje y no se hará ningún cambio.",
         theme: RESET_PASSWORD_THEME
+    })
+}
+
+/*
+Email de reactivacion de una cuenta desactivada.
+El link apunta al backend, que muestra una pagina de confirmacion y hace el POST.
+*/
+export function reactivationEmailTemplate(reactivation_url) {
+    return baseEmailTemplate({
+        preheader: "Reactivá tu cuenta para volver a usar la plataforma.",
+        eyebrow: "Reactivación de cuenta",
+        title: "Reactivá tu cuenta",
+        intro: `Tu cuenta está desactivada. Si querés volver a usar la plataforma,
+                confirmá la reactivación con el botón de abajo.`,
+        ctaLabel: "Reactivar mi cuenta",
+        ctaUrl: reactivation_url,
+        footnote: "Este enlace vence en 1 hora y solo puede usarse una vez. Si no pediste reactivar tu cuenta, ignorá este mensaje y no se hará ningún cambio.",
+        theme: REACTIVATION_THEME
     })
 }
 

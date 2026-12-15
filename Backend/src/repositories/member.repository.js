@@ -22,7 +22,7 @@ class MemberRepository {
         return await Member.findByIdAndUpdate(
             memberId,
             { activo: false },
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
@@ -34,7 +34,7 @@ class MemberRepository {
                 invitacion_aceptada: false,
                 activo: true
             },
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
@@ -47,14 +47,18 @@ class MemberRepository {
     }
 
     async updateRoleById(memberId, role) {
-        return await Member.findByIdAndUpdate(memberId, { rol: role }, { returnDocument: 'after' })
+        return await Member.findByIdAndUpdate(
+            memberId,
+            { rol: role },
+            { returnDocument: 'after', runValidators: true }
+        ).populate('fk_id_usuario', 'nombre email fecha_creacion')
     }
 
     async acceptInvitationById(memberId) {
         return await Member.findByIdAndUpdate(
             memberId,
             { invitacion_aceptada: true, activo: true },
-            { returnDocument: 'after' }
+            { returnDocument: 'after', runValidators: true }
         )
     }
 
@@ -82,6 +86,7 @@ class MemberRepository {
                 'fk_id_espacio_trabajo',
                 'nombre description fecha_creacion'
             )
+            .lean()
 
         return result
             .filter(membership => membership.fk_id_espacio_trabajo)
@@ -106,6 +111,7 @@ class MemberRepository {
                 'fk_id_usuario',
                 'nombre email fecha_creacion'
             )
+            .lean()
     }
 
     async getMembershipByUserAndWorkspace(user_id, workspace_id) {

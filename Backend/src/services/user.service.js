@@ -83,17 +83,3 @@ export async function desactivateUser(user_id) {
     const user_desactivated = await user_repository.softDeleteById(user_id)
     return sanitizeUser(user_desactivated)
 }
-
-export async function reactivateUser(user_id) {
-    if (!mongoose.Types.ObjectId.isValid(user_id)) {
-        throw new ServerError("Usuario id inválido", 400)
-    }
-
-    const existing_user = await user_repository.getById(user_id)
-    if (!existing_user || existing_user.activo) {
-        throw new ServerError("Usuario no encontrado", 404)
-    }
-
-    const user_reactivated = await user_repository.updateById(user_id, { activo: true })
-    return sanitizeUser(user_reactivated)
-}
