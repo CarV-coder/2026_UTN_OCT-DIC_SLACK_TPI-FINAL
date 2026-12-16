@@ -10,7 +10,8 @@ const RESET_TOKEN_EXPIRATION = "1h"
 const VERIFY_EMAIL_TOKEN_EXPIRATION = "7d"
 const REACTIVATION_TOKEN_EXPIRATION = "1h"
 const MIN_PASSWORD_LENGTH = 8
-const MAX_PASSWORD_LENGTH = 100
+// bcrypt trunca la contraseña a 72 bytes; no aceptamos más para evitar colisiones.
+const MAX_PASSWORD_BYTES = 72
 const MIN_USERNAME_LENGTH = 2
 const MAX_USERNAME_LENGTH = 50
 const MAX_EMAIL_LENGTH = 50
@@ -30,6 +31,20 @@ function getBackendBaseUrl() {
         throw new ServerError("Falta configurar URL_BACKEND en el servidor", 500)
     }
     return backend_url
+}
+
+function isPasswordTooLongForBcrypt(password) {
+    return Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES
+}
+
+function validateNewPassword(password) {
+    if (password.length < MIN_PASSWORD_LENGTH) {
+        throw new ServerError(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`, 400)
+    }
+
+    if (isPasswordTooLongForBcrypt(password)) {
+        throw new ServerError(`La contraseña no puede superar los ${MAX_PASSWORD_BYTES} bytes`, 400)
+    }
 }
 
 /* ==================== EMAIL ==================== */
@@ -94,13 +109,7 @@ export async function registerUser(username, email, password) {
         throw new ServerError(`El correo electrónico no puede superar los ${MAX_EMAIL_LENGTH} caracteres`, 400)
     }
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-        throw new ServerError(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`, 400)
-    }
-
-    if (password.length > MAX_PASSWORD_LENGTH) {
-        throw new ServerError(`La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`, 400)
-    }
+    validateNewPassword(password)
 
     const user_already_exist = await user_repository.getByEmail(trimmed_email)
     if (user_already_exist) {
@@ -138,6 +147,10 @@ export async function loginUser(email, password) {
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
         throw new ServerError("El correo electrónico no es válido", 400)
+    }
+
+    if (isPasswordTooLongForBcrypt(password)) {
+        throw new ServerError("Correo o contraseña incorrectos", 401)
     }
 
     const user = await user_repository.getByEmailWithPassword(trimmed_email)
@@ -207,7 +220,7 @@ export async function verifyUserEmail(token) {
 
     if (!user_found.activo) {
         throw new ServerError(
-            "Usuario esta desactivado de la plataforma, contactate con soporte si consideras que esto es un error",
+            "Tu cuenta está desactivada. Contactate con soporte si considerás que es un error",
             403
         )
     }
@@ -239,7 +252,7 @@ export async function resendEmailVerification(email) {
 
     if (!user_found.activo) {
         throw new ServerError(
-            "Usuario esta desactivado de la plataforma, contactate con soporte si consideras que esto es un error",
+            "Tu cuenta está desactivada. Contactate con soporte si considerás que es un error",
             403
         )
     }
@@ -309,19 +322,7 @@ export async function resetPassword(reset_token, new_password) {
         throw new ServerError("La contraseña es requerida", 400)
     }
 
-    if (new_password.length < MIN_PASSWORD_LENGTH) {
-        throw new ServerError(
-            `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`,
-            400
-        )
-    }
-
-    if (new_password.length > MAX_PASSWORD_LENGTH) {
-        throw new ServerError(
-            `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`,
-            400
-        )
-    }
+    validateNewPassword(new_password)
 
     let token_payload
 
@@ -357,7 +358,7 @@ export async function resetPassword(reset_token, new_password) {
 
     if (!user.activo) {
         throw new ServerError(
-            "Usuario desactivado de la plataforma, contactate con soporte si consideras que esto es un error",
+            "Tu cuenta está desactivada. Contactate con soporte si considerás que es un error",
             403
         )
     }

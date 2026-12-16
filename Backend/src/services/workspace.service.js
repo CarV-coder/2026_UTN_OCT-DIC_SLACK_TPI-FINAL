@@ -3,7 +3,7 @@ import directMessage_repository from "../repositories/directMessage.repository.j
 import member_repository from "../repositories/member.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
 import workspace_repository from "../repositories/workspace.repository.js"
-import fileService from "../files/file.service.js"
+import { deleteFiles } from "../files/file.service.js"
 import ServerError from "../utils/error.util.js"
 
 const MAX_WORKSPACE_NAME_LENGTH = 30
@@ -84,14 +84,26 @@ export async function createWorkspace(user_id, { name, description }) {
 }
 
 export async function getWorkspacesByUserId(user_id) {
-    return await member_repository.getAllWorkspaceByUserId(user_id)
+    const memberships = await member_repository.getAllWorkspacesByUserId(user_id)
+
+    // El repositorio devuelve datos crudos; el DTO se arma en la capa de servicio.
+    return memberships
+        .filter((membership) => membership.fk_id_espacio_trabajo)
+        .map((membership) => ({
+            member_id: membership._id,
+            member_rol: membership.rol,
+            workspace_id: membership.fk_id_espacio_trabajo._id,
+            workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
+            workspace_description: membership.fk_id_espacio_trabajo.description,
+            workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
+        }))
 }
 
 export async function updateWorkspace(workspace_id, { name, description }) {
     const update_data = validateWorkspaceFields({ name, description })
 
     if (Object.keys(update_data).length === 0) {
-        throw new ServerError("Debes enviar al menos name o description para actualizar", 400)
+        throw new ServerError("Debes enviar al menos el nombre o la descripción para actualizar", 400)
     }
 
     const workspace_updated = await workspace_repository.updateById(workspace_id, update_data)
@@ -126,7 +138,7 @@ export async function deleteWorkspace(workspace_id) {
         throw new ServerError("Workspace no encontrado", 404)
     }
 
-    await fileService.deleteFiles([...channel_attachments, ...dm_attachments])
+    await deleteFiles([...channel_attachments, ...dm_attachments])
 
     return workspace_deleted
 }

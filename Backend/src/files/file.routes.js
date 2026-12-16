@@ -1,7 +1,7 @@
 import { Router } from "express";
 import authMiddleware from "../middlewares/auth.middleware.js";
 import upload, { MAX_UPLOAD_FILES } from "../middlewares/upload.middleware.js";
-import fileController from "./file.controller.js";
+import { createUploadSignature, uploadFilesController } from "./file.controller.js";
 
 const file_router = Router();
 
@@ -9,7 +9,7 @@ const file_router = Router();
 file_router.post(
     "/signature",
     authMiddleware,
-    fileController.createUploadSignature
+    createUploadSignature
 );
 
 // Subida pasando por el backend. Se mantiene por compatibilidad.
@@ -17,7 +17,7 @@ file_router.post(
     "/upload",
     authMiddleware,
     upload.array("files", MAX_UPLOAD_FILES),
-    fileController.uploadFiles
+    uploadFilesController
 );
 
 export default file_router;

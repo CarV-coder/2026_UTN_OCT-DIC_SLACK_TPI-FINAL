@@ -13,23 +13,10 @@ import {
     getChannelMessages,
     updateChannelMessage
 } from "../controllers/message.controller.js"
-import ServerError from "../utils/error.util.js"
 import upload from "../middlewares/upload.middleware.js"
+import { requireRole } from "../middlewares/role.middleware.js"
 
 const channel_router = express.Router({ mergeParams: true })
-
-/*
-Verifica el rol de la membresía ya cargada por workspaceMiddleware.
-No hace queries a DB, solo lee request.membership que ya está en memoria.
-*/
-function requireRole(...roles) {
-    return (request, response, next) => {
-        if (!roles.includes(request.membership.rol)) {
-            return next(new ServerError("No tienes permisos suficientes para hacer esta operacion", 403))
-        }
-        next()
-    }
-}
 
 /* ==================== CANALES ==================== */
 

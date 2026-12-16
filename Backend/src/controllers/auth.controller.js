@@ -9,8 +9,11 @@ import {
     resetPassword as resetPassword_service,
     verifyUserEmail
 } from "../services/auth.service.js"
-import { escapeHtml } from "../utils/email-templates.js"
-import { renderStatusPage } from "../utils/status-page.js"
+import {
+    renderFormAction,
+    renderLinkAction,
+    renderStatusPage
+} from "../utils/status-page.js"
 
 export async function register(request, response) {
     const { username, email, password } = request.body || {}
@@ -20,7 +23,7 @@ export async function register(request, response) {
     return response.status(201).send({
         ok: true,
         status: 201,
-        message: "User registered successfully"
+        message: "Usuario registrado exitosamente"
     })
 }
 
@@ -32,7 +35,7 @@ export async function login(request, response) {
     return response.status(200).send({
         ok: true,
         status: 200,
-        message: "You have logged in successfully",
+        message: "Inicio de sesión exitoso",
         data: { auth_token }
     })
 }
@@ -53,7 +56,7 @@ export async function verifyEmail(request, response) {
 }
 
 export async function resendVerificationEmail(request, response) {
-    const raw_email = request.params.email || request.body?.email
+    const raw_email = request.body?.email
 
     await resendEmailVerification(raw_email)
 
@@ -113,18 +116,17 @@ el formulario que confirma la reactivacion con el POST de abajo.
 export async function confirmReactivationPage(request, response) {
     const { reactivation_token } = request.params
 
-    const safe_token = escapeHtml(reactivation_token)
-
     return response
         .status(200)
         .type("html")
         .send(renderStatusPage({
             title: "Reactivar cuenta",
             description: "Confirma que querés reactivar tu cuenta para volver a iniciar sesión.",
-            actions: `<form method="POST" action="/api/auth/reactivate">
-                <input type="hidden" name="reactivation_token" value="${safe_token}">
-                <button type="submit">Reactivar cuenta</button>
-            </form>`
+            actions: renderFormAction({
+                action: "/api/auth/reactivate",
+                fields: { reactivation_token },
+                button_label: "Reactivar cuenta"
+            })
         }))
 }
 
@@ -139,7 +141,10 @@ export async function reactivateAccount(request, response) {
     if (request.is("application/x-www-form-urlencoded")) {
         const frontend_url = (ENVIRONMENT.URL_FRONTEND || "").trim().replace(/\/+$/, "")
         const login_link = frontend_url
-            ? `<a class="button" href="${escapeHtml(frontend_url)}/login">Iniciar sesión</a>`
+            ? renderLinkAction({
+                href: `${frontend_url}/login`,
+                label: "Iniciar sesión"
+            })
             : ""
 
         return response

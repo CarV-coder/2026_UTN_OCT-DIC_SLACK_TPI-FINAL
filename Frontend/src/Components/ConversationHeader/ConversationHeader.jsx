@@ -12,7 +12,11 @@ import {
   FaTrash,
   FaUsers
 } from 'react-icons/fa6'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useChannels,
+  useMembers,
+  useWorkspaceData
+} from '../../Contexts/WorkspaceContext'
 import useRefreshSpin from '../../hooks/useRefreshSpin'
 import './ConversationHeader.css'
 
@@ -50,7 +54,9 @@ function ConversationHeader({
   memberCount = 0
 }) {
   const navigate = useNavigate()
-  const { workspace_id, channels = [], members = [] } = useWorkspaceContext()
+  const { workspace_id } = useWorkspaceData()
+  const { channels = [] } = useChannels()
+  const { members = [] } = useMembers()
 
   const [query, setQuery] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)

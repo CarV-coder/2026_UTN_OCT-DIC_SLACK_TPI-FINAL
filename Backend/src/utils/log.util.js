@@ -14,7 +14,9 @@ const PATH_SEGMENTS_WITHOUT_SECRET = new Set([
     'resend'
 ])
 
-const SENSITIVE_QUERY_KEY_PATTERN = /(token|secret|password|passwd|authorization|api[_-]?key|^code$)/i
+const SENSITIVE_QUERY_KEY_PATTERN = /(token|secret|password|passwd|authorization|api[_-]?key|email|correo|^code$)/i
+
+const EMAIL_SEGMENT_PATTERN = /@|%40/i
 
 function splitUrl(original_url) {
     const safe_url = (
@@ -38,6 +40,19 @@ function splitUrl(original_url) {
     }
 }
 
+function isEmailLikeSegment(segment) {
+    if (EMAIL_SEGMENT_PATTERN.test(segment)) {
+        return true
+    }
+
+    try {
+        const decoded_segment = decodeURIComponent(segment.replace(/\+/g, ' '))
+        return EMAIL_SEGMENT_PATTERN.test(decoded_segment)
+    } catch {
+        return false
+    }
+}
+
 function maskPath(path) {
     const segments = path.split('/')
 
@@ -45,6 +60,12 @@ function maskPath(path) {
         .map((segment, index) => {
             if (index === 0 || segment.length === 0) {
                 return segment
+            }
+
+            // Aunque la ruta ya no use el email en la URL, redactamos cualquier
+            // segmento con formato de correo para no guardar PII en RequestLog.
+            if (isEmailLikeSegment(segment)) {
+                return REDACTED_VALUE
             }
 
             const parent_segment = segments[index - 1].toLowerCase()

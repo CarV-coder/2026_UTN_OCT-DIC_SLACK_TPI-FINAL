@@ -2,14 +2,18 @@ import React, { useMemo } from 'react'
 import { useParams } from 'react-router'
 import { FaCommentDots } from 'react-icons/fa6'
 import ConversationHeader from '../ConversationHeader/ConversationHeader'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useMembers,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import useDirectMessages from '../../hooks/useDirectMessages'
 import MessageThread from '../MessageThread/MessageThread'
 import '../ChannelView/ChannelView.css'
 
 function DirectMessageView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
   const { workspace_id, member_id } = useParams()
-  const { members, currentMember } = useWorkspaceContext()
+  const { members } = useMembers()
+  const { currentMember } = useWorkspaceSession()
 
   const receiverMember = useMemo(() => {
     return members.find((m) => String(m._id) === String(member_id)) || null
@@ -35,6 +39,13 @@ function DirectMessageView({ membersOpen = false, onToggleMembers, onOpenSidebar
     clearDmActionError
   } = useDirectMessages(workspace_id, member_id)
 
+  const intro = useMemo(() => ({
+    icon: <FaCommentDots />,
+    title: `Conversación con ${receiverName}`,
+    description:
+      'Este es el comienzo de tu historial de mensajes directos con esta persona.'
+  }), [receiverName])
+
   return (
     <div className='channel-view'>
       <ConversationHeader
@@ -49,12 +60,7 @@ function DirectMessageView({ membersOpen = false, onToggleMembers, onOpenSidebar
       />
 
       <MessageThread
-        intro={{
-          icon: <FaCommentDots />,
-          title: `Conversación con ${receiverName}`,
-          description:
-            'Este es el comienzo de tu historial de mensajes directos con esta persona.'
-        }}
+        intro={intro}
         messages={direct_messages}
         loading={direct_messages_loading}
         error={direct_messages_error}

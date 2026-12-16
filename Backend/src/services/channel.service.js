@@ -1,7 +1,7 @@
 import mongoose from "mongoose"
 import channel_repository from "../repositories/channel.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
-import fileService from "../files/file.service.js"
+import { deleteFiles } from "../files/file.service.js"
 import ServerError from "../utils/error.util.js"
 
 const MAX_CHANNEL_DESCRIPTION_LENGTH = 500
@@ -64,7 +64,7 @@ export async function getChannelsByWorkspaceId(workspace_id) {
 
 export async function getChannelById(workspace_id, channel_id) {
     if (!mongoose.Types.ObjectId.isValid(channel_id)) {
-        throw new ServerError("Channel id inválido", 400)
+        throw new ServerError("Id de canal inválido", 400)
     }
 
     const channel = await channel_repository.getById(channel_id)
@@ -80,7 +80,7 @@ export async function updateChannel(workspace_id, channel_id, { name, descriptio
     const update_data = validateChannelFields({ name, description })
 
     if (Object.keys(update_data).length === 0) {
-        throw new ServerError("Debes enviar al menos name o description para actualizar", 400)
+        throw new ServerError("Debes enviar al menos el nombre o la descripción para actualizar", 400)
     }
 
     if (update_data.name && update_data.name !== current_channel.name) {
@@ -102,7 +102,7 @@ export async function deleteChannel(workspace_id, channel_id) {
     await messageChannel_repository.deleteAllByChannelId(channel_id)
     const deleted_channel = await channel_repository.deleteById(channel_id)
     if (deleted_channel) {
-        await fileService.deleteFiles(attachments)
+        await deleteFiles(attachments)
     }
     return deleted_channel
 }

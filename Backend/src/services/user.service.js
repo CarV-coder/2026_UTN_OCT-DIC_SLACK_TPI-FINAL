@@ -16,11 +16,6 @@ function sanitizeUser(user) {
     }
 }
 
-export async function getAllUsers() {
-    const users = await user_repository.get()
-    return users.map(sanitizeUser)
-}
-
 export async function getUserById(user_id) {
     if (!mongoose.Types.ObjectId.isValid(user_id)) {
         throw new ServerError("Id de usuario inválido", 400)
@@ -32,15 +27,6 @@ export async function getUserById(user_id) {
     }
 
     return sanitizeUser(user)
-}
-
-export async function searchUsers(term) {
-    if (!term || typeof term !== "string" || !term.trim()) {
-        throw new ServerError("El término de búsqueda es requerido", 400)
-    }
-
-    const users = await user_repository.getBySearchTerm(term.trim())
-    return users.map(sanitizeUser)
 }
 
 export async function updateUser(user_id, { nombre }) {
@@ -77,16 +63,16 @@ export async function updateUser(user_id, { nombre }) {
     return sanitizeUser(user_updated)
 }
 
-export async function desactivateUser(user_id) {
+export async function deactivateUser(user_id) {
     if (!mongoose.Types.ObjectId.isValid(user_id)) {
         throw new ServerError("Id de usuario inválido", 400)
     }
 
     // softDeleteById filtra por activo: true y actualiza en una sola operacion.
-    const user_desactivated = await user_repository.softDeleteById(user_id)
-    if (!user_desactivated) {
+    const user_deactivated = await user_repository.softDeleteById(user_id)
+    if (!user_deactivated) {
         throw new ServerError("Usuario no encontrado", 404)
     }
 
-    return sanitizeUser(user_desactivated)
+    return sanitizeUser(user_deactivated)
 }

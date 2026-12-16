@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useWorkspaceActions,
+  useWorkspaceData,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import Alert from '../Alert/Alert'
 import FormButton from '../Form/FormButton'
 import TextArea from '../Form/TextArea'
@@ -19,7 +23,7 @@ export function ChannelFormModal({
   onSuccess
 }) {
   const isEditMode = Boolean(initialChannel)
-  const { createWorkspaceChannel, updateWorkspaceChannel } = useWorkspaceContext()
+  const { createWorkspaceChannel, updateWorkspaceChannel } = useWorkspaceActions()
 
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -90,7 +94,7 @@ export function ChannelFormModal({
 }
 
 export function InviteMemberModal({ isOpen, onClose }) {
-  const { inviteWorkspaceMember } = useWorkspaceContext()
+  const { inviteWorkspaceMember } = useWorkspaceActions()
 
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('user')
@@ -166,12 +170,12 @@ export function InviteMemberModal({ isOpen, onClose }) {
 
 export function WorkspaceSettingsModal({ isOpen, onClose }) {
   const navigate = useNavigate()
+  const { workspace } = useWorkspaceData()
+  const { isOwner } = useWorkspaceSession()
   const {
-    workspace,
-    isOwner,
     updateCurrentWorkspace,
     deleteCurrentWorkspace
-  } = useWorkspaceContext()
+  } = useWorkspaceActions()
 
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -296,7 +300,7 @@ export function WorkspaceSettingsModal({ isOpen, onClose }) {
 }
 
 export function ManageMemberModal({ isOpen, onClose, member }) {
-  const { updateWorkspaceMemberRole, removeWorkspaceMember } = useWorkspaceContext()
+  const { updateWorkspaceMemberRole, removeWorkspaceMember } = useWorkspaceActions()
 
   const [role, setRole] = useState('user')
   const [loading, setLoading] = useState(false)

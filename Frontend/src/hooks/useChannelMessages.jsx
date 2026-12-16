@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import useRequest from "./useRequest"
 import {
     createChannelMessage,
@@ -8,13 +8,16 @@ import {
 } from "../services/messageService"
 
 function useChannelMessages(workspace_id, channel_id) {
-    const { response, error, loading, sendRequest, reset } = useRequest()
+    const { response, error, loading, sendRequest, reset, setResponse } = useRequest()
     const {
         loading: message_action_loading,
         error: message_action_error,
         sendRequest: sendActionRequest,
         reset: resetActionError
     } = useRequest()
+
+    const request_key = `${workspace_id || ""}:${channel_id || ""}`
+    const [loaded_key, setLoadedKey] = useState(request_key)
 
     const reloadMessages = useCallback(() => {
         if (!workspace_id || !channel_id) {
@@ -28,13 +31,29 @@ function useChannelMessages(workspace_id, channel_id) {
         resetActionError()
         if (!workspace_id || !channel_id) {
             reset()
+            setLoadedKey(null)
             return
         }
+        setLoadedKey(request_key)
         sendRequest(
             (signal) => getChannelMessages(workspace_id, channel_id, signal),
             { resetResponse: true }
         )
-    }, [workspace_id, channel_id, sendRequest, reset, resetActionError])
+    }, [workspace_id, channel_id, request_key, sendRequest, reset, resetActionError])
+
+    /* Actualiza la lista local sin volver a pedir todos los mensajes. */
+    const patchMessages = useCallback((updater) => {
+        setResponse((previous) => {
+            const current_messages = previous?.data?.messages || []
+            return {
+                ...(previous || { ok: true, status: 200, data: {} }),
+                data: {
+                    ...(previous?.data || {}),
+                    messages: updater(current_messages)
+                }
+            }
+        })
+    }, [setResponse])
 
     const sendMessage = useCallback(async (contenido, attachments = []) => {
         if (!workspace_id || !channel_id) {
@@ -43,11 +62,15 @@ function useChannelMessages(workspace_id, channel_id) {
         const created = await sendActionRequest(
             (signal) => createChannelMessage(workspace_id, channel_id, contenido, attachments, signal)
         )
-        if (created) {
-            await reloadMessages()
+        const created_message = created?.data?.message
+        if (created_message) {
+            patchMessages((current) => [
+                ...current.filter((message) => message._id !== created_message._id),
+                created_message
+            ])
         }
         return created
-    }, [workspace_id, channel_id, sendActionRequest, reloadMessages])
+    }, [workspace_id, channel_id, sendActionRequest, patchMessages])
 
     const editMessage = useCallback(async (message_id, contenido) => {
         if (!workspace_id || !channel_id) {
@@ -56,11 +79,16 @@ function useChannelMessages(workspace_id, channel_id) {
         const updated = await sendActionRequest(
             (signal) => updateChannelMessage(workspace_id, channel_id, message_id, contenido, signal)
         )
-        if (updated) {
-            await reloadMessages()
+        const updated_message = updated?.data?.message
+        if (updated_message) {
+            patchMessages((current) =>
+                current.map((message) =>
+                    message._id === updated_message._id ? updated_message : message
+                )
+            )
         }
         return updated
-    }, [workspace_id, channel_id, sendActionRequest, reloadMessages])
+    }, [workspace_id, channel_id, sendActionRequest, patchMessages])
 
     const removeMessage = useCallback(async (message_id) => {
         if (!workspace_id || !channel_id) {
@@ -69,17 +97,22 @@ function useChannelMessages(workspace_id, channel_id) {
         const deleted = await sendActionRequest(
             (signal) => deleteChannelMessage(workspace_id, channel_id, message_id, signal)
         )
+        const deleted_id = deleted?.data?.message?._id || message_id
         if (deleted) {
-            await reloadMessages()
+            patchMessages((current) =>
+                current.filter((message) => message._id !== deleted_id)
+            )
         }
         return deleted
-    }, [workspace_id, channel_id, sendActionRequest, reloadMessages])
+    }, [workspace_id, channel_id, sendActionRequest, patchMessages])
+
+    const is_stale = loaded_key !== request_key
 
     return {
-        messages_response: response,
-        messages: response?.data?.messages || [],
-        messages_error: error,
-        messages_loading: loading,
+        messages_response: is_stale ? null : response,
+        messages: is_stale ? [] : response?.data?.messages || [],
+        messages_error: is_stale ? null : error,
+        messages_loading: loading || is_stale,
         message_action_loading,
         message_action_error,
         reloadMessages,

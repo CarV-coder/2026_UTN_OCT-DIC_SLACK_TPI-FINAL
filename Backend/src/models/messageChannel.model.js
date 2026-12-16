@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { CHANNEL_COLLECTION_NAME } from './channel.model.js'
 import { MEMBER_COLLECTION_NAME } from './member.model.js'
-import attachmentSchema from '../files/file.model.js'
+import { attachmentSchema } from './attachment.model.js'
 
 const messageChannelSchema = new mongoose.Schema(
     {

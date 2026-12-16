@@ -18,7 +18,7 @@ function validateMemberInWorkspace(member, workspace_id) {
 
 async function getManageableMember(workspace_id, member_id, requester_membership, { selfError, ownerError, adminError }) {
     if (!mongoose.Types.ObjectId.isValid(member_id)) {
-        throw new ServerError("Member id inválido", 400)
+        throw new ServerError("Id de miembro inválido", 400)
     }
 
     const member = await member_repository.getById(member_id)
@@ -40,7 +40,7 @@ async function getManageableMember(workspace_id, member_id, requester_membership
 }
 
 export async function getMembersByWorkspaceId(workspace_id) {
-    return await member_repository.getAllMembershipsByWorkspaceid(workspace_id)
+    return await member_repository.getAllMembershipsByWorkspaceId(workspace_id)
 }
 
 export async function updateMemberRole(workspace_id, member_id, role, requester_membership) {
@@ -136,7 +136,7 @@ export async function inviteMember(workspace, { email, role = "user" }) {
     } else {
         await rollbackMembership()
         throw new ServerError(
-            "Falta configurar URL_BACKEND o URL_FRONTEND para armar el link de invitacion",
+            "Falta configurar URL_BACKEND o URL_FRONTEND para armar el enlace de invitación",
             500
         )
     }
@@ -167,7 +167,7 @@ export async function inviteMember(workspace, { email, role = "user" }) {
 
 export async function acceptInvitation(workspace_id, invitation_token) {
     if (!mongoose.Types.ObjectId.isValid(workspace_id)) {
-        throw new ServerError("Workspace id inválido", 400)
+        throw new ServerError("Id de workspace inválido", 400)
     }
 
     if (!invitation_token || typeof invitation_token !== "string") {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import {
   FaArrowLeft,
@@ -15,7 +15,12 @@ import {
   FaUserPlus,
   FaXmark
 } from 'react-icons/fa6'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useChannels,
+  useMembers,
+  useWorkspaceData,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import { removeAuthToken } from '../../utils/authToken'
 import Alert from '../Alert/Alert'
 import {
@@ -58,23 +63,16 @@ function getRoleLabel(role) {
 
 function WorkspaceSidebar({ onNavigate }) {
   const navigate = useNavigate()
+  const { workspace_id, workspace } = useWorkspaceData()
+  const { channels, channels_loading, channels_error, reloadChannels } = useChannels()
+  const { members, members_loading, members_error, reloadMembers } = useMembers()
   const {
-    workspace_id,
-    workspace,
-    channels,
-    channels_loading,
-    channels_error,
-    reloadChannels,
-    members,
-    members_loading,
-    members_error,
-    reloadMembers,
     currentUser,
     currentMember,
     currentRole,
     isOwner,
     canManage
-  } = useWorkspaceContext()
+  } = useWorkspaceSession()
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [channelsCollapsed, setChannelsCollapsed] = useState(false)
@@ -133,8 +131,9 @@ function WorkspaceSidebar({ onNavigate }) {
     navigate('/login', { replace: true })
   }
 
-  const accepted_members = members.filter(
-    (member) => member.invitacion_aceptada !== false
+  const accepted_members = useMemo(
+    () => members.filter((member) => member.invitacion_aceptada !== false),
+    [members]
   )
 
   return (

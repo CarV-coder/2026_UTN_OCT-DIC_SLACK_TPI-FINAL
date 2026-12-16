@@ -3,7 +3,7 @@ import useRequest from "./useRequest"
 import { getAllWorkspaces } from "../services/workspaceService"
 
 function useWorkspaceList() {
-    const { response, error, loading, sendRequest } = useRequest()
+    const { response, error, loading, sendRequest, setResponse } = useRequest()
 
     const reloadWorkspaces = useCallback(() => {
         return sendRequest((signal) => getAllWorkspaces(signal))
@@ -17,7 +17,8 @@ function useWorkspaceList() {
         workspaces_response: response,
         workspaces_error: error,
         workspaces_loading: loading,
-        reloadWorkspaces
+        reloadWorkspaces,
+        setWorkspacesResponse: setResponse
     }
 }
 

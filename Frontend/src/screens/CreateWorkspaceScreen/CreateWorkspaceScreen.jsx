@@ -328,22 +328,32 @@ function CreateWorkspaceScreen() {
     setValidationError(null)
 
     const result = await inviteRequest.sendRequest(async (signal) => {
+      const settled = await Promise.allSettled(
+        emails.map((email) => inviteMember(workspaceId, { email }, signal))
+      )
+
       const failures = []
       let sent = 0
+      let aborted_error = null
 
-      for (const email of emails) {
-        try {
-          await inviteMember(workspaceId, { email }, signal)
+      settled.forEach((outcome, index) => {
+        if (outcome.status === 'fulfilled') {
           sent += 1
-        } catch (error) {
-          if (error?.name === 'AbortError') {
-            throw error
-          }
-          failures.push({
-            email,
-            message: error?.message || 'No se pudo enviar la invitación'
-          })
+          return
         }
+        const error = outcome.reason
+        if (error?.name === 'AbortError') {
+          aborted_error = error
+          return
+        }
+        failures.push({
+          email: emails[index],
+          message: error?.message || 'No se pudo enviar la invitación'
+        })
+      })
+
+      if (aborted_error) {
+        throw aborted_error
       }
 
       return { sent, failures, total: emails.length }

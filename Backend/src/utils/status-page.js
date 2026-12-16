@@ -5,6 +5,31 @@ Pagina HTML simple para confirmar acciones desde un correo.
 Mantiene la estetica de Discord con estilos embebidos (no es un mail,
 por eso puede usar <style>).
 */
+/*
+Arma el HTML de un formulario POST para las páginas de estado.
+Mantener estos helpers acá evita que los controladores contengan HTML.
+*/
+export function renderFormAction({ action, fields = {}, button_label = "Confirmar" }) {
+    const hidden_inputs = Object.entries(fields)
+        .map(([name, value]) => (
+            `<input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(value)}">`
+        ))
+        .join("\n                ")
+
+    return `<form method="POST" action="${escapeHtml(action)}">
+                ${hidden_inputs}
+                <button type="submit">${escapeHtml(button_label)}</button>
+            </form>`
+}
+
+export function renderLinkAction({ href, label, variant = "primary" }) {
+    const class_name = variant === "secondary"
+        ? "button button--secondary"
+        : "button"
+
+    return `<a class="${class_name}" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`
+}
+
 export function renderStatusPage({ title, description, actions = "", variant = "success" }) {
     const safe_title = escapeHtml(title)
     const safe_description = escapeHtml(description)
@@ -126,3 +151,4 @@ export function renderStatusPage({ title, description, actions = "", variant = "
 }
 
 export default renderStatusPage
+

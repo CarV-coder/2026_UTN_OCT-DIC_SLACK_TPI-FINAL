@@ -8,7 +8,13 @@ import Alert from '../../Components/Alert/Alert'
 import AuthScreen from '../../Components/AuthScreen/AuthScreen'
 
 const MIN_PASSWORD_LENGTH = 8
-const MAX_PASSWORD_LENGTH = 100
+// bcrypt trunca a 72 bytes; el backend rechaza contraseñas más largas.
+const MAX_PASSWORD_BYTES = 72
+const INITIAL_STATE = { password: '', confirm_password: '' }
+
+function getPasswordByteLength(value) {
+  return new TextEncoder().encode(value).length
+}
 
 /*
 Esta pantalla se abre desde el link del correo de restablecimiento.
@@ -21,8 +27,7 @@ function ResetPasswordScreen() {
   const [searchParams] = useSearchParams()
   const reset_token = searchParams.get('reset_token')
 
-  const initial_state = { password: '', confirm_password: '' }
-  const { formState, handleChangeInput } = useForm(initial_state)
+  const { formState, handleChangeInput } = useForm(INITIAL_STATE)
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [confirmation_error, setConfirmationError] = useState(null)
   const [show_password, setShowPassword] = useState(false)
@@ -44,9 +49,9 @@ function ResetPasswordScreen() {
       return
     }
 
-    if (formState.password.length > MAX_PASSWORD_LENGTH) {
+    if (getPasswordByteLength(formState.password) > MAX_PASSWORD_BYTES) {
       setConfirmationError(
-        `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`
+        `La contraseña no puede superar los ${MAX_PASSWORD_BYTES} bytes`
       )
       return
     }
@@ -112,7 +117,7 @@ function ResetPasswordScreen() {
                 onChange={handleFieldChange}
                 autoComplete='new-password'
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_LENGTH}
+                maxLength={MAX_PASSWORD_BYTES}
                 required
               />
               <button
@@ -151,7 +156,7 @@ function ResetPasswordScreen() {
                 onChange={handleFieldChange}
                 autoComplete='new-password'
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_LENGTH}
+                maxLength={MAX_PASSWORD_BYTES}
                 required
               />
               <button

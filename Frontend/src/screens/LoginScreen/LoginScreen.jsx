@@ -14,13 +14,13 @@ import { setAuthToken } from '../../utils/authToken'
 import './LoginScreen.css'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const INITIAL_STATE = { email: '', password: '' }
 
 function LoginScreen() {
-  const initial_state = { email: '', password: '' }
   const navigate = useNavigate()
   const location = useLocation()
 
-  const { formState, handleChangeInput } = useForm(initial_state)
+  const { formState, handleChangeInput } = useForm(INITIAL_STATE)
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
   const [sessionNotice, setSessionNotice] = useState(() => location.state?.notice || null)

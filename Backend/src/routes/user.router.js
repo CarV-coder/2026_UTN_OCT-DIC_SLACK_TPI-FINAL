@@ -1,25 +1,21 @@
 import express from "express"
 import {
-    desactivateUser,
+    deactivateUser,
     getUserById,
-    getUsers,
-    searchUsers,
     updateUser
 } from "../controllers/user.controller.js"
 import authMiddleware from "../middlewares/auth.middleware.js"
+import ServerError from "../utils/error.util.js"
 
 const user_router = express.Router()
 
-user_router.get(
-    "/",
-    authMiddleware,
-    getUsers
-)
-
+/*
+El listado (GET /api/users) y la búsqueda global de usuarios fueron eliminados
+por privacidad. Dejamos /search respondiendo 404 para que no lo capture /:user_id.
+*/
 user_router.get(
     "/search",
-    authMiddleware,
-    searchUsers
+    (request, response, next) => next(new ServerError("Ruta no encontrada", 404))
 )
 
 user_router.get(
@@ -37,7 +33,7 @@ user_router.put(
 user_router.delete(
     "/:user_id",
     authMiddleware,
-    desactivateUser
+    deactivateUser
 )
 
 export default user_router

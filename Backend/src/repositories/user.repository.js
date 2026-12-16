@@ -3,7 +3,6 @@ Un repository es donde manejamos la comunicacion con nuestros datos (Generalment
 */
 
 import User from "../models/user.model.js"
-import { escapeRegex } from "../utils/regex.util.js"
 
 const PUBLIC_USER_FIELDS = 'nombre email activo email_verificado fecha_creacion'
 
@@ -11,23 +10,6 @@ class UserRepository {
 
     async create(nombre, email, password) {
         return await User.create({ nombre: nombre, email: email, password: password })
-    }
-
-    async get() {
-        return await User.find({ activo: true }).select(PUBLIC_USER_FIELDS).lean()
-    }
-
-    async getBySearchTerm(term) {
-        return await User.find({
-            nombre: {
-                $regex: escapeRegex(term),
-                $options: 'i' //Permite buscar de forma 'no case sensitive' (Sin diferenciar entre mayus y minus)
-            },
-            activo: true
-        })
-            .select(PUBLIC_USER_FIELDS)
-            .limit(5)
-            .lean()
     }
 
     async getById(user_id) {

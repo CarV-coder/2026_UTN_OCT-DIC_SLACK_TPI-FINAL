@@ -1,6 +1,6 @@
 import mongoose from "mongoose"
 import { MEMBER_COLLECTION_NAME } from "./member.model.js"
-import attachmentSchema from "../files/file.model.js"
+import { attachmentSchema } from "./attachment.model.js"
 
 const directMessageSchema = new mongoose.Schema(
     {

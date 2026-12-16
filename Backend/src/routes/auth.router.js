@@ -30,7 +30,7 @@ auth_router.get(
 )
 
 auth_router.post(
-    "/verify-email/resend/:email",
+    "/verify-email/resend",
     resendVerificationEmail
 )
 

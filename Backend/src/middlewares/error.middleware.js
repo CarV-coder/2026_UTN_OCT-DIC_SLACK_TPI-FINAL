@@ -1,14 +1,19 @@
 import multer from 'multer'
 import ENVIRONMENT from '../config/environment.config.js'
-import { escapeHtml } from '../utils/email-templates.js'
-import { renderStatusPage } from '../utils/status-page.js'
+import { renderLinkAction, renderStatusPage } from '../utils/status-page.js'
+import {
+    MAX_UPLOAD_FILES,
+    MAX_UPLOAD_FILE_SIZE_BYTES
+} from '../files/file.validation.js'
 
 //Middleware de errores (Oficina de errores)
 //Si bien llamamos a next en este caso NO nos interesa usarlo PORQUE no hay oficina sig a la de errores
 
+const MAX_UPLOAD_FILE_SIZE_MB = Math.round(MAX_UPLOAD_FILE_SIZE_BYTES / (1024 * 1024))
+
 const MULTER_ERROR_MESSAGES = {
-    LIMIT_FILE_SIZE: 'Uno de los archivos supera el tamaño máximo permitido (25 MB)',
-    LIMIT_FILE_COUNT: 'No puedes adjuntar más de 5 archivos por mensaje',
+    LIMIT_FILE_SIZE: `Uno de los archivos supera el tamaño máximo permitido (${MAX_UPLOAD_FILE_SIZE_MB} MB)`,
+    LIMIT_FILE_COUNT: `No puedes adjuntar más de ${MAX_UPLOAD_FILES} archivos por mensaje`,
     LIMIT_UNEXPECTED_FILE: 'Campo de archivos inválido'
 }
 
@@ -71,7 +76,11 @@ function resolveHttpError(error) {
 function renderErrorPage(request, { status, message }) {
     const frontend_url = (ENVIRONMENT.URL_FRONTEND || '').trim().replace(/\/+$/, '')
     const platform_link = frontend_url
-        ? `<a class="button button--secondary" href="${escapeHtml(frontend_url)}">Ir a la plataforma</a>`
+        ? renderLinkAction({
+            href: frontend_url,
+            label: 'Ir a la plataforma',
+            variant: 'secondary'
+        })
         : ''
 
     let title = 'No se pudo completar la acción'

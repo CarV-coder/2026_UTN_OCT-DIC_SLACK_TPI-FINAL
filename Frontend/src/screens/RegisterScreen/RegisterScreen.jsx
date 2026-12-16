@@ -10,11 +10,16 @@ import './RegisterScreen.css'
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_NAME_LENGTH = 2
 const MIN_PASSWORD_LENGTH = 8
-const MAX_PASSWORD_LENGTH = 100
+// bcrypt trunca a 72 bytes; el backend rechaza contraseñas más largas.
+const MAX_PASSWORD_BYTES = 72
+const INITIAL_STATE = { name: '', email: '', password: '' }
+
+function getPasswordByteLength(value) {
+  return new TextEncoder().encode(value).length
+}
 
 function RegisterScreen() {
-  const initial_state = { name: '', email: '', password: '' }
-  const { formState, handleChangeInput, resetForm } = useForm(initial_state)
+  const { formState, handleChangeInput, resetForm } = useForm(INITIAL_STATE)
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -57,9 +62,9 @@ function RegisterScreen() {
       return
     }
 
-    if (formState.password.length > MAX_PASSWORD_LENGTH) {
+    if (getPasswordByteLength(formState.password) > MAX_PASSWORD_BYTES) {
       setValidationError(
-        `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`
+        `La contraseña no puede superar los ${MAX_PASSWORD_BYTES} bytes`
       )
       return
     }
@@ -144,7 +149,7 @@ function RegisterScreen() {
                 onChange={handleFieldChange}
                 autoComplete='new-password'
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_LENGTH}
+                maxLength={MAX_PASSWORD_BYTES}
                 required
               />
               <button

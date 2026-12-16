@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
 
-const attachmentSchema = new mongoose.Schema({
+/*
+Subesquema de adjunto usado por los mensajes de canal y directos.
+No es un modelo independiente: se embebe dentro de cada mensaje.
+*/
+export const attachmentSchema = new mongoose.Schema({
 
     url: {
         type: String,

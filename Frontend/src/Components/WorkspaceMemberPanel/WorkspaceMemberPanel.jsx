@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { FaUserPlus, FaXmark } from 'react-icons/fa6'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useMembers,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import Alert from '../Alert/Alert'
 import { InviteMemberModal } from '../WorkspaceModals/WorkspaceModals'
 import './WorkspaceMemberPanel.css'
@@ -26,10 +29,9 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
     members,
     members_loading,
     members_error,
-    reloadMembers,
-    currentMember,
-    canManage
-  } = useWorkspaceContext()
+    reloadMembers
+  } = useMembers()
+  const { currentMember, canManage } = useWorkspaceSession()
 
   const [isInviteOpen, setIsInviteOpen] = useState(false)
 

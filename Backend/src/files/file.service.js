@@ -5,9 +5,15 @@ import ENVIRONMENT from "../config/environment.config.js";
 import ServerError from "../utils/error.util.js";
 import {
     MAX_UPLOAD_FILES,
+    MAX_UPLOAD_FILE_SIZE_BYTES,
     getCloudinaryResourceType,
-    isAllowedFileType
+    isAllowedFileType,
+    validateFileContentFromBuffer,
+    validateFileContentFromPath
 } from "./file.validation.js";
+
+const MAX_DIRECT_FILE_HEAD_BYTES = 128 * 1024;
+const DIRECT_FILE_FETCH_TIMEOUT_MS = 8000;
 
 function ensureCloudinaryConfigured() {
     if (
@@ -48,11 +54,26 @@ function mapCloudinaryResult(file, result) {
     };
 }
 
-const uploadFile = async (file) => {
-    ensureCloudinaryConfigured();
-    const options = buildUploadOptions(file);
-
+export async function uploadFile(file) {
     try {
+        ensureCloudinaryConfigured();
+
+        if (file.path) {
+            await validateFileContentFromPath(file.path, {
+                mimetype: file.mimetype,
+                originalname: file.originalname
+            });
+        } else if (file.buffer) {
+            await validateFileContentFromBuffer(file.buffer, {
+                mimetype: file.mimetype,
+                originalname: file.originalname
+            });
+        } else {
+            throw new ServerError("Archivo inválido", 400);
+        }
+
+        const options = buildUploadOptions(file);
+
         if (file.path) {
             const result = await cloudinary.uploader.upload(file.path, options);
             return mapCloudinaryResult(file, result);
@@ -73,13 +94,13 @@ const uploadFile = async (file) => {
             await fs.unlink(file.path).catch(() => {});
         }
     }
-};
+}
 
 /*
 Sube todos los archivos en paralelo. Si alguno falla, borra de Cloudinary
 los que si se subieron para no dejar archivos huerfanos.
 */
-const uploadFiles = async (files = []) => {
+export async function uploadFiles(files = []) {
     if (!files.length) {
         return [];
     }
@@ -96,9 +117,9 @@ const uploadFiles = async (files = []) => {
     }
 
     return uploaded;
-};
+}
 
-const deleteFile = async (publicId, resourceType = "image") => {
+export async function deleteFile(publicId, resourceType = "image") {
     if (!publicId) {
         return null;
     }
@@ -107,13 +128,13 @@ const deleteFile = async (publicId, resourceType = "image") => {
         resource_type: resourceType,
         invalidate: true
     });
-};
+}
 
 /*
 Borra adjuntos de Cloudinary sin duplicar publicId/resourceType.
 Los errores se registran pero no interrumpen la operacion principal.
 */
-const deleteFiles = async (attachments = []) => {
+export async function deleteFiles(attachments = []) {
     const unique = new Map();
 
     for (const attachment of attachments) {
@@ -147,14 +168,14 @@ const deleteFiles = async (attachments = []) => {
     });
 
     return results;
-};
+}
 
 /*
 Genera una firma para que el frontend suba directo a Cloudinary.
 El public_id se arma en el backend bajo la carpeta del usuario para poder
 validar despues que el adjunto pertenece a quien lo envia.
 */
-const createUploadSignature = ({ user_id, file_type }) => {
+export function createUploadSignature({ user_id, file_type }) {
     ensureCloudinaryConfigured();
     const resource_type = getCloudinaryResourceType(file_type);
     const public_id = `Charly-slack/${user_id}/${crypto.randomUUID()}`;
@@ -173,13 +194,109 @@ const createUploadSignature = ({ user_id, file_type }) => {
         resource_type,
         upload_url: `https://api.cloudinary.com/v1_1/${ENVIRONMENT.CLOUDINARY_CLOUD_NAME}/${resource_type}/upload`
     };
-};
+}
+
+async function fetchFileHead(url) {
+    let response;
+
+    try {
+        response = await fetch(url, {
+            headers: {
+                Range: `bytes=0-${MAX_DIRECT_FILE_HEAD_BYTES - 1}`
+            },
+            signal: AbortSignal.timeout(DIRECT_FILE_FETCH_TIMEOUT_MS)
+        });
+    } catch {
+        throw new ServerError("No se pudo validar el contenido del adjunto", 400);
+    }
+
+    if (!response.ok || !response.body) {
+        throw new ServerError("No se pudo validar el contenido del adjunto", 400);
+    }
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total_bytes = 0;
+
+    try {
+        while (total_bytes < MAX_DIRECT_FILE_HEAD_BYTES) {
+            const { done, value } = await reader.read();
+
+            if (done) {
+                break;
+            }
+
+            if (!value?.length) {
+                continue;
+            }
+
+            const remaining_bytes = MAX_DIRECT_FILE_HEAD_BYTES - total_bytes;
+            const chunk = value.length > remaining_bytes
+                ? value.subarray(0, remaining_bytes)
+                : value;
+
+            chunks.push(Buffer.from(chunk));
+            total_bytes += chunk.length;
+
+            if (total_bytes >= MAX_DIRECT_FILE_HEAD_BYTES) {
+                await reader.cancel().catch(() => {});
+                break;
+            }
+        }
+    } catch {
+        await reader.cancel().catch(() => {});
+        throw new ServerError("No se pudo validar el contenido del adjunto", 400);
+    }
+
+    return Buffer.concat(chunks);
+}
+
+async function validateCloudinaryAttachment(attachment, expected_url_prefix) {
+    let resource;
+
+    try {
+        resource = await cloudinary.api.resource(attachment.publicId, {
+            resource_type: attachment.resourceType
+        });
+    } catch {
+        throw new ServerError("Adjunto inválido", 400);
+    }
+
+    if (!resource || resource.resource_type !== attachment.resourceType) {
+        throw new ServerError("Adjunto inválido", 400);
+    }
+
+    const size = Number(resource.bytes);
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_UPLOAD_FILE_SIZE_BYTES) {
+        throw new ServerError("El archivo adjunto supera el tamaño máximo permitido (25 MB)", 400);
+    }
+
+    const secure_url = typeof resource.secure_url === "string" ? resource.secure_url.trim() : "";
+    if (!secure_url.startsWith(expected_url_prefix)) {
+        throw new ServerError("Adjunto inválido", 400);
+    }
+
+    const head = await fetchFileHead(secure_url);
+    const detected = await validateFileContentFromBuffer(head, {
+        mimetype: attachment.type,
+        originalname: attachment.name
+    });
+
+    return {
+        resource,
+        detected,
+        secure_url,
+        size
+    };
+}
 
 /*
 Valida los metadatos que envia el frontend luego de subir directo a Cloudinary
 y los normaliza al formato del schema de adjuntos.
+Como el backend no recibe los bytes en este flujo, verifica el recurso contra
+la API de Cloudinary y valida una muestra real del contenido con file-type.
 */
-const normalizeDirectAttachments = (attachments = [], user_id) => {
+export async function normalizeDirectAttachments(attachments = [], user_id) {
     if (attachments === undefined || attachments === null) {
         return [];
     }
@@ -203,7 +320,7 @@ const normalizeDirectAttachments = (attachments = [], user_id) => {
     const expected_url_prefix = `https://res.cloudinary.com/${ENVIRONMENT.CLOUDINARY_CLOUD_NAME}/`;
     const expected_public_id_prefix = `Charly-slack/${user_id}/`;
 
-    return attachments.map((attachment) => {
+    const normalized_candidates = attachments.map((attachment) => {
         if (!attachment || typeof attachment !== "object") {
             throw new ServerError("Adjunto inválido", 400);
         }
@@ -240,42 +357,49 @@ const normalizeDirectAttachments = (attachments = [], user_id) => {
             throw new ServerError("Adjunto inválido", 400);
         }
 
-        const normalized = {
+        return {
             url,
             name,
             type,
             publicId: public_id,
             resourceType: resource_type
         };
-
-        if (typeof attachment.format === "string" && attachment.format.trim()) {
-            normalized.format = attachment.format.trim();
-        }
-
-        const size = Number(attachment.size);
-        if (Number.isFinite(size) && size >= 0) {
-            normalized.size = size;
-        }
-
-        return normalized;
     });
-};
 
-const cleanupTempFiles = async (files = []) => {
+    try {
+        return await Promise.all(
+            normalized_candidates.map(async (attachment) => {
+                const { resource, detected, secure_url, size } = await validateCloudinaryAttachment(
+                    attachment,
+                    expected_url_prefix
+                );
+
+                const normalized = {
+                    url: secure_url,
+                    name: attachment.name,
+                    type: attachment.type,
+                    publicId: attachment.publicId,
+                    resourceType: attachment.resourceType,
+                    format: typeof resource.format === "string" && resource.format.trim()
+                        ? resource.format.trim()
+                        : detected?.ext,
+                    size
+                };
+
+                return normalized;
+            })
+        );
+    } catch (error) {
+        await deleteFiles(normalized_candidates);
+        throw error;
+    }
+}
+
+export async function cleanupTempFiles(files = []) {
     if (!files.length) return;
     await Promise.allSettled(
         files
             .filter((file) => file?.path)
             .map((file) => fs.unlink(file.path))
     );
-};
-
-export default {
-    uploadFile,
-    uploadFiles,
-    deleteFile,
-    deleteFiles,
-    createUploadSignature,
-    normalizeDirectAttachments,
-    cleanupTempFiles
-};
+}

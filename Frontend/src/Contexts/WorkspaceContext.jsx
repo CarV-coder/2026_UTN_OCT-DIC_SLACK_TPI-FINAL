@@ -3,6 +3,7 @@ import { Outlet, useParams } from "react-router"
 import useChannelsList from "../hooks/useChannelsList"
 import useMemberList from "../hooks/useMemberList"
 import useWorkspace from "../hooks/useWorkspace"
+import useWorkspaceList from "../hooks/useWorkspaceList"
 import {
     createChannel,
     deleteChannel,
@@ -27,28 +28,56 @@ Consulta las tres APIs principales del workspace mediante hooks dedicados:
 - useWorkspace     -> GET /api/workspaces/:workspace_id
 - useChannelsList  -> GET /api/workspaces/:workspace_id/channels
 - useMemberList    -> GET /api/workspaces/:workspace_id/members
+
+El value se divide en varios contextos para que un cambio en canales o
+miembros no re-renderice a los consumidores de workspace, sesión o acciones.
 */
 
-const WorkspaceContext = createContext(null)
+const WorkspaceDataContext = createContext(null)
+const ChannelsContext = createContext(null)
+const MembersContext = createContext(null)
+const WorkspaceSessionContext = createContext(null)
+const WorkspaceActionsContext = createContext(null)
+const WorkspaceListContext = createContext(null)
 
 /*
-El wrapper keyea el contenido por workspace_id: al cambiar de espacio todos
-los hooks (workspace, canales y miembros) arrancan limpios y no quedan datos
-del espacio anterior durante el primer render.
+El provider exterior no tiene estado: crea el <Outlet /> una sola vez y lo
+pasa como children al provider con estado. Asi los cambios de estado no
+re-renderizan el arbol de la ruta, solo a los consumidores del contexto que
+cambio. Tampoco se keyea por workspace_id: los hooks de datos ocultan la
+respuesta anterior hasta cargar la del workspace actual.
 */
 export function WorkspaceProvider() {
     const { workspace_id } = useParams()
 
-    return <WorkspaceProviderInner key={workspace_id} workspace_id={workspace_id} />
+    return (
+        <WorkspaceStateProvider workspace_id={workspace_id}>
+            <Outlet />
+        </WorkspaceStateProvider>
+    )
 }
 
-function WorkspaceProviderInner({ workspace_id }) {
+function patchResponseData(setResponse, key, updater) {
+    setResponse((previous) => {
+        const current_items = previous?.data?.[key] || []
+        return {
+            ...(previous || { ok: true, status: 200, data: {} }),
+            data: {
+                ...(previous?.data || {}),
+                [key]: updater(current_items)
+            }
+        }
+    })
+}
+
+function WorkspaceStateProvider({ workspace_id, children }) {
     const {
         workspace_loading,
         workspace_response,
         workspace,
         workspace_error,
-        reloadWorkspace
+        reloadWorkspace,
+        setWorkspaceResponse
     } = useWorkspace(workspace_id)
 
     const {
@@ -56,7 +85,8 @@ function WorkspaceProviderInner({ workspace_id }) {
         channels_response,
         channels,
         channels_error,
-        reloadChannels
+        reloadChannels,
+        setChannelsResponse
     } = useChannelsList(workspace_id)
 
     const {
@@ -64,8 +94,17 @@ function WorkspaceProviderInner({ workspace_id }) {
         members_response,
         members,
         members_error,
-        reloadMembers
+        reloadMembers,
+        setMembersResponse
     } = useMemberList(workspace_id)
+
+    const {
+        workspaces_response,
+        workspaces_error,
+        workspaces_loading,
+        reloadWorkspaces,
+        setWorkspacesResponse
+    } = useWorkspaceList()
 
     const authToken = getAuthToken()
     const currentUser = useMemo(() => getCurrentUserFromToken(authToken), [authToken])
@@ -86,11 +125,44 @@ function WorkspaceProviderInner({ workspace_id }) {
     const isAdmin = currentRole === "admin"
     const canManage = isOwner || isAdmin
 
+    const patchWorkspaceList = useCallback((updater) => {
+        patchResponseData(setWorkspacesResponse, "workspaces", updater)
+    }, [setWorkspacesResponse])
+
+    const patchChannels = useCallback((updater) => {
+        patchResponseData(setChannelsResponse, "channels", updater)
+    }, [setChannelsResponse])
+
+    const patchMembers = useCallback((updater) => {
+        patchResponseData(setMembersResponse, "members", updater)
+    }, [setMembersResponse])
+
     const updateCurrentWorkspace = useCallback(async (data) => {
         const res = await updateWorkspace(workspace_id, data)
-        await reloadWorkspace()
+        const workspace_updated = res?.data?.workspace_updated
+        if (workspace_updated) {
+            setWorkspaceResponse((previous) => ({
+                ...(previous || { ok: true, status: 200, data: {} }),
+                data: {
+                    ...(previous?.data || {}),
+                    workspace_selected: workspace_updated
+                }
+            }))
+            patchWorkspaceList((current) =>
+                current.map((item) =>
+                    String(item.workspace_id) === String(workspace_id)
+                        ? {
+                            ...item,
+                            workspace_nombre: workspace_updated.nombre ?? item.workspace_nombre,
+                            workspace_description:
+                                workspace_updated.description ?? item.workspace_description
+                        }
+                        : item
+                )
+            )
+        }
         return res
-    }, [workspace_id, reloadWorkspace])
+    }, [workspace_id, setWorkspaceResponse, patchWorkspaceList])
 
     const deleteCurrentWorkspace = useCallback(async () => {
         return deleteWorkspace(workspace_id)
@@ -98,39 +170,83 @@ function WorkspaceProviderInner({ workspace_id }) {
 
     const createWorkspaceChannel = useCallback(async (data) => {
         const res = await createChannel(workspace_id, data)
-        await reloadChannels()
-        return res?.data?.channel || null
-    }, [workspace_id, reloadChannels])
+        const created_channel = res?.data?.channel
+        if (created_channel) {
+            patchChannels((current) => [
+                ...current.filter((channel) => channel._id !== created_channel._id),
+                created_channel
+            ])
+        }
+        return created_channel || null
+    }, [workspace_id, patchChannels])
 
     const updateWorkspaceChannel = useCallback(async (channel_id, data) => {
         const res = await updateChannel(workspace_id, channel_id, data)
-        await reloadChannels()
-        return res?.data?.channel || null
-    }, [workspace_id, reloadChannels])
+        const updated_channel = res?.data?.channel
+        if (updated_channel) {
+            patchChannels((current) =>
+                current.map((channel) =>
+                    channel._id === updated_channel._id ? updated_channel : channel
+                )
+            )
+        }
+        return updated_channel || null
+    }, [workspace_id, patchChannels])
 
     const deleteWorkspaceChannel = useCallback(async (channel_id) => {
         const res = await deleteChannel(workspace_id, channel_id)
-        await reloadChannels()
-        return res?.data?.channel || null
-    }, [workspace_id, reloadChannels])
+        const deleted_channel = res?.data?.channel
+        const deleted_id = deleted_channel?._id || channel_id
+        if (deleted_channel) {
+            patchChannels((current) =>
+                current.filter((channel) => channel._id !== deleted_id)
+            )
+        }
+        return deleted_channel || null
+    }, [workspace_id, patchChannels])
 
     const inviteWorkspaceMember = useCallback(async (data) => {
         const res = await inviteMember(workspace_id, data)
-        await reloadMembers()
+        const membership = res?.data?.membership
+        if (membership?._id) {
+            patchMembers((current) => {
+                const already_exists = current.some(
+                    (member) => String(member._id) === String(membership._id)
+                )
+                return already_exists
+                    ? current.map((member) =>
+                        String(member._id) === String(membership._id) ? membership : member
+                    )
+                    : [...current, membership]
+            })
+        }
         return res
-    }, [workspace_id, reloadMembers])
+    }, [workspace_id, patchMembers])
 
     const updateWorkspaceMemberRole = useCallback(async (member_id, role) => {
         const res = await updateMemberRole(workspace_id, member_id, role)
-        await reloadMembers()
+        const member_updated = res?.data?.member_updated
+        if (member_updated) {
+            patchMembers((current) =>
+                current.map((member) =>
+                    String(member._id) === String(member_updated._id) ? member_updated : member
+                )
+            )
+        }
         return res
-    }, [workspace_id, reloadMembers])
+    }, [workspace_id, patchMembers])
 
     const removeWorkspaceMember = useCallback(async (member_id) => {
         const res = await removeMember(workspace_id, member_id)
-        await reloadMembers()
+        const member_deleted = res?.data?.member_deleted
+        const deleted_id = member_deleted?._id || member_id
+        if (res) {
+            patchMembers((current) =>
+                current.filter((member) => String(member._id) !== String(deleted_id))
+            )
+        }
         return res
-    }, [workspace_id, reloadMembers])
+    }, [workspace_id, patchMembers])
 
     const reloadAllWorkspaceData = useCallback(() => {
         return Promise.all([
@@ -140,33 +256,68 @@ function WorkspaceProviderInner({ workspace_id }) {
         ])
     }, [reloadWorkspace, reloadChannels, reloadMembers])
 
-    const contextValue = useMemo(() => ({
+    const workspace_data_value = useMemo(() => ({
         workspace_id,
         workspace_loading,
         workspace_response,
         workspace,
         workspace_error,
-        reloadWorkspace,
+        reloadWorkspace
+    }), [
+        workspace_id,
+        workspace_loading,
+        workspace_response,
+        workspace,
+        workspace_error,
+        reloadWorkspace
+    ])
 
+    const channels_value = useMemo(() => ({
         channels_loading,
         channels_response,
         channels,
         channels_error,
-        reloadChannels,
+        reloadChannels
+    }), [
+        channels_loading,
+        channels_response,
+        channels,
+        channels_error,
+        reloadChannels
+    ])
 
+    const members_value = useMemo(() => ({
         members_loading,
         members_response,
         members,
         members_error,
-        reloadMembers,
+        reloadMembers
+    }), [
+        members_loading,
+        members_response,
+        members,
+        members_error,
+        reloadMembers
+    ])
 
+    const session_value = useMemo(() => ({
         currentUser,
         currentMember,
         currentRole,
         isOwner,
         isAdmin,
-        canManage,
+        canManage
+    }), [
+        currentUser,
+        currentMember,
+        currentRole,
+        isOwner,
+        isAdmin,
+        canManage
+    ])
 
+    const actions_value = useMemo(() => ({
+        workspace_id,
         updateCurrentWorkspace,
         deleteCurrentWorkspace,
         createWorkspaceChannel,
@@ -178,27 +329,6 @@ function WorkspaceProviderInner({ workspace_id }) {
         reloadAllWorkspaceData
     }), [
         workspace_id,
-        workspace_loading,
-        workspace_response,
-        workspace,
-        workspace_error,
-        reloadWorkspace,
-        channels_loading,
-        channels_response,
-        channels,
-        channels_error,
-        reloadChannels,
-        members_loading,
-        members_response,
-        members,
-        members_error,
-        reloadMembers,
-        currentUser,
-        currentMember,
-        currentRole,
-        isOwner,
-        isAdmin,
-        canManage,
         updateCurrentWorkspace,
         deleteCurrentWorkspace,
         createWorkspaceChannel,
@@ -210,17 +340,63 @@ function WorkspaceProviderInner({ workspace_id }) {
         reloadAllWorkspaceData
     ])
 
+    const workspace_list_value = useMemo(() => ({
+        workspaces_response,
+        workspaces_error,
+        workspaces_loading,
+        reloadWorkspaces
+    }), [
+        workspaces_response,
+        workspaces_error,
+        workspaces_loading,
+        reloadWorkspaces
+    ])
+
     return (
-        <WorkspaceContext.Provider value={contextValue}>
-            <Outlet />
-        </WorkspaceContext.Provider>
+        <WorkspaceListContext.Provider value={workspace_list_value}>
+            <WorkspaceActionsContext.Provider value={actions_value}>
+                <WorkspaceDataContext.Provider value={workspace_data_value}>
+                    <ChannelsContext.Provider value={channels_value}>
+                        <MembersContext.Provider value={members_value}>
+                            <WorkspaceSessionContext.Provider value={session_value}>
+                                {children}
+                            </WorkspaceSessionContext.Provider>
+                        </MembersContext.Provider>
+                    </ChannelsContext.Provider>
+                </WorkspaceDataContext.Provider>
+            </WorkspaceActionsContext.Provider>
+        </WorkspaceListContext.Provider>
     )
 }
 
-export function useWorkspaceContext() {
-    const context = useContext(WorkspaceContext)
-    if (!context) {
-        throw new Error("useWorkspaceContext debe usarse dentro de WorkspaceProvider")
+function useRequiredContext(context, hook_name) {
+    const value = useContext(context)
+    if (!value) {
+        throw new Error(`${hook_name} debe usarse dentro de WorkspaceProvider`)
     }
-    return context
+    return value
+}
+
+export function useWorkspaceData() {
+    return useRequiredContext(WorkspaceDataContext, "useWorkspaceData")
+}
+
+export function useChannels() {
+    return useRequiredContext(ChannelsContext, "useChannels")
+}
+
+export function useMembers() {
+    return useRequiredContext(MembersContext, "useMembers")
+}
+
+export function useWorkspaceSession() {
+    return useRequiredContext(WorkspaceSessionContext, "useWorkspaceSession")
+}
+
+export function useWorkspaceActions() {
+    return useRequiredContext(WorkspaceActionsContext, "useWorkspaceActions")
+}
+
+export function useWorkspaceListContext() {
+    return useRequiredContext(WorkspaceListContext, "useWorkspaceListContext")
 }

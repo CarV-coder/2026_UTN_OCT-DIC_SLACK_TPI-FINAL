@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { FaBars, FaXmark } from 'react-icons/fa6'
-import { useChannelContext } from '../../Contexts/ChannelContext'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useChannels,
+  useWorkspaceActions,
+  useWorkspaceData,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import Alert from '../../Components/Alert/Alert'
 import BrandLoader from '../../Components/BrandLoader/BrandLoader'
 import ChannelView from '../../Components/ChannelView/ChannelView'
@@ -25,24 +29,17 @@ En móvil el panel y la lista de miembros pasan a ser cajones laterales.
 */
 
 // El loader se mantiene visible al menos este tiempo para evitar parpadeos.
-const MIN_LOADER_MS = 1000
+const MIN_LOADER_MS = 400
 
 function WorkspaceScreen() {
   const navigate = useNavigate()
   const { workspace_id, channel_id, member_id } = useParams()
 
-  const {
-    workspace,
-    workspace_error,
-    channels,
-    channels_response,
-    channels_error,
-    channels_loading,
-    canManage,
-    reloadAllWorkspaceData
-  } = useWorkspaceContext()
+  const { workspace, workspace_error } = useWorkspaceData()
+  const { channels, channels_response, channels_error, channels_loading } = useChannels()
+  const { canManage } = useWorkspaceSession()
+  const { reloadAllWorkspaceData } = useWorkspaceActions()
 
-  const channelContext = useChannelContext()
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [isMembersOpen, setIsMembersOpen] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -199,7 +196,7 @@ function WorkspaceScreen() {
       </div>
 
       <main className='workspace-main'>
-        {channel_id && channelContext ? (
+        {channel_id ? (
           <ChannelView
             membersOpen={isMembersOpen}
             onToggleMembers={toggleMembers}

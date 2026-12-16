@@ -4,7 +4,12 @@ import member_repository from "../repositories/member.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
 import ServerError from "../utils/error.util.js"
 import { getChannelById } from "./channel.service.js"
-import fileService from "../files/file.service.js"
+import {
+    cleanupTempFiles,
+    deleteFiles,
+    normalizeDirectAttachments,
+    uploadFiles
+} from "../files/file.service.js"
 import { MAX_UPLOAD_FILES } from "../files/file.validation.js"
 
 const MAX_MESSAGE_LENGTH = 3000
@@ -84,8 +89,10 @@ async function getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_
         throw new ServerError("No tienes permisos sobre este mensaje directo", 403)
     }
 
+    /* Si el receptor no existe o es de otro workspace, el mensaje tampoco
+    pertenece a este workspace. Antes se saltaba la validacion cuando receiver era null. */
     const receiver = await member_repository.getById(message.fk_id_receptor)
-    if (receiver && String(receiver.fk_id_espacio_trabajo) !== String(workspace_id)) {
+    if (!receiver || String(receiver.fk_id_espacio_trabajo) !== String(workspace_id)) {
         throw new ServerError("Mensaje directo no pertenece a este workspace", 404)
     }
 
@@ -115,7 +122,7 @@ export async function createChannelMessage(
     let attachments = [];
 
     try {
-        direct_uploaded = fileService.normalizeDirectAttachments(
+        direct_uploaded = await normalizeDirectAttachments(
             direct_attachments,
             user_id
         );
@@ -123,7 +130,7 @@ export async function createChannelMessage(
 
         await getChannelById(workspace_id, channel_id);
 
-        const server_uploaded = await fileService.uploadFiles(files);
+        const server_uploaded = await uploadFiles(files);
         attachments = [...server_uploaded, ...direct_uploaded];
 
         const valid_content = validateMessageContent(
@@ -140,10 +147,10 @@ export async function createChannelMessage(
 
     } catch (error) {
         // Si falla cualquier paso, borramos lo que ya se haya subido (servidor o cliente).
-        await fileService.deleteFiles([...attachments, ...direct_uploaded]);
+        await deleteFiles([...attachments, ...direct_uploaded]);
         throw error;
     } finally {
-        await fileService.cleanupTempFiles(files);
+        await cleanupTempFiles(files);
     }
 }
 
@@ -185,7 +192,7 @@ export async function deleteChannelMessage(
 
     const deleted_message = await messageChannel_repository.deleteMessageChannel(message_id)
     if (deleted_message) {
-        await fileService.deleteFiles(message.attachments || [])
+        await deleteFiles(message.attachments || [])
     }
 
     return deleted_message
@@ -205,7 +212,7 @@ export async function sendDirectMessage(
     let attachments = [];
 
     try {
-        direct_uploaded = fileService.normalizeDirectAttachments(
+        direct_uploaded = await normalizeDirectAttachments(
             direct_attachments,
             user_id
         );
@@ -216,7 +223,7 @@ export async function sendDirectMessage(
             receiver_member_id
         );
 
-        const server_uploaded = await fileService.uploadFiles(files);
+        const server_uploaded = await uploadFiles(files);
         attachments = [...server_uploaded, ...direct_uploaded];
 
         const valid_content = validateMessageContent(
@@ -232,10 +239,10 @@ export async function sendDirectMessage(
         );
 
     } catch (error) {
-        await fileService.deleteFiles([...attachments, ...direct_uploaded]);
+        await deleteFiles([...attachments, ...direct_uploaded]);
         throw error;
     } finally {
-        await fileService.cleanupTempFiles(files);
+        await cleanupTempFiles(files);
     }
 }
 
@@ -266,7 +273,7 @@ export async function deleteDirectMessage(workspace_id, message_id, requester_me
     )
     const deleted_message = await directMessage_repository.deleteDirectMessage(message_id)
     if (deleted_message) {
-        await fileService.deleteFiles(message.attachments || [])
+        await deleteFiles(message.attachments || [])
     }
 
     return deleted_message

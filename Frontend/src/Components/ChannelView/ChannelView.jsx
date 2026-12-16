@@ -1,8 +1,17 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FaHashtag } from 'react-icons/fa6'
-import { useChannelContext } from '../../Contexts/ChannelContext'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import {
+  useChannelDataContext,
+  useChannelMessageActions,
+  useChannelMessagesContext
+} from '../../Contexts/ChannelContext'
+import {
+  useMembers,
+  useWorkspaceActions,
+  useWorkspaceData,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import Alert from '../Alert/Alert'
 import ConversationHeader from '../ConversationHeader/ConversationHeader'
 import MessageThread from '../MessageThread/MessageThread'
@@ -10,32 +19,71 @@ import Modal from '../Modal/Modal'
 import { ChannelFormModal } from '../WorkspaceModals/WorkspaceModals'
 import './ChannelView.css'
 
-function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
-  const navigate = useNavigate()
+/*
+Consume solo los datos del canal activo y los mensajes. Se separa del
+componente que usa ChannelMessagesContext para que la cabecera y los modales
+no se re-rendericen con cada mensaje enviado o editado.
+*/
+function ChannelMessagesPanel({ channel, channel_name }) {
+  const { currentMember, canManage } = useWorkspaceSession()
   const {
-    workspace_id,
-    currentMember,
-    members,
-    canManage,
-    deleteWorkspaceChannel
-  } = useWorkspaceContext()
-
-  const {
-    channel,
-    channel_loading,
-    channel_error,
-    reloadChannel,
     messages,
     messages_loading,
     messages_error,
     message_action_loading,
-    message_action_error,
+    message_action_error
+  } = useChannelMessagesContext()
+  const {
     reloadMessages,
     sendMessage,
     editMessage,
     removeMessage,
     clearMessageActionError
-  } = useChannelContext()
+  } = useChannelMessageActions()
+
+  const intro = useMemo(() => ({
+    icon: <FaHashtag />,
+    title: `Bienvenido a #${channel_name}`,
+    description:
+      channel?.description ||
+      `Este es el comienzo del canal #${channel_name}.`
+  }), [channel?.description, channel_name])
+
+  return (
+    <MessageThread
+      intro={intro}
+      messages={messages}
+      loading={messages_loading}
+      error={messages_error}
+      onRetry={reloadMessages}
+      actionLoading={message_action_loading}
+      actionError={message_action_error}
+      onClearActionError={clearMessageActionError}
+      onSendMessage={sendMessage}
+      onEditMessage={editMessage}
+      onDeleteMessage={removeMessage}
+      currentMemberId={currentMember?._id}
+      canModerate={canManage}
+      placeholder={`Enviar un mensaje a #${channel_name}`}
+      emptyText={`Todavía no hay mensajes en #${channel_name}. ¡Escribí el primero!`}
+    />
+  )
+}
+
+function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
+  const navigate = useNavigate()
+  const { workspace_id } = useWorkspaceData()
+  const { canManage } = useWorkspaceSession()
+  const { members } = useMembers()
+  const { deleteWorkspaceChannel } = useWorkspaceActions()
+  const { reloadMessages } = useChannelMessageActions()
+
+  const {
+    channel,
+    channel_loading,
+    channel_error,
+    reloadChannel
+  } = useChannelDataContext()
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -106,29 +154,7 @@ function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
         memberCount={members?.length || 0}
       />
 
-      <MessageThread
-        intro={{
-          icon: <FaHashtag />,
-          title: `Bienvenido a #${channel_name}`,
-          description:
-            channel?.description ||
-            `Este es el comienzo del canal #${channel_name}.`
-        }}
-        messages={messages}
-        loading={messages_loading}
-        error={messages_error}
-        onRetry={reloadMessages}
-        actionLoading={message_action_loading}
-        actionError={message_action_error}
-        onClearActionError={clearMessageActionError}
-        onSendMessage={sendMessage}
-        onEditMessage={editMessage}
-        onDeleteMessage={removeMessage}
-        currentMemberId={currentMember?._id}
-        canModerate={canManage}
-        placeholder={`Enviar un mensaje a #${channel_name}`}
-        emptyText={`Todavía no hay mensajes en #${channel_name}. ¡Escribí el primero!`}
-      />
+      <ChannelMessagesPanel channel={channel} channel_name={channel_name} />
 
       <ChannelFormModal
         isOpen={isEditModalOpen}

@@ -6,9 +6,12 @@ import {
     removeMember as removeMember_service,
     updateMemberRole as updateMemberRole_service
 } from "../services/member.service.js"
-import { escapeHtml } from "../utils/email-templates.js"
 import ServerError from "../utils/error.util.js"
-import { renderStatusPage } from "../utils/status-page.js"
+import {
+    renderFormAction,
+    renderLinkAction,
+    renderStatusPage
+} from "../utils/status-page.js"
 
 export async function getMembers(request, response) {
     const { workspace_id } = request.params
@@ -43,19 +46,17 @@ no aceptan invitaciones sin que la persona haga nada.
 export async function redirectToAcceptInvitation(request, response) {
     const { workspace_id, invitation_token } = request.params
 
-    const safe_workspace_id = escapeHtml(workspace_id)
-    const safe_invitation_token = escapeHtml(invitation_token)
-
     return response
         .status(200)
         .type('html')
         .send(renderStatusPage({
             title: "Aceptar invitación",
             description: "Confirma que querés unirte a este espacio de trabajo.",
-            actions: `<form method="POST" action="/api/workspaces/${safe_workspace_id}/members/accept-invite">
-                <input type="hidden" name="invitation_token" value="${safe_invitation_token}">
-                <button type="submit">Aceptar invitación</button>
-            </form>`
+            actions: renderFormAction({
+                action: `/api/workspaces/${workspace_id}/members/accept-invite`,
+                fields: { invitation_token },
+                button_label: "Aceptar invitación"
+            })
         }))
 }
 
@@ -71,7 +72,10 @@ export async function acceptInvitation(request, response) {
     if (request.is("application/x-www-form-urlencoded")) {
         const frontend_url = (ENVIRONMENT.URL_FRONTEND || "").trim().replace(/\/+$/, "")
         const redirect_link = frontend_url
-            ? `<a class="button" href="${escapeHtml(frontend_url)}">Ir a la plataforma</a>`
+            ? renderLinkAction({
+                href: frontend_url,
+                label: "Ir a la plataforma"
+            })
             : ""
 
         return response

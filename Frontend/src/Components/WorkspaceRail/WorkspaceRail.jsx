@@ -8,8 +8,11 @@ import {
   FaRightFromBracket,
   FaScrewdriverWrench
 } from 'react-icons/fa6'
-import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
-import useWorkspaceList from '../../hooks/useWorkspaceList'
+import {
+  useWorkspaceData,
+  useWorkspaceListContext,
+  useWorkspaceSession
+} from '../../Contexts/WorkspaceContext'
 import { removeAuthToken } from '../../utils/authToken'
 import './WorkspaceRail.css'
 
@@ -39,8 +42,9 @@ function getInitials(value = '') {
 
 function WorkspaceRail() {
   const navigate = useNavigate()
-  const { workspace_id, workspace, currentUser, currentMember } = useWorkspaceContext()
-  const { workspaces_response } = useWorkspaceList()
+  const { workspace_id, workspace } = useWorkspaceData()
+  const { currentUser, currentMember } = useWorkspaceSession()
+  const { workspaces_response } = useWorkspaceListContext()
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
