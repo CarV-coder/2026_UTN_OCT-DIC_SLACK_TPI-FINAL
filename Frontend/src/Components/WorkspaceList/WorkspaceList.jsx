@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { FaArrowRight } from 'react-icons/fa6'
+import Alert from '../Alert/Alert'
 import './WorkspaceList.css'
 
 const WORKSPACE_AVATAR_URL = 'https://a.slack-edge.com/80588/img/avatars-teams/ava_0018-88.png'
@@ -60,21 +61,31 @@ export default function WorkspaceList({
 
                 {!workspaces_loading && workspaces_error && (
                     <div className='workspace-list-message'>
-                        <span className='error-text'>Error: {workspaces_error}</span>
-                        <button type='button' className='workspace-reload-btn' onClick={onReload}>
-                            Recargar
-                        </button>
+                        <Alert
+                            type='error'
+                            action={
+                                <button type='button' className='alert__action-btn' onClick={onReload}>
+                                    Recargar
+                                </button>
+                            }
+                        >
+                            {workspaces_error}
+                        </Alert>
                     </div>
                 )}
 
                 {!workspaces_loading && !workspaces_error && !workspaces_response && (
                     <div className='workspace-list-message'>
-                        <span className='error-text'>
-                            Error: Ocurrió un problema al obtener la lista de espacios de trabajo
-                        </span>
-                        <button type='button' className='workspace-reload-btn' onClick={onReload}>
-                            Recargar
-                        </button>
+                        <Alert
+                            type='error'
+                            action={
+                                <button type='button' className='alert__action-btn' onClick={onReload}>
+                                    Recargar
+                                </button>
+                            }
+                        >
+                            Ocurrió un problema al obtener la lista de espacios de trabajo.
+                        </Alert>
                     </div>
                 )}
 

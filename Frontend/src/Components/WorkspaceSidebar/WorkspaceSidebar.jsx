@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fa6'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
 import { removeAuthToken } from '../../utils/authToken'
+import Alert from '../Alert/Alert'
 import {
   ChannelFormModal,
   InviteMemberModal,
@@ -324,10 +325,17 @@ function WorkspaceSidebar({ onNavigate }) {
               )}
 
               {!channels_loading && channels_error && (
-                <div className='ws-sidebar__error'>
-                  <span>{channels_error}</span>
-                  <button type='button' onClick={reloadChannels}>Reintentar</button>
-                </div>
+                <Alert
+                  type='error'
+                  compact
+                  action={
+                    <button type='button' className='alert__action-btn' onClick={reloadChannels}>
+                      Reintentar
+                    </button>
+                  }
+                >
+                  {channels_error}
+                </Alert>
               )}
 
               {!channels_loading && !channels_error && channels.length === 0 && (
@@ -418,10 +426,17 @@ function WorkspaceSidebar({ onNavigate }) {
               )}
 
               {!members_loading && members_error && (
-                <div className='ws-sidebar__error'>
-                  <span>{members_error}</span>
-                  <button type='button' onClick={reloadMembers}>Reintentar</button>
-                </div>
+                <Alert
+                  type='error'
+                  compact
+                  action={
+                    <button type='button' className='alert__action-btn' onClick={reloadMembers}>
+                      Reintentar
+                    </button>
+                  }
+                >
+                  {members_error}
+                </Alert>
               )}
 
               {!members_loading && !members_error && accepted_members.length === 0 && (

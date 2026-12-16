@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { FaUserPlus, FaXmark } from 'react-icons/fa6'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import Alert from '../Alert/Alert'
 import { InviteMemberModal } from '../WorkspaceModals/WorkspaceModals'
 import './WorkspaceMemberPanel.css'
 
@@ -153,10 +154,17 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
           )}
 
           {!members_loading && members_error && (
-            <div className='ws-members__error'>
-              <span>{members_error}</span>
-              <button type='button' onClick={reloadMembers}>Reintentar</button>
-            </div>
+            <Alert
+              type='error'
+              compact
+              action={
+                <button type='button' className='alert__action-btn' onClick={reloadMembers}>
+                  Reintentar
+                </button>
+              }
+            >
+              {members_error}
+            </Alert>
           )}
 
           {!members_loading && !members_error && total_members === 0 && (
