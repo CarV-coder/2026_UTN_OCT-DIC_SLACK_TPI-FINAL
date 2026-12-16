@@ -8,7 +8,7 @@ class WorkspaceRepository {
     }
 
     async getById(workspace_id) {
-        return await Workspace.findById(workspace_id)
+        return await Workspace.findById(workspace_id).lean()
     }
 
     async deleteById(workspace_id) {

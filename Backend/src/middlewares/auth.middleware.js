@@ -14,13 +14,13 @@ async function authMiddleware(request, response, next) {
         */
         const auth_header = request.headers.authorization //'Bearer token_value'
         if (!auth_header) {
-            throw new ServerError('Auth header es requerido', 401)
+            throw new ServerError('El encabezado de autorización es requerido', 401)
         }
 
         //auth_header.split(' ') = ['Bearer', 'token_value']
         const [auth_scheme, auth_token] = auth_header.split(' ')
         if (!auth_token || auth_scheme.toLowerCase() !== 'bearer') {
-            throw new ServerError('Auth header malformado', 400)
+            throw new ServerError('El encabezado de autorización está malformado', 400)
         }
 
 
@@ -31,11 +31,11 @@ async function authMiddleware(request, response, next) {
         //Solo aceptamos tokens emitidos para iniciar sesion.
         //Asi un token de verificacion de email o de reseteo no sirve como credencial.
         if (payload.purpose !== 'auth') {
-            throw new ServerError('Auth token is invalid!', 401)
+            throw new ServerError('El token de sesión es inválido', 401)
         }
 
         if (!payload.id) {
-            throw new ServerError('Auth token is invalid!', 401)
+            throw new ServerError('El token de sesión es inválido', 401)
         }
 
         /*
@@ -50,7 +50,7 @@ async function authMiddleware(request, response, next) {
         }
 
         if ((payload.token_version ?? 0) !== (auth_state.token_version ?? 0)) {
-            throw new ServerError('La sesión expiró, inicia sesión nuevamente', 401)
+            throw new ServerError('Tu sesión expiró, iniciá sesión nuevamente', 401)
         }
 
         //Mutamos la request para que ahora guarde dentro de la nueva propiedad user los datos de la credencial
@@ -72,10 +72,13 @@ async function authMiddleware(request, response, next) {
             ||
             error instanceof jwt.TokenExpiredError //Es un token expirado
         ) {
+            const is_expired = error instanceof jwt.TokenExpiredError
             return response.status(401).send({
                 ok: false,
                 status: 401,
-                message: 'Auth token is invalid!'
+                message: is_expired
+                    ? 'Tu sesión expiró, iniciá sesión nuevamente'
+                    : 'El token de sesión es inválido'
             })
         }
 
@@ -95,7 +98,7 @@ async function authMiddleware(request, response, next) {
             {
                 ok: false,
                 status: 500,
-                message: 'Internal server error'
+                message: 'Error interno del servidor'
             }
         )
     }

@@ -36,12 +36,12 @@ function useChannelMessages(workspace_id, channel_id) {
         )
     }, [workspace_id, channel_id, sendRequest, reset, resetActionError])
 
-    const sendMessage = useCallback(async (contenido) => {
+    const sendMessage = useCallback(async (contenido, attachments = []) => {
         if (!workspace_id || !channel_id) {
             return null
         }
         const created = await sendActionRequest(
-            (signal) => createChannelMessage(workspace_id, channel_id, contenido, signal)
+            (signal) => createChannelMessage(workspace_id, channel_id, contenido, attachments, signal)
         )
         if (created) {
             await reloadMessages()

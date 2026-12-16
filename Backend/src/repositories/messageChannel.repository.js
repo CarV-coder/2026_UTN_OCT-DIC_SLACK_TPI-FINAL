@@ -21,7 +21,7 @@ class MessageChannelRepository {
     }
 
     async getById(message_id) {
-        return await MessageChannel.findById(message_id)
+        return await MessageChannel.findById(message_id).lean()
     }
 
     async deleteMessageChannel(message_id) {

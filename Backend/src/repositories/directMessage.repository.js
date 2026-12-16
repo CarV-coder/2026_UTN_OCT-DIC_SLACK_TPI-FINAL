@@ -31,7 +31,7 @@ class DirectMessageRepository {
     }
 
     async getById(message_id) {
-        return await DirectMessage.findById(message_id)
+        return await DirectMessage.findById(message_id).lean()
     }
 
     async deleteDirectMessage(message_id) {

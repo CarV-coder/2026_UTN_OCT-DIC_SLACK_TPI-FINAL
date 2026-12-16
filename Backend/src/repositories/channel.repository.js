@@ -10,8 +10,18 @@ class ChannelRepository {
         })
     }
 
+    async createChannels(names, workspace_id) {
+        return await Channel.insertMany(
+            names.map((name) => ({
+                name,
+                description: '',
+                fk_id_espacio_trabajo: workspace_id
+            }))
+        )
+    }
+
     async getById(channel_id) {
-        return await Channel.findById(channel_id)
+        return await Channel.findById(channel_id).lean()
     }
 
     async getByNameAndWorkspaceId(name, workspace_id) {
@@ -21,6 +31,7 @@ class ChannelRepository {
                 fk_id_espacio_trabajo: workspace_id
             })
             .collation({ locale: 'en', strength: 2 })
+            .lean()
     }
 
     async deleteById(channel_id) {
@@ -40,7 +51,10 @@ class ChannelRepository {
     }
 
     async getAllChannelsByWorkspaceId(workspace_id) {
-        return await Channel.find({ fk_id_espacio_trabajo: workspace_id }).lean()
+        return await Channel
+            .find({ fk_id_espacio_trabajo: workspace_id })
+            .select('name description fecha_creacion fk_id_espacio_trabajo')
+            .lean()
     }
 
     async getBySearchTerm(term, workspace_id) {

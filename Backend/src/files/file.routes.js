@@ -5,6 +5,14 @@ import fileController from "./file.controller.js";
 
 const file_router = Router();
 
+// Subida directa desde el navegador a Cloudinary (evita el limite de Vercel).
+file_router.post(
+    "/signature",
+    authMiddleware,
+    fileController.createUploadSignature
+);
+
+// Subida pasando por el backend. Se mantiene por compatibilidad.
 file_router.post(
     "/upload",
     authMiddleware,

@@ -11,7 +11,7 @@ class MemberRepository {
     }
 
     async getById(memberId) {
-        return await Member.findById(memberId)
+        return await Member.findById(memberId).lean()
     }
 
     async deleteById(memberId) {
@@ -107,6 +107,7 @@ class MemberRepository {
     async getAllMembershipsByWorkspaceid(workspace_id) {
         return await Member
             .find({ fk_id_espacio_trabajo: workspace_id, activo: true })
+            .select('rol activo invitacion_aceptada fecha_creacion fk_id_usuario fk_id_espacio_trabajo')
             .populate(
                 'fk_id_usuario',
                 'nombre email fecha_creacion'
@@ -115,7 +116,9 @@ class MemberRepository {
     }
 
     async getMembershipByUserAndWorkspace(user_id, workspace_id) {
-        return await Member.findOne({ fk_id_usuario: user_id, fk_id_espacio_trabajo: workspace_id })
+        return await Member
+            .findOne({ fk_id_usuario: user_id, fk_id_espacio_trabajo: workspace_id })
+            .lean()
     }
 }
 

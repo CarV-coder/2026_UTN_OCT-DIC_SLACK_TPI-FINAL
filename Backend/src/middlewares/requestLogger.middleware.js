@@ -3,6 +3,11 @@ import requestLog_repository from '../repositories/requestLog.repository.js'
 import { getMaskedRequestPaths } from '../utils/log.util.js'
 
 function requestLoggerMiddleware(request, response, next) {
+    // Los preflights CORS no aportan informacion y generan escrituras innecesarias.
+    if (request.method === 'OPTIONS') {
+        return next()
+    }
+
     //Momento exacto en el que el servidor recibio la consulta.
     const timestamp = new Date()
     const start_time = performance.now()

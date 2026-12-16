@@ -3,6 +3,7 @@ import directMessage_repository from "../repositories/directMessage.repository.j
 import member_repository from "../repositories/member.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
 import workspace_repository from "../repositories/workspace.repository.js"
+import fileService from "../files/file.service.js"
 import ServerError from "../utils/error.util.js"
 
 const MAX_WORKSPACE_NAME_LENGTH = 30
@@ -51,25 +52,21 @@ export async function createWorkspace(user_id, { name, description }) {
 
     const workspace_created = await workspace_repository.createWorkspace(nombre, valid_description)
     let owner_membership
-    const default_channels = []
+    let default_channels = []
 
     try {
-        owner_membership = await member_repository.create(
-            user_id,
-            workspace_created._id,
-            "owner",
-            true
-        )
-
-        for (const channel_name of DEFAULT_WORKSPACE_CHANNELS) {
-            default_channels.push(
-                await channel_repository.createChannel(
-                    channel_name,
-                    "",
-                    workspace_created._id
-                )
+        [owner_membership, default_channels] = await Promise.all([
+            member_repository.create(
+                user_id,
+                workspace_created._id,
+                "owner",
+                true
+            ),
+            channel_repository.createChannels(
+                DEFAULT_WORKSPACE_CHANNELS,
+                workspace_created._id
             )
-        }
+        ])
     } catch (error) {
         await Promise.allSettled([
             channel_repository.deleteAllByWorkspaceId(workspace_created._id),
@@ -111,18 +108,25 @@ export async function deleteWorkspace(workspace_id) {
         member_repository.getAllIdsByWorkspaceId(workspace_id)
     ])
 
-    await Promise.all([
-        ...channels.map((channel) => messageChannel_repository.deleteAllByChannelId(channel._id)),
-        directMessage_repository.deleteAllByMemberIds(member_ids)
+    const channel_ids = channels.map((channel) => channel._id)
+    const [channel_attachments, dm_attachments] = await Promise.all([
+        messageChannel_repository.getAttachmentsByChannelIds(channel_ids),
+        directMessage_repository.getAttachmentsByMemberIds(member_ids)
     ])
 
-    await channel_repository.deleteAllByWorkspaceId(workspace_id)
-    await member_repository.deleteAllByWorkspaceId(workspace_id)
+    await Promise.all([
+        messageChannel_repository.deleteAllByChannelIds(channel_ids),
+        directMessage_repository.deleteAllByMemberIds(member_ids),
+        channel_repository.deleteAllByWorkspaceId(workspace_id),
+        member_repository.deleteAllByWorkspaceId(workspace_id)
+    ])
 
     const workspace_deleted = await workspace_repository.deleteById(workspace_id)
     if (!workspace_deleted) {
         throw new ServerError("Workspace no encontrado", 404)
     }
+
+    await fileService.deleteFiles([...channel_attachments, ...dm_attachments])
 
     return workspace_deleted
 }

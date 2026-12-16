@@ -5,6 +5,7 @@ import messageChannel_repository from "../repositories/messageChannel.repository
 import ServerError from "../utils/error.util.js"
 import { getChannelById } from "./channel.service.js"
 import fileService from "../files/file.service.js"
+import { MAX_UPLOAD_FILES } from "../files/file.validation.js"
 
 const MAX_MESSAGE_LENGTH = 3000
 
@@ -35,7 +36,7 @@ function validateMessageContent(contenido, hasAttachments = false) {
 
 async function getValidReceiverMember(workspace_id, receiver_member_id, { requireActive = true } = {}) {
     if (!mongoose.Types.ObjectId.isValid(receiver_member_id)) {
-        throw new ServerError("Receiver member id inválido", 400)
+        throw new ServerError("Id de miembro receptor inválido", 400)
     }
 
     const receiver = await member_repository.getById(receiver_member_id)
@@ -58,7 +59,7 @@ async function getChannelMessageOrThrow(workspace_id, channel_id, message_id) {
     await getChannelById(workspace_id, channel_id)
 
     if (!mongoose.Types.ObjectId.isValid(message_id)) {
-        throw new ServerError("Message id inválido", 400)
+        throw new ServerError("Id de mensaje inválido", 400)
     }
 
     const message = await messageChannel_repository.getById(message_id)
@@ -71,7 +72,7 @@ async function getChannelMessageOrThrow(workspace_id, channel_id, message_id) {
 
 async function getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_membership) {
     if (!mongoose.Types.ObjectId.isValid(message_id)) {
-        throw new ServerError("Message id inválido", 400)
+        throw new ServerError("Id de mensaje inválido", 400)
     }
 
     const message = await directMessage_repository.getById(message_id)
@@ -91,32 +92,12 @@ async function getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_
     return message
 }
 
-async function uploadAttachments(files = []) {
-    if (!files.length) return [];
-
-    const attachments = [];
-
-    try {
-        for (const file of files) {
-            const uploaded = await fileService.uploadFile(file);
-            attachments.push(uploaded);
-        }
-
-        return attachments;
-
-    } catch (error) {
-
-        // Limpiar los archivos que ya se hayan subido
-        await Promise.allSettled(
-            attachments.map(file =>
-                fileService.deleteFile(
-                    file.publicId,
-                    file.resourceType
-                )
-            )
+function validateTotalAttachments(files_count, direct_attachments_count) {
+    if (files_count + direct_attachments_count > MAX_UPLOAD_FILES) {
+        throw new ServerError(
+            `No puedes adjuntar más de ${MAX_UPLOAD_FILES} archivos por mensaje`,
+            400
         );
-
-        throw error;
     }
 }
 
@@ -126,14 +107,24 @@ export async function createChannelMessage(
     workspace_id,
     channel_id,
     member_id,
-    { contenido },
-    files = []
+    { contenido, attachments: direct_attachments = [] },
+    files = [],
+    user_id
 ) {
-    await getChannelById(workspace_id, channel_id);
-
-    const attachments = await uploadAttachments(files);
+    let direct_uploaded = [];
+    let attachments = [];
 
     try {
+        direct_uploaded = fileService.normalizeDirectAttachments(
+            direct_attachments,
+            user_id
+        );
+        validateTotalAttachments(files.length, direct_uploaded.length);
+
+        await getChannelById(workspace_id, channel_id);
+
+        const server_uploaded = await fileService.uploadFiles(files);
+        attachments = [...server_uploaded, ...direct_uploaded];
 
         const valid_content = validateMessageContent(
             contenido,
@@ -148,17 +139,11 @@ export async function createChannelMessage(
         );
 
     } catch (error) {
-
-        await Promise.allSettled(
-            attachments.map(file =>
-                fileService.deleteFile(
-                    file.publicId,
-                    file.resourceType
-                )
-            )
-        );
-
+        // Si falla cualquier paso, borramos lo que ya se haya subido (servidor o cliente).
+        await fileService.deleteFiles([...attachments, ...direct_uploaded]);
         throw error;
+    } finally {
+        await fileService.cleanupTempFiles(files);
     }
 }
 
@@ -198,7 +183,12 @@ export async function deleteChannelMessage(
         throw new ServerError("No tienes permisos para eliminar este mensaje", 403)
     }
 
-    return await messageChannel_repository.deleteMessageChannel(message_id)
+    const deleted_message = await messageChannel_repository.deleteMessageChannel(message_id)
+    if (deleted_message) {
+        await fileService.deleteFiles(message.attachments || [])
+    }
+
+    return deleted_message
 }
 
 /* ==================== MENSAJES DIRECTOS ==================== */
@@ -207,17 +197,27 @@ export async function sendDirectMessage(
     workspace_id,
     sender_member_id,
     receiver_member_id,
-    { contenido },
-    files = []
+    { contenido, attachments: direct_attachments = [] },
+    files = [],
+    user_id
 ) {
-    await getValidReceiverMember(
-        workspace_id,
-        receiver_member_id
-    );
-
-    const attachments = await uploadAttachments(files);
+    let direct_uploaded = [];
+    let attachments = [];
 
     try {
+        direct_uploaded = fileService.normalizeDirectAttachments(
+            direct_attachments,
+            user_id
+        );
+        validateTotalAttachments(files.length, direct_uploaded.length);
+
+        await getValidReceiverMember(
+            workspace_id,
+            receiver_member_id
+        );
+
+        const server_uploaded = await fileService.uploadFiles(files);
+        attachments = [...server_uploaded, ...direct_uploaded];
 
         const valid_content = validateMessageContent(
             contenido,
@@ -232,17 +232,10 @@ export async function sendDirectMessage(
         );
 
     } catch (error) {
-
-        await Promise.allSettled(
-            attachments.map(file =>
-                fileService.deleteFile(
-                    file.publicId,
-                    file.resourceType
-                )
-            )
-        );
-
+        await fileService.deleteFiles([...attachments, ...direct_uploaded]);
         throw error;
+    } finally {
+        await fileService.cleanupTempFiles(files);
     }
 }
 
@@ -266,6 +259,15 @@ export async function updateDirectMessage(
 }
 
 export async function deleteDirectMessage(workspace_id, message_id, requester_membership) {
-    await getOwnedDirectMessageOrThrow(workspace_id, message_id, requester_membership)
-    return await directMessage_repository.deleteDirectMessage(message_id)
+    const message = await getOwnedDirectMessageOrThrow(
+        workspace_id,
+        message_id,
+        requester_membership
+    )
+    const deleted_message = await directMessage_repository.deleteDirectMessage(message_id)
+    if (deleted_message) {
+        await fileService.deleteFiles(message.attachments || [])
+    }
+
+    return deleted_message
 }

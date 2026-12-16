@@ -36,12 +36,12 @@ function useDirectMessages(workspace_id, receiver_member_id) {
         )
     }, [workspace_id, receiver_member_id, sendRequest, reset, resetActionError])
 
-    const sendMessage = useCallback(async (contenido) => {
+    const sendMessage = useCallback(async (contenido, attachments = []) => {
         if (!workspace_id || !receiver_member_id) {
             return null
         }
         const created = await sendActionRequest(
-            (signal) => sendDirectMessage(workspace_id, receiver_member_id, contenido, signal)
+            (signal) => sendDirectMessage(workspace_id, receiver_member_id, contenido, attachments, signal)
         )
         if (created) {
             await reloadDirectMessages()

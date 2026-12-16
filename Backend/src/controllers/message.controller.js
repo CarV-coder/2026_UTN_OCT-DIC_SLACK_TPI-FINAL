@@ -10,8 +10,11 @@ import {
 } from "../services/message.service.js"
 
 function extractMessageContent(body) {
-    const { contenido, content } = body || {}
-    return { contenido: contenido ?? content }
+    const { contenido, content, attachments } = body || {}
+    return {
+        contenido: contenido ?? content,
+        attachments
+    }
 }
 
 /* ==================== MENSAJES DE CANAL ==================== */
@@ -24,7 +27,8 @@ export async function createChannelMessage(request, response) {
         channel_id,
         request.membership._id,
         extractMessageContent(request.body),
-        request.files || []
+        request.files || [],
+        request.user.id
     )
 
     return response.status(201).send({
@@ -99,7 +103,8 @@ export async function sendDirectMessage(request, response) {
         request.membership._id,
         receiver_member_id,
         extractMessageContent(request.body),
-        request.files || []
+        request.files || [],
+        request.user.id
     )
 
     return response.status(201).send({

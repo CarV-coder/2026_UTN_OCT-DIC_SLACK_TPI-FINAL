@@ -150,8 +150,8 @@ export function InviteMemberModal({ isOpen, onClose }) {
             value={role}
             onChange={(e) => setRole(e.target.value)}
           >
-            <option value='user'>Miembro (user)</option>
-            <option value='admin'>Administrador (admin)</option>
+            <option value='user'>Miembro</option>
+            <option value='admin'>Administrador</option>
           </select>
         </div>
         {error && <Alert type='error'>{error}</Alert>}
@@ -355,8 +355,8 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
             onChange={(e) => setRole(e.target.value)}
             disabled={loading}
           >
-            <option value='user'>Miembro (user)</option>
-            <option value='admin'>Administrador (admin)</option>
+            <option value='user'>Miembro</option>
+            <option value='admin'>Administrador</option>
           </select>
         </div>
 

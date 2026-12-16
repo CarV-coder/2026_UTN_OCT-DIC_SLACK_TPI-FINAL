@@ -10,6 +10,8 @@ const RESET_TOKEN_EXPIRATION = "1h"
 const VERIFY_EMAIL_TOKEN_EXPIRATION = "7d"
 const REACTIVATION_TOKEN_EXPIRATION = "1h"
 const MIN_PASSWORD_LENGTH = 8
+const MAX_PASSWORD_LENGTH = 100
+const MIN_USERNAME_LENGTH = 2
 const MAX_USERNAME_LENGTH = 50
 const MAX_EMAIL_LENGTH = 50
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -66,35 +68,43 @@ export async function registerUser(username, email, password) {
         || typeof email !== "string"
         || typeof password !== "string"
     ) {
-        throw new ServerError("Email, password and username is required", 400)
+        throw new ServerError("El correo, la contraseña y el nombre de usuario son requeridos", 400)
     }
 
     const trimmed_username = username.trim()
     const trimmed_email = email.trim()
 
     if (!trimmed_username) {
-        throw new ServerError("Username is required", 400)
+        throw new ServerError("El nombre de usuario es requerido", 400)
+    }
+
+    if (trimmed_username.length < MIN_USERNAME_LENGTH) {
+        throw new ServerError(`El nombre de usuario debe tener al menos ${MIN_USERNAME_LENGTH} caracteres`, 400)
     }
 
     if (trimmed_username.length > MAX_USERNAME_LENGTH) {
-        throw new ServerError(`Username cannot exceed ${MAX_USERNAME_LENGTH} characters`, 400)
+        throw new ServerError(`El nombre de usuario no puede superar los ${MAX_USERNAME_LENGTH} caracteres`, 400)
     }
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
-        throw new ServerError("Email is incorrect", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     if (trimmed_email.length > MAX_EMAIL_LENGTH) {
-        throw new ServerError(`Email cannot exceed ${MAX_EMAIL_LENGTH} characters`, 400)
+        throw new ServerError(`El correo electrónico no puede superar los ${MAX_EMAIL_LENGTH} caracteres`, 400)
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
         throw new ServerError(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`, 400)
     }
 
+    if (password.length > MAX_PASSWORD_LENGTH) {
+        throw new ServerError(`La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`, 400)
+    }
+
     const user_already_exist = await user_repository.getByEmail(trimmed_email)
     if (user_already_exist) {
-        throw new ServerError("Email is already used", 400)
+        throw new ServerError("El correo electrónico ya está registrado", 400)
     }
 
     const password_hash = await generateHash(password)
@@ -121,23 +131,23 @@ Autentica al usuario y devuelve el auth_token firmado.
 */
 export async function loginUser(email, password) {
     if (!email || !password || typeof email !== "string" || typeof password !== "string") {
-        throw new ServerError("Email and password are required", 400)
+        throw new ServerError("El correo y la contraseña son requeridos", 400)
     }
 
     const trimmed_email = email.trim()
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
-        throw new ServerError("Email is incorrect", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     const user = await user_repository.getByEmailWithPassword(trimmed_email)
     if (!user) {
-        throw new ServerError("Invalid email or password", 401)
+        throw new ServerError("Correo o contraseña incorrectos", 401)
     }
 
     const isPasswordValid = await compareHash(password, user.password)
     if (!isPasswordValid) {
-        throw new ServerError("Invalid email or password", 401)
+        throw new ServerError("Correo o contraseña incorrectos", 401)
     }
 
     if (!user.activo) {
@@ -148,7 +158,7 @@ export async function loginUser(email, password) {
     }
 
     if (!user.email_verificado) {
-        throw new ServerError("Email no verificado", 403)
+        throw new ServerError("Tenés que verificar tu correo electrónico antes de iniciar sesión", 403)
     }
 
     const auth_token = jwt.sign(
@@ -203,7 +213,7 @@ export async function verifyUserEmail(token) {
     }
 
     if (user_found.email_verificado) {
-        throw new ServerError("Ya estas verificado", 400)
+        throw new ServerError("Tu correo electrónico ya está verificado", 400)
     }
 
     await user_repository.updateById(user_found._id, { email_verificado: true })
@@ -213,13 +223,13 @@ export async function verifyUserEmail(token) {
 
 export async function resendEmailVerification(email) {
     if (!email || typeof email !== "string") {
-        throw new ServerError("Email is required", 400)
+        throw new ServerError("El correo electrónico es requerido", 400)
     }
 
     const trimmed_email = email.trim()
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
-        throw new ServerError("Email is incorrect", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     const user_found = await user_repository.getByEmail(trimmed_email)
@@ -249,13 +259,13 @@ No revela si el email está registrado o no.
 */
 export async function requestPasswordReset(email) {
     if (!email || typeof email !== "string") {
-        throw new ServerError("Email is required", 400)
+        throw new ServerError("El correo electrónico es requerido", 400)
     }
 
     const trimmed_email = email.trim()
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
-        throw new ServerError("Email is incorrect", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     const user = await user_repository.getByEmail(trimmed_email)
@@ -292,16 +302,23 @@ export async function requestPasswordReset(email) {
 
 export async function resetPassword(reset_token, new_password) {
     if (!reset_token || typeof reset_token !== "string") {
-        throw new ServerError("Reset token is required", 400)
+        throw new ServerError("El token de restablecimiento es requerido", 400)
     }
 
     if (!new_password || typeof new_password !== "string") {
-        throw new ServerError("Password is required", 400)
+        throw new ServerError("La contraseña es requerida", 400)
     }
 
     if (new_password.length < MIN_PASSWORD_LENGTH) {
         throw new ServerError(
             `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`,
+            400
+        )
+    }
+
+    if (new_password.length > MAX_PASSWORD_LENGTH) {
+        throw new ServerError(
+            `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`,
             400
         )
     }
@@ -360,13 +377,13 @@ si la cuenta existe o esta activa.
 */
 export async function requestAccountReactivation(email) {
     if (!email || typeof email !== "string") {
-        throw new ServerError("Email is required", 400)
+        throw new ServerError("El correo electrónico es requerido", 400)
     }
 
     const trimmed_email = email.trim()
 
     if (!EMAIL_REGEX.test(trimmed_email)) {
-        throw new ServerError("Email is incorrect", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     const user = await user_repository.getByEmail(trimmed_email)

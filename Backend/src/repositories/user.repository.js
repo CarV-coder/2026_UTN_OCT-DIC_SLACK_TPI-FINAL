@@ -31,7 +31,10 @@ class UserRepository {
     }
 
     async getById(user_id) {
-        return await User.findById(user_id).lean()
+        return await User
+            .findById(user_id)
+            .select(`${PUBLIC_USER_FIELDS} token_version`)
+            .lean()
     }
 
     /*
@@ -77,11 +80,17 @@ class UserRepository {
     }
 
     async getByEmail(email) {
-        return await User.findOne({ email: String(email).trim().toLowerCase() })
+        return await User
+            .findOne({ email: String(email).trim().toLowerCase() })
+            .select(`${PUBLIC_USER_FIELDS} token_version`)
+            .lean()
     }
 
     async getByEmailWithPassword(email) {
-        return await User.findOne({ email: String(email).trim().toLowerCase() }).select("+password")
+        return await User
+            .findOne({ email: String(email).trim().toLowerCase() })
+            .select("+password")
+            .lean()
     }
 
     async updateById(user_id, update_data) {

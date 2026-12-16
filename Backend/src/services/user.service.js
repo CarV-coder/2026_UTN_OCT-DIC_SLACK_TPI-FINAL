@@ -2,6 +2,7 @@ import mongoose from "mongoose"
 import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
 
+const MIN_USERNAME_LENGTH = 2
 const MAX_USERNAME_LENGTH = 50
 
 function sanitizeUser(user) {
@@ -22,12 +23,12 @@ export async function getAllUsers() {
 
 export async function getUserById(user_id) {
     if (!mongoose.Types.ObjectId.isValid(user_id)) {
-        throw new ServerError("User id inválido", 400)
+        throw new ServerError("Id de usuario inválido", 400)
     }
 
     const user = await user_repository.getById(user_id)
     if (!user || !user.activo) {
-        throw new ServerError("User not found", 404)
+        throw new ServerError("Usuario no encontrado", 404)
     }
 
     return sanitizeUser(user)
@@ -44,7 +45,7 @@ export async function searchUsers(term) {
 
 export async function updateUser(user_id, { nombre }) {
     if (!mongoose.Types.ObjectId.isValid(user_id)) {
-        throw new ServerError("User id inválido", 400)
+        throw new ServerError("Id de usuario inválido", 400)
     }
 
     if (!nombre || typeof nombre !== "string" || !nombre.trim()) {
@@ -52,6 +53,12 @@ export async function updateUser(user_id, { nombre }) {
     }
 
     const trimmed_name = nombre.trim()
+    if (trimmed_name.length < MIN_USERNAME_LENGTH) {
+        throw new ServerError(
+            `El nombre debe tener al menos ${MIN_USERNAME_LENGTH} caracteres`,
+            400
+        )
+    }
     if (trimmed_name.length > MAX_USERNAME_LENGTH) {
         throw new ServerError(
             `El nombre no puede superar los ${MAX_USERNAME_LENGTH} caracteres`,
@@ -72,14 +79,14 @@ export async function updateUser(user_id, { nombre }) {
 
 export async function desactivateUser(user_id) {
     if (!mongoose.Types.ObjectId.isValid(user_id)) {
-        throw new ServerError("Usuario id inválido", 400)
+        throw new ServerError("Id de usuario inválido", 400)
     }
 
-    const existing_user = await user_repository.getById(user_id)
-    if (!existing_user || !existing_user.activo) {
+    // softDeleteById filtra por activo: true y actualiza en una sola operacion.
+    const user_desactivated = await user_repository.softDeleteById(user_id)
+    if (!user_desactivated) {
         throw new ServerError("Usuario no encontrado", 404)
     }
 
-    const user_desactivated = await user_repository.softDeleteById(user_id)
     return sanitizeUser(user_desactivated)
 }

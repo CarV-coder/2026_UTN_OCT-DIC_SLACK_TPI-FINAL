@@ -69,12 +69,12 @@ export async function removeMember(workspace_id, member_id, requester_membership
 
 export async function inviteMember(workspace, { email, role = "user" }) {
     if (!email || typeof email !== "string") {
-        throw new ServerError("Email válido es requerido", 400)
+        throw new ServerError("El correo electrónico es requerido", 400)
     }
 
     const trimmed_email = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed_email)) {
-        throw new ServerError("Email válido es requerido", 400)
+        throw new ServerError("El correo electrónico no es válido", 400)
     }
 
     if (!INVITABLE_ROLES.includes(role)) {

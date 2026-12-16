@@ -12,14 +12,21 @@ export async function getChannelMessages(workspace_id, channel_id, signal) {
   )
 }
 
-export async function createChannelMessage(workspace_id, channel_id, contenido, signal) {
+export async function createChannelMessage(
+  workspace_id,
+  channel_id,
+  contenido,
+  attachments = [],
+  signal
+) {
   return apiRequest(
     `/api/workspaces/${encodeURIComponent(workspace_id)}/channels/${encodeURIComponent(channel_id)}/messages`,
     {
       method: 'POST',
       signal,
       body: {
-        contenido: contenido.trim()
+        contenido: contenido.trim(),
+        ...(attachments.length > 0 ? { attachments } : {})
       }
     }
   )
@@ -60,14 +67,21 @@ export async function getDirectMessages(workspace_id, receiver_member_id, signal
   )
 }
 
-export async function sendDirectMessage(workspace_id, receiver_member_id, contenido, signal) {
+export async function sendDirectMessage(
+  workspace_id,
+  receiver_member_id,
+  contenido,
+  attachments = [],
+  signal
+) {
   return apiRequest(
     `/api/workspaces/${encodeURIComponent(workspace_id)}/direct-messages/${encodeURIComponent(receiver_member_id)}`,
     {
       method: 'POST',
       signal,
       body: {
-        contenido: contenido.trim()
+        contenido: contenido.trim(),
+        ...(attachments.length > 0 ? { attachments } : {})
       }
     }
   )

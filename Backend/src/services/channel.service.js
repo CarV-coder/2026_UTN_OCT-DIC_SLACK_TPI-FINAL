@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 import channel_repository from "../repositories/channel.repository.js"
 import messageChannel_repository from "../repositories/messageChannel.repository.js"
+import fileService from "../files/file.service.js"
 import ServerError from "../utils/error.util.js"
 
 const MAX_CHANNEL_DESCRIPTION_LENGTH = 500
@@ -97,8 +98,13 @@ export async function updateChannel(workspace_id, channel_id, { name, descriptio
 
 export async function deleteChannel(workspace_id, channel_id) {
     await getChannelById(workspace_id, channel_id)
+    const attachments = await messageChannel_repository.getAttachmentsByChannelIds([channel_id])
     await messageChannel_repository.deleteAllByChannelId(channel_id)
-    return await channel_repository.deleteById(channel_id)
+    const deleted_channel = await channel_repository.deleteById(channel_id)
+    if (deleted_channel) {
+        await fileService.deleteFiles(attachments)
+    }
+    return deleted_channel
 }
 
 export async function searchChannels(workspace_id, term) {

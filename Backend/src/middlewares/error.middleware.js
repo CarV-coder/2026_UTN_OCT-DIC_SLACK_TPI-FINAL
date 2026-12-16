@@ -1,4 +1,7 @@
 import multer from 'multer'
+import ENVIRONMENT from '../config/environment.config.js'
+import { escapeHtml } from '../utils/email-templates.js'
+import { renderStatusPage } from '../utils/status-page.js'
 
 //Middleware de errores (Oficina de errores)
 //Si bien llamamos a next en este caso NO nos interesa usarlo PORQUE no hay oficina sig a la de errores
@@ -9,82 +12,104 @@ const MULTER_ERROR_MESSAGES = {
     LIMIT_UNEXPECTED_FILE: 'Campo de archivos inválido'
 }
 
-//Conclusion simple: Con este middleware de errores centralizas cualquier error de tu API, todos los errores terminaran aqui y se manejaran desde aqui
-function errorHandlerMiddleware(error, request, response, next) {
-
+function resolveHttpError(error) {
     if (error instanceof multer.MulterError) {
-        return response.status(400).send(
-            {
-                ok: false,
-                status: 400,
-                message: MULTER_ERROR_MESSAGES[error.code] || 'Error al procesar los archivos adjuntos'
-            }
-        )
+        return {
+            status: 400,
+            message: MULTER_ERROR_MESSAGES[error.code] || 'Error al procesar los archivos adjuntos'
+        }
     }
 
     if (error.type === 'entity.parse.failed') {
-        return response.status(400).send(
-            {
-                ok: false,
-                status: 400,
-                message: 'El cuerpo de la petición no es un JSON válido'
-            }
-        )
+        return {
+            status: 400,
+            message: 'El cuerpo de la petición no es un JSON válido'
+        }
     }
 
     //Error esperable del sistema
     if (error.status) {
-        return response.status(error.status).send(
-            {
-                ok: false,
-                status: error.status,
-                message: error.message
-            }
-        )
+        return {
+            status: error.status,
+            message: error.message
+        }
     }
 
     if (error.name === 'CastError') {
-        return response.status(400).send(
-            {
-                ok: false,
-                status: 400,
-                message: 'Identificador inválido'
-            }
-        )
+        return {
+            status: 400,
+            message: 'El identificador enviado es inválido'
+        }
     }
 
     if (error.name === 'ValidationError') {
         const message = Object.values(error.errors || {})
             .map((err) => err.message)
-            .join(', ') || 'Datos inválidos'
+            .join(', ') || 'Los datos enviados son inválidos'
 
-        return response.status(400).send(
-            {
-                ok: false,
-                status: 400,
-                message
-            }
-        )
+        return {
+            status: 400,
+            message
+        }
     }
 
     if (error.code === 11000) {
-        return response.status(409).send(
-            {
-                ok: false,
-                status: 409,
-                message: 'Ya existe un registro con esos datos'
-            }
-        )
+        return {
+            status: 409,
+            message: 'Ya existe un registro con esos datos'
+        }
     }
 
     //Es un error inesperado
     console.log('[Middleware de Error]:', error)
-    //Error generico
-    return response.status(500).send(
+    return {
+        status: 500,
+        message: 'Error interno del servidor'
+    }
+}
+
+function renderErrorPage(request, { status, message }) {
+    const frontend_url = (ENVIRONMENT.URL_FRONTEND || '').trim().replace(/\/+$/, '')
+    const platform_link = frontend_url
+        ? `<a class="button button--secondary" href="${escapeHtml(frontend_url)}">Ir a la plataforma</a>`
+        : ''
+
+    let title = 'No se pudo completar la acción'
+    if (request.path?.includes('accept-invite')) {
+        title = 'No se pudo aceptar la invitación'
+    } else if (request.path?.includes('reactivate')) {
+        title = 'No se pudo reactivar la cuenta'
+    }
+
+    return renderStatusPage({
+        title,
+        description: message,
+        actions: platform_link,
+        variant: 'error'
+    })
+}
+
+//Conclusion simple: Con este middleware de errores centralizas cualquier error de tu API, todos los errores terminaran aqui y se manejaran desde aqui
+function errorHandlerMiddleware(error, request, response, next) {
+    const resolved_error = resolveHttpError(error)
+
+    /*
+    Los formularios HTML de los mails (aceptar invitación, reactivar cuenta)
+    también pasan por acá. Si el request viene urlencoded devolvemos una
+    página HTML estilizada en lugar de JSON crudo.
+    */
+    if (request.is('application/x-www-form-urlencoded')) {
+        return response
+            .status(resolved_error.status)
+            .type('html')
+            .send(renderErrorPage(request, resolved_error))
+    }
+
+    return response.status(resolved_error.status).send(
         {
             ok: false,
-            status: 500,
-            message: 'Internal server error'
+            status: resolved_error.status,
+            message: resolved_error.message
         }
     )
 }
