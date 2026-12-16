@@ -8,13 +8,26 @@ import Alert from '../../Components/Alert/Alert'
 import './RegisterScreen.css'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MIN_NAME_LENGTH = 2
+const MIN_PASSWORD_LENGTH = 8
+const MAX_PASSWORD_LENGTH = 100
 
 function RegisterScreen() {
   const initial_state = { name: '', email: '', password: '' }
   const { formState, handleChangeInput, resetForm } = useForm(initial_state)
-  const { loading, response, error, sendRequest } = useRequest()
+  const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
+
+  function handleFieldChange(event) {
+    handleChangeInput(event)
+    if (validationError) {
+      setValidationError(null)
+    }
+    if (error && !loading) {
+      reset()
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -27,13 +40,27 @@ function RegisterScreen() {
       return
     }
 
+    if (trimmed_name.length < MIN_NAME_LENGTH) {
+      setValidationError(`El nombre debe tener al menos ${MIN_NAME_LENGTH} caracteres`)
+      return
+    }
+
     if (!EMAIL_REGEX.test(trimmed_email)) {
       setValidationError('Ingresá un correo electrónico válido')
       return
     }
 
-    if (formState.password.length < 8) {
-      setValidationError('La contraseña debe tener al menos 8 caracteres')
+    if (formState.password.length < MIN_PASSWORD_LENGTH) {
+      setValidationError(
+        `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`
+      )
+      return
+    }
+
+    if (formState.password.length > MAX_PASSWORD_LENGTH) {
+      setValidationError(
+        `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres`
+      )
       return
     }
 
@@ -77,7 +104,7 @@ function RegisterScreen() {
               name='email'
               type='email'
               value={formState.email}
-              onChange={handleChangeInput}
+              onChange={handleFieldChange}
               autoComplete='email'
               maxLength={50}
               required
@@ -95,7 +122,7 @@ function RegisterScreen() {
               name='name'
               type='text'
               value={formState.name}
-              onChange={handleChangeInput}
+              onChange={handleFieldChange}
               autoComplete='name'
               maxLength={50}
               required
@@ -114,9 +141,10 @@ function RegisterScreen() {
                 name='password'
                 type={showPassword ? 'text' : 'password'}
                 value={formState.password}
-                onChange={handleChangeInput}
+                onChange={handleFieldChange}
                 autoComplete='new-password'
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
+                maxLength={MAX_PASSWORD_LENGTH}
                 required
               />
               <button
@@ -136,8 +164,9 @@ function RegisterScreen() {
             </div>
           </div>
 
-          {validationError && <Alert type='error'>{validationError}</Alert>}
-          {error && !loading && <Alert type='error'>{error}</Alert>}
+          {(validationError || (error && !loading)) && (
+            <Alert type='error'>{validationError || error}</Alert>
+          )}
           {response && !loading && (
             <Alert type='success'>
               Registro exitoso, revisá tu correo electrónico para verificar la cuenta.

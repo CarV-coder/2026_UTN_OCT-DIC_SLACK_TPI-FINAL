@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FaPlus, FaRotateRight } from 'react-icons/fa6'
+import Alert from '../../Components/Alert/Alert'
 import UserMenu from '../../Components/UserMenu/UserMenu'
 import WorkspaceList from '../../Components/WorkspaceList/WorkspaceList'
 import {
@@ -16,6 +17,7 @@ import './HomeScreen.css'
 function HomeScreeen() {
   const navigate = useNavigate()
   const [currentUser, setCurrentUser] = useState(() => getCurrentUserFromToken())
+  const [profileError, setProfileError] = useState(null)
   const [activeModal, setActiveModal] = useState(null)
 
   const {
@@ -46,6 +48,7 @@ function HomeScreeen() {
           return
         }
 
+        setProfileError(null)
         setCurrentUser({
           id: profile._id || token_user.id,
           name: profile.nombre || token_user.name || '',
@@ -56,6 +59,7 @@ function HomeScreeen() {
         if (error?.name === 'AbortError') {
           return
         }
+        setProfileError(error?.message || 'No se pudo cargar tu perfil')
       })
 
     return () => controller.abort()
@@ -115,6 +119,12 @@ function HomeScreeen() {
             <p className='home-subtitle'>
               Elegí un espacio para entrar o creá uno nuevo.
             </p>
+
+            {profileError && (
+              <div className='home-profile-error'>
+                <Alert type='error'>{profileError}</Alert>
+              </div>
+            )}
 
             <div className='home-actions'>
               <button

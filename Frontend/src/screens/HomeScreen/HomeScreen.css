@@ -186,6 +186,11 @@
   color: rgba(255, 255, 255, 0.86);
 }
 
+.home-profile-error {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+
 .home-actions {
   display: flex;
   flex-wrap: wrap;

@@ -43,6 +43,9 @@ function EmailActionModal({
     if (validationError) {
       setValidationError(null)
     }
+    if (error && !loading) {
+      reset()
+    }
   }
 
   function handleSubmit(event) {

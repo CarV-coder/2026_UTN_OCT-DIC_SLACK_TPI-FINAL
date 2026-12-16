@@ -11,6 +11,7 @@ import TextField from '../Form/TextField'
 import Modal from '../Modal/Modal'
 import './ProfileModals.css'
 
+const PROFILE_NAME_MIN = 2
 const PROFILE_NAME_MAX = 50
 
 export function EditProfileModal({ isOpen, onClose, user, onUpdated }) {
@@ -33,6 +34,9 @@ export function EditProfileModal({ isOpen, onClose, user, onUpdated }) {
     if (validationError) {
       setValidationError(null)
     }
+    if (error && !loading) {
+      reset()
+    }
   }
 
   async function handleSubmit(event) {
@@ -42,6 +46,13 @@ export function EditProfileModal({ isOpen, onClose, user, onUpdated }) {
 
     if (!trimmed_name) {
       setValidationError('Ingresá tu nombre')
+      return
+    }
+
+    if (trimmed_name.length < PROFILE_NAME_MIN) {
+      setValidationError(
+        `El nombre debe tener al menos ${PROFILE_NAME_MIN} caracteres`
+      )
       return
     }
 

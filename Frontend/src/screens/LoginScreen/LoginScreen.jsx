@@ -17,20 +17,36 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function LoginScreen() {
   const initial_state = { email: '', password: '' }
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const { formState, handleChangeInput } = useForm(initial_state)
-  const { loading, response, error, sendRequest } = useRequest()
+  const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
+  const [sessionNotice, setSessionNotice] = useState(() => location.state?.notice || null)
   const [showPassword, setShowPassword] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
 
-  const navigate = useNavigate()
-  const location = useLocation()
   const redirectTo = location.state?.from?.pathname
     ? `${location.state.from.pathname}${location.state.from.search || ''}`
     : '/home'
 
+  function handleFieldChange(event) {
+    handleChangeInput(event)
+    if (validationError) {
+      setValidationError(null)
+    }
+    if (sessionNotice) {
+      setSessionNotice(null)
+    }
+    if (error && !loading) {
+      reset()
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
+    setSessionNotice(null)
 
     const trimmed_email = formState.email.trim()
 
@@ -87,7 +103,7 @@ function LoginScreen() {
                 name='email'
                 type='email'
                 value={formState.email}
-                onChange={handleChangeInput}
+                onChange={handleFieldChange}
                 autoComplete='email'
                 maxLength={50}
                 required
@@ -106,7 +122,7 @@ function LoginScreen() {
                   name='password'
                   type={showPassword ? 'text' : 'password'}
                   value={formState.password}
-                  onChange={handleChangeInput}
+                  onChange={handleFieldChange}
                   autoComplete='current-password'
                   required
                 />
@@ -147,8 +163,10 @@ function LoginScreen() {
               </button>
             </p>
 
-            {(validationError || (error && !loading)) && (
-              <Alert type='error'>{validationError || error}</Alert>
+            {(sessionNotice || validationError || (error && !loading)) && (
+              <Alert type='error'>
+                {sessionNotice || validationError || error}
+              </Alert>
             )}
 
             <button

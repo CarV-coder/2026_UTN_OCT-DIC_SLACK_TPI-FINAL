@@ -80,9 +80,12 @@ function VerifyEmailScreen() {
         )}
 
         {error && !loading && (
-          <Alert type='error'>
-            {error} Volvé a pedir un correo de verificación si expiró.
-          </Alert>
+          <>
+            <Alert type='error'>{error}</Alert>
+            <p className='auth-status__text'>
+              Si el enlace expiró, volvé a pedir un correo de verificación desde el inicio de sesión.
+            </p>
+          </>
         )}
 
         {response && !loading && (

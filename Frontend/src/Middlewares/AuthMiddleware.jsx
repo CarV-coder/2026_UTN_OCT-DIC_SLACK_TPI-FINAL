@@ -16,10 +16,16 @@ export default function AuthMiddleware() {
     }, [location.pathname])
 
     useEffect(() => {
-        function handleUnauthorized() {
+        function handleUnauthorized(event) {
             removeAuthToken()
             setIsAuthenticated(false)
-            navigate('/login', { replace: true, state: { from: location } })
+            navigate('/login', {
+                replace: true,
+                state: {
+                    from: location,
+                    notice: event?.detail?.message || 'Tu sesión expiró, iniciá sesión nuevamente'
+                }
+            })
         }
 
         window.addEventListener('auth:unauthorized', handleUnauthorized)

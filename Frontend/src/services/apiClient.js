@@ -13,10 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-function notifyUnauthorized() {
+function notifyUnauthorized(message) {
   removeAuthToken()
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('auth:unauthorized'))
+    window.dispatchEvent(
+      new CustomEvent('auth:unauthorized', {
+        detail: { message }
+      })
+    )
   }
 }
 
@@ -58,8 +62,9 @@ export async function apiRequest(
   if (auth) {
     const authToken = getAuthToken()
     if (!authToken || !isAuthTokenValid(authToken)) {
-      notifyUnauthorized()
-      throw new ApiError('Tu sesión expiró, iniciá sesión nuevamente', 401)
+      const sessionMessage = 'Tu sesión expiró, iniciá sesión nuevamente'
+      notifyUnauthorized(sessionMessage)
+      throw new ApiError(sessionMessage, 401)
     }
     requestHeaders.Authorization = `Bearer ${authToken}`
   }
@@ -99,13 +104,13 @@ export async function apiRequest(
     const responseBody = await parseResponseBody(response)
 
     if (!response.ok || (responseBody && responseBody.ok === false)) {
-      if (auth && response.status === 401) {
-        notifyUnauthorized()
-      }
-
       const errorMessage =
         responseBody?.message ||
         `Error del servidor (${response.status || 'desconocido'})`
+
+      if (auth && response.status === 401) {
+        notifyUnauthorized(errorMessage)
+      }
 
       throw new ApiError(errorMessage, response.status, responseBody)
     }
