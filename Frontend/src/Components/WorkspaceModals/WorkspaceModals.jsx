@@ -303,12 +303,17 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
   const { updateWorkspaceMemberRole, removeWorkspaceMember } = useWorkspaceActions()
 
   const [role, setRole] = useState('user')
-  const [loading, setLoading] = useState(false)
+  const [updatingRole, setUpdatingRole] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [confirmRemove, setConfirmRemove] = useState(false)
   const [error, setError] = useState(null)
 
   useEffect(() => {
     if (isOpen && member) {
       setRole(member.rol === 'admin' ? 'admin' : 'user')
+      setUpdatingRole(false)
+      setRemoving(false)
+      setConfirmRemove(false)
       setError(null)
     }
   }, [isOpen, member])
@@ -318,10 +323,12 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
   }
 
   const memberName = member.fk_id_usuario?.nombre || member.fk_id_usuario?.email || 'Miembro'
+  const busy = updatingRole || removing
 
   async function handleUpdateRole(event) {
     event.preventDefault()
-    setLoading(true)
+    if (busy) return
+    setUpdatingRole(true)
     setError(null)
     try {
       await updateWorkspaceMemberRole(member._id, role)
@@ -329,19 +336,22 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
     } catch (err) {
       setError(err.message || 'No se pudo actualizar el rol')
     } finally {
-      setLoading(false)
+      setUpdatingRole(false)
     }
   }
 
   async function handleRemove() {
-    setLoading(true)
+    if (removing) return
+    setRemoving(true)
     setError(null)
     try {
       await removeWorkspaceMember(member._id)
+      setRemoving(false)
       onClose()
     } catch (err) {
       setError(err.message || 'No se pudo eliminar al miembro')
-      setLoading(false)
+      setRemoving(false)
+      setConfirmRemove(false)
     }
   }
 
@@ -357,7 +367,7 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
             className='form-field__input'
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            disabled={loading}
+            disabled={busy}
           >
             <option value='user'>Miembro</option>
             <option value='admin'>Administrador</option>
@@ -366,21 +376,51 @@ export function ManageMemberModal({ isOpen, onClose, member }) {
 
         {error && <Alert type='error'>{error}</Alert>}
 
-        <FormButton loading={loading} loadingText='Actualizando…'>
+        <FormButton loading={updatingRole} loadingText='Actualizando…'>
           Actualizar rol
         </FormButton>
 
-        <button
-          type='button'
-          className='modal-btn-danger'
-          onClick={handleRemove}
-          disabled={loading}
-        >
-          {loading && (
-            <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
-          )}
-          {loading ? 'Eliminando…' : 'Eliminar del workspace'}
-        </button>
+        {!confirmRemove ? (
+          <button
+            type='button'
+            className='modal-btn-danger'
+            onClick={() => {
+              setError(null)
+              setConfirmRemove(true)
+            }}
+            disabled={busy}
+          >
+            Eliminar del workspace
+          </button>
+        ) : (
+          <div className='form-stack'>
+            <Alert type='error'>
+              ¿Seguro que querés eliminar a <strong>{memberName}</strong> del workspace?
+              Perderá el acceso a todos los canales y mensajes.
+            </Alert>
+            <div className='modal-actions'>
+              <button
+                type='button'
+                className='modal-btn-secondary'
+                onClick={() => setConfirmRemove(false)}
+                disabled={removing}
+              >
+                Cancelar
+              </button>
+              <button
+                type='button'
+                className='modal-btn-danger'
+                onClick={handleRemove}
+                disabled={removing}
+              >
+                {removing && (
+                  <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
+                )}
+                {removing ? 'Eliminando…' : 'Confirmar eliminación'}
+              </button>
+            </div>
+          </div>
+        )}
       </form>
     </Modal>
   )
