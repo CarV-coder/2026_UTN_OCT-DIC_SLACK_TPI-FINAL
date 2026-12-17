@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router'
-import { FaEye, FaEyeSlash } from 'react-icons/fa6'
+import { Link, Navigate } from 'react-router'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { register } from '../../services/authService'
-import Alert from '../../Components/Alert/Alert'
+import Alert from '../../components/Alert/Alert'
+import PasswordField from '../../components/Form/PasswordField'
+import SpaceBackground from '../../components/SpaceBackground/SpaceBackground'
+import { isAuthTokenValid } from '../../utils/authToken'
 import './RegisterScreen.css'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -22,7 +24,9 @@ function RegisterScreen() {
   const { formState, handleChangeInput, resetForm } = useForm(INITIAL_STATE)
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
-  const [showPassword, setShowPassword] = useState(false)
+
+  // Si ya hay sesión activa, no tiene sentido mostrar el registro.
+  const [was_authenticated_on_mount] = useState(() => isAuthTokenValid())
 
   function handleFieldChange(event) {
     handleChangeInput(event)
@@ -75,22 +79,16 @@ function RegisterScreen() {
     )
     if (res) {
       resetForm()
-      setShowPassword(false)
     }
+  }
+
+  if (was_authenticated_on_mount) {
+    return <Navigate to='/home' replace />
   }
 
   return (
     <main className='register-screen'>
-      <div className='register-bg' aria-hidden='true'>
-        <div className='register-stars register-stars--far' />
-        <div className='register-stars register-stars--mid' />
-        <div className='register-stars register-stars--near' />
-        <span className='register-nebula register-nebula--top' />
-        <span className='register-nebula register-nebula--left' />
-        <span className='register-nebula register-nebula--right' />
-        <span className='register-orbit register-orbit--left' />
-        <span className='register-orbit register-orbit--right' />
-      </div>
+      <SpaceBackground />
 
       <section className='register-card' aria-labelledby='register-title'>
         <h1 className='register-title' id='register-title'>
@@ -134,40 +132,17 @@ function RegisterScreen() {
             />
           </div>
 
-          <div className='register-field'>
-            <label className='register-field__label' htmlFor='password'>
-              Contraseña
-              <span className='register-field__required'>*</span>
-            </label>
-            <div className='register-field__control'>
-              <input
-                className='register-field__input register-field__input--password'
-                id='password'
-                name='password'
-                type={showPassword ? 'text' : 'password'}
-                value={formState.password}
-                onChange={handleFieldChange}
-                autoComplete='new-password'
-                minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_BYTES}
-                required
-              />
-              <button
-                type='button'
-                className='register-field__toggle'
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                aria-pressed={showPassword}
-                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              >
-                {showPassword ? (
-                  <FaEyeSlash aria-hidden='true' />
-                ) : (
-                  <FaEye aria-hidden='true' />
-                )}
-              </button>
-            </div>
-          </div>
+          <PasswordField
+            name='password'
+            label='Contraseña'
+            variant='register-field'
+            value={formState.password}
+            onChange={handleFieldChange}
+            autoComplete='new-password'
+            minLength={MIN_PASSWORD_LENGTH}
+            maxLength={MAX_PASSWORD_BYTES}
+            required
+          />
 
           {(validationError || (error && !loading)) && (
             <Alert type='error'>{validationError || error}</Alert>
@@ -199,7 +174,7 @@ function RegisterScreen() {
         </form>
 
         <p className='register-footer'>
-          ¿Ya tienes una cuenta? <Link to='/login'>Inicia sesión</Link>
+          ¿Ya tenés una cuenta? <Link to='/login'>Iniciá sesión</Link>
         </p>
       </section>
     </main>

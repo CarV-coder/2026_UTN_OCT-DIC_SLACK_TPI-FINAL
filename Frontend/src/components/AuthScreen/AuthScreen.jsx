@@ -1,4 +1,5 @@
 import React from 'react'
+import SpaceBackground from '../SpaceBackground/SpaceBackground'
 import './AuthScreen.css'
 
 /*
@@ -12,16 +13,7 @@ import './AuthScreen.css'
 function AuthScreen({ variant = 'reset', title, subtitle, children, footer }) {
   return (
     <main className={`auth-screen auth-screen--${variant}`}>
-      <div className='auth-bg' aria-hidden='true'>
-        <div className='auth-stars auth-stars--far' />
-        <div className='auth-stars auth-stars--mid' />
-        <div className='auth-stars auth-stars--near' />
-        <span className='auth-nebula auth-nebula--top' />
-        <span className='auth-nebula auth-nebula--left' />
-        <span className='auth-nebula auth-nebula--right' />
-        <span className='auth-orbit auth-orbit--left' />
-        <span className='auth-orbit auth-orbit--right' />
-      </div>
+      <SpaceBackground />
 
       <section className='auth-card' aria-labelledby='auth-title'>
         <span className='auth-orb' aria-hidden='true'>

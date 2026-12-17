@@ -6,16 +6,19 @@ import {
   useWorkspaceActions,
   useWorkspaceData,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
-import Alert from '../../Components/Alert/Alert'
-import BrandLoader from '../../Components/BrandLoader/BrandLoader'
-import ChannelView from '../../Components/ChannelView/ChannelView'
-import DirectMessageView from '../../Components/DirectMessageView/DirectMessageView'
-import { ChannelFormModal } from '../../Components/WorkspaceModals/WorkspaceModals'
-import WorkspaceMemberPanel from '../../Components/WorkspaceMemberPanel/WorkspaceMemberPanel'
-import WorkspaceRail from '../../Components/WorkspaceRail/WorkspaceRail'
-import WorkspaceSidebar from '../../Components/WorkspaceSidebar/WorkspaceSidebar'
-import WorkspaceWelcome from '../../Components/WorkspaceWelcome/WorkspaceWelcome'
+} from '../../contexts/WorkspaceContext'
+import {
+  WorkspaceModalProvider,
+  useWorkspaceModals
+} from '../../contexts/WorkspaceModalContext'
+import Alert from '../../components/Alert/Alert'
+import BrandLoader from '../../components/BrandLoader/BrandLoader'
+import ChannelView from '../../components/ChannelView/ChannelView'
+import DirectMessageView from '../../components/DirectMessageView/DirectMessageView'
+import WorkspaceMemberPanel from '../../components/WorkspaceMemberPanel/WorkspaceMemberPanel'
+import WorkspaceRail from '../../components/WorkspaceRail/WorkspaceRail'
+import WorkspaceSidebar from '../../components/WorkspaceSidebar/WorkspaceSidebar'
+import WorkspaceWelcome from '../../components/WorkspaceWelcome/WorkspaceWelcome'
 import './WorkspaceScreen.css'
 
 /*
@@ -32,6 +35,14 @@ En móvil el panel y la lista de miembros pasan a ser cajones laterales.
 const MIN_LOADER_MS = 400
 
 function WorkspaceScreen() {
+  return (
+    <WorkspaceModalProvider>
+      <WorkspaceScreenContent />
+    </WorkspaceModalProvider>
+  )
+}
+
+function WorkspaceScreenContent() {
   const navigate = useNavigate()
   const { workspace_id, channel_id, member_id } = useParams()
 
@@ -39,13 +50,17 @@ function WorkspaceScreen() {
   const { channels, channels_response, channels_error, channels_loading } = useChannels()
   const { canManage } = useWorkspaceSession()
   const { reloadAllWorkspaceData } = useWorkspaceActions()
+  const { openChannelForm, activeModal } = useWorkspaceModals()
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
+  const [isMobileSidebarLayout, setIsMobileSidebarLayout] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia('(max-width: 768px)').matches
+  })
   const [isMembersOpen, setIsMembersOpen] = useState(() => {
     if (typeof window === 'undefined') return false
     return window.matchMedia('(min-width: 1280px)').matches
   })
-  const [isCreateChannelOpen, setIsCreateChannelOpen] = useState(false)
 
   /*
   Mientras no haya datos del espacio actual (o de sus canales) mostramos el
@@ -58,7 +73,8 @@ function WorkspaceScreen() {
       (!channel_id && !member_id && !channels_response && !channels_error))
 
   const [is_loader_visible, setIsLoaderVisible] = useState(is_loading_workspace)
-  const loader_started_at_ref = useRef(Date.now())
+  const [initial_loader_start] = useState(() => Date.now())
+  const loader_started_at_ref = useRef(initial_loader_start)
 
   useEffect(() => {
     if (is_loading_workspace) {
@@ -97,6 +113,18 @@ function WorkspaceScreen() {
     return () => media_query.removeEventListener('change', handleChange)
   }, [])
 
+  // Mismo breakpoint que usa el CSS para el cajón lateral del sidebar.
+  useEffect(() => {
+    const media_query = window.matchMedia('(max-width: 768px)')
+
+    function handleChange(event) {
+      setIsMobileSidebarLayout(event.matches)
+    }
+
+    media_query.addEventListener('change', handleChange)
+    return () => media_query.removeEventListener('change', handleChange)
+  }, [])
+
   // Al cambiar de canal o de DM se cierran los cajones móviles.
   useEffect(() => {
     setIsMobileSidebarOpen(false)
@@ -111,14 +139,14 @@ function WorkspaceScreen() {
     }
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !activeModal) {
         setIsMobileSidebarOpen(false)
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isMobileSidebarOpen])
+  }, [isMobileSidebarOpen, activeModal])
 
   function toggleMembers() {
     setIsMembersOpen((previous) => !previous)
@@ -191,6 +219,8 @@ function WorkspaceScreen() {
       <div
         id='ws-sidebar'
         className={`ws-sidebar-container${isMobileSidebarOpen ? ' ws-sidebar-container--open' : ''}`}
+        inert={isMobileSidebarLayout && !isMobileSidebarOpen}
+        aria-hidden={(isMobileSidebarLayout && !isMobileSidebarOpen) || undefined}
       >
         <WorkspaceSidebar onNavigate={() => setIsMobileSidebarOpen(false)} />
       </div>
@@ -214,7 +244,15 @@ function WorkspaceScreen() {
             showCreateChannel={
               canManage && !channels_loading && channels.length === 0
             }
-            onCreateChannel={() => setIsCreateChannelOpen(true)}
+            onCreateChannel={() =>
+              openChannelForm({
+                onSuccess: (channel) => {
+                  if (channel?._id) {
+                    navigate(`/workspace/${workspace_id}/${channel._id}`)
+                  }
+                }
+              })
+            }
           />
         )}
       </main>
@@ -225,16 +263,6 @@ function WorkspaceScreen() {
           onClose={() => setIsMembersOpen(false)}
         />
       )}
-
-      <ChannelFormModal
-        isOpen={isCreateChannelOpen}
-        onClose={() => setIsCreateChannelOpen(false)}
-        onSuccess={(channel) => {
-          if (channel?._id) {
-            navigate(`/workspace/${workspace_id}/${channel._id}`)
-          }
-        }}
-      />
     </div>
   )
 }

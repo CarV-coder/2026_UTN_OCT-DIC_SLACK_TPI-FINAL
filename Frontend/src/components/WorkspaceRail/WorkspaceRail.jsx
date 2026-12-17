@@ -12,8 +12,9 @@ import {
   useWorkspaceData,
   useWorkspaceListContext,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
+} from '../../contexts/WorkspaceContext'
 import { removeAuthToken } from '../../utils/authToken'
+import { getInitials } from '../../utils/avatar'
 import './WorkspaceRail.css'
 
 /*
@@ -25,20 +26,6 @@ Barra de íconos de la izquierda (estilo Discord):
 Los íconos sin funcionalidad quedan deshabilitados con un title que lo aclara,
 para no simular acciones que todavía no existen.
 */
-
-function getInitials(value = '') {
-  const clean_value = String(value).trim()
-  if (!clean_value) {
-    return '?'
-  }
-
-  const parts = clean_value.split(/\s+/).filter(Boolean)
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
-}
 
 function WorkspaceRail() {
   const navigate = useNavigate()

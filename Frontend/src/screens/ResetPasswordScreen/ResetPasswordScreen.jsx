@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { FaEye, FaEyeSlash } from 'react-icons/fa6'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { resetPassword } from '../../services/authService'
-import Alert from '../../Components/Alert/Alert'
-import AuthScreen from '../../Components/AuthScreen/AuthScreen'
+import Alert from '../../components/Alert/Alert'
+import AuthScreen from '../../components/AuthScreen/AuthScreen'
+import PasswordField from '../../components/Form/PasswordField'
 
 const MIN_PASSWORD_LENGTH = 8
 // bcrypt trunca a 72 bytes; el backend rechaza contraseñas más largas.
@@ -30,8 +30,6 @@ function ResetPasswordScreen() {
   const { formState, handleChangeInput } = useForm(INITIAL_STATE)
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [confirmation_error, setConfirmationError] = useState(null)
-  const [show_password, setShowPassword] = useState(false)
-  const [show_confirmation, setShowConfirmation] = useState(false)
   const navigate = useNavigate()
 
   async function handleSubmit(event) {
@@ -102,87 +100,29 @@ function ResetPasswordScreen() {
     >
       {reset_token ? (
         <form className='auth-form' onSubmit={handleSubmit} noValidate>
-          <div className='auth-field'>
-            <label className='auth-field__label' htmlFor='password'>
-              Nueva contraseña
-              <span className='auth-field__required'>*</span>
-            </label>
-            <div className='auth-field__control'>
-              <input
-                className='auth-field__input auth-field__input--password'
-                id='password'
-                name='password'
-                type={show_password ? 'text' : 'password'}
-                value={formState.password}
-                onChange={handleFieldChange}
-                autoComplete='new-password'
-                minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_BYTES}
-                required
-              />
-              <button
-                type='button'
-                className='auth-field__toggle'
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={
-                  show_password ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                }
-                aria-pressed={show_password}
-                title={
-                  show_password ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                }
-              >
-                {show_password ? (
-                  <FaEyeSlash aria-hidden='true' />
-                ) : (
-                  <FaEye aria-hidden='true' />
-                )}
-              </button>
-            </div>
-          </div>
+          <PasswordField
+            name='password'
+            label='Nueva contraseña'
+            variant='auth-field'
+            value={formState.password}
+            onChange={handleFieldChange}
+            autoComplete='new-password'
+            minLength={MIN_PASSWORD_LENGTH}
+            maxLength={MAX_PASSWORD_BYTES}
+            required
+          />
 
-          <div className='auth-field'>
-            <label className='auth-field__label' htmlFor='confirm_password'>
-              Confirmá tu contraseña
-              <span className='auth-field__required'>*</span>
-            </label>
-            <div className='auth-field__control'>
-              <input
-                className='auth-field__input auth-field__input--password'
-                id='confirm_password'
-                name='confirm_password'
-                type={show_confirmation ? 'text' : 'password'}
-                value={formState.confirm_password}
-                onChange={handleFieldChange}
-                autoComplete='new-password'
-                minLength={MIN_PASSWORD_LENGTH}
-                maxLength={MAX_PASSWORD_BYTES}
-                required
-              />
-              <button
-                type='button'
-                className='auth-field__toggle'
-                onClick={() => setShowConfirmation((prev) => !prev)}
-                aria-label={
-                  show_confirmation
-                    ? 'Ocultar contraseña'
-                    : 'Mostrar contraseña'
-                }
-                aria-pressed={show_confirmation}
-                title={
-                  show_confirmation
-                    ? 'Ocultar contraseña'
-                    : 'Mostrar contraseña'
-                }
-              >
-                {show_confirmation ? (
-                  <FaEyeSlash aria-hidden='true' />
-                ) : (
-                  <FaEye aria-hidden='true' />
-                )}
-              </button>
-            </div>
-          </div>
+          <PasswordField
+            name='confirm_password'
+            label='Confirmá tu contraseña'
+            variant='auth-field'
+            value={formState.confirm_password}
+            onChange={handleFieldChange}
+            autoComplete='new-password'
+            minLength={MIN_PASSWORD_LENGTH}
+            maxLength={MAX_PASSWORD_BYTES}
+            required
+          />
 
           {(confirmation_error || (error && !loading)) && (
             <Alert type='error'>{confirmation_error || error}</Alert>

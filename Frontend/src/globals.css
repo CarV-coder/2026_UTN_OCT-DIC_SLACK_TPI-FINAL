@@ -90,6 +90,65 @@
   --skeleton-base: #2b2d31;
   --skeleton-highlight: #3f4147;
 
+  /* ---------- Cosmos / pantallas de acceso ---------- */
+  --white: #ffffff;
+  --surface-abyss: #111214;
+  --surface-inset: #191a1e;
+  --danger-bright: #f23f43;
+  --accent-rose-soft: #ffd2d3;
+
+  --cosmos-night: #06102e;
+  --cosmos-violet-deep: #1a0738;
+  --cosmos-violet: #241075;
+  --cosmos-indigo-deep: #30267a;
+  --cosmos-blue-deep: #0b1d5c;
+  --cosmos-blue-ink: #0b2a6b;
+  --cosmos-blue-dark: #123aa8;
+  --cosmos-blue-mid: #1b7bd6;
+  --cosmos-blue-bright: #1d6fe0;
+  --cosmos-blue-electric: #1f3fc4;
+  --cosmos-periwinkle: #7c89ff;
+  --cosmos-ice: #c9cfff;
+  --cosmos-cyan-bright: #7cc7ff;
+  --cosmos-sky: #67b8ff;
+  --cosmos-ice-soft: #9ed5ff;
+
+  /* Canales RGB para colores con alfa: rgb(var(--rgb-x) / 0.5) */
+  --rgb-white: 255 255 255;
+  --rgb-black: 0 0 0;
+  --rgb-brand: 88 101 242;
+  --rgb-info: 0 168 252;
+  --rgb-danger: 218 55 60;
+  --rgb-success: 35 165 90;
+  --rgb-glass-deep: 12 10 38;
+  --rgb-glass-panel: 16 13 44;
+  --rgb-cosmos-magenta: 126 44 190;
+  --rgb-cosmos-periwinkle: 137 148 255;
+  --rgb-cosmos-lavender: 180 150 255;
+  --rgb-cosmos-violet-bright: 168 92 255;
+  --rgb-cosmos-sky: 90 160 255;
+  --rgb-cosmos-sky-soft: 140 190 255;
+  --rgb-cosmos-sky-light: 140 200 255;
+  --rgb-cosmos-ice: 201 207 255;
+  --rgb-cosmos-ice-blue: 143 214 255;
+  --rgb-cosmos-cyan: 80 200 255;
+  --rgb-cosmos-cyan-soft: 90 200 255;
+  --rgb-cosmos-azure: 27 123 214;
+  --rgb-cosmos-royal: 35 110 235;
+  --rgb-cosmos-electric: 45 150 235;
+  --rgb-cosmos-blue-shadow: 20 90 190;
+
+  /* ---------- Capas (z-index) ---------- */
+  --z-header: 20;
+  --z-sidebar-backdrop: 40;
+  --z-sidebar: 50;
+  --z-drawer-backdrop: 55;
+  --z-drawer: 60;
+  --z-menu: 60;
+  --z-rail: 70;
+  --z-loader: 900;
+  --z-modal: 1000;
+
   /* ---------- Alias legacy ---------- */
   --brand-dark: var(--brand-active);
   --ink: var(--text-primary);

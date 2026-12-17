@@ -1,22 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { FaUserPlus, FaXmark } from 'react-icons/fa6'
 import {
   useMembers,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
+} from '../../contexts/WorkspaceContext'
+import { useWorkspaceModals } from '../../contexts/WorkspaceModalContext'
 import Alert from '../Alert/Alert'
-import { InviteMemberModal } from '../WorkspaceModals/WorkspaceModals'
+import Avatar from '../Avatar/Avatar'
 import './WorkspaceMemberPanel.css'
-
-const AVATAR_COLORS = ['#2BAC76', '#1264A3', '#E01E5A', '#ECB22E', '#611F69', '#E8912D', '#0EB07D', '#C239B3']
-
-function getAvatarColor(name = '') {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash + name.charCodeAt(i)) % AVATAR_COLORS.length
-  }
-  return AVATAR_COLORS[hash]
-}
 
 function getRoleLabel(role) {
   if (role === 'owner') return 'Propietario'
@@ -32,8 +23,7 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
     reloadMembers
   } = useMembers()
   const { currentMember, canManage } = useWorkspaceSession()
-
-  const [isInviteOpen, setIsInviteOpen] = useState(false)
+  const { openInvite, activeModal } = useWorkspaceModals()
 
   const { accepted_members, pending_members } = useMemo(() => {
     const accepted = []
@@ -56,7 +46,7 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
   }, [members])
 
   useEffect(() => {
-    if (!isOpen || isInviteOpen) {
+    if (!isOpen || activeModal) {
       return undefined
     }
 
@@ -68,7 +58,7 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, isInviteOpen, onClose])
+  }, [isOpen, activeModal, onClose])
 
   if (!isOpen) {
     return null
@@ -85,14 +75,12 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
 
     return (
       <li className='ws-members__row' key={member._id}>
-        <span
+        <Avatar
+          name={member_name}
           className={`ws-members__avatar${is_pending ? ' ws-members__avatar--pending' : ''}`}
-          style={{ backgroundColor: getAvatarColor(member_name) }}
-          aria-hidden='true'
         >
-          {member_name.charAt(0).toUpperCase()}
           {!is_pending && <span className='ws-members__presence'></span>}
-        </span>
+        </Avatar>
 
         <span className='ws-members__copy'>
           <span className='ws-members__name' title={member_name}>
@@ -201,18 +189,13 @@ function WorkspaceMemberPanel({ isOpen, onClose }) {
             <button
               type='button'
               className='ws-members__invite-btn'
-              onClick={() => setIsInviteOpen(true)}
+              onClick={openInvite}
             >
               <FaUserPlus aria-hidden='true' />
               <span>Invitar personas</span>
             </button>
           </div>
         )}
-
-        <InviteMemberModal
-          isOpen={isInviteOpen}
-          onClose={() => setIsInviteOpen(false)}
-        />
       </aside>
     </>
   )

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FaHashtag } from 'react-icons/fa6'
 import Alert from '../Alert/Alert'
+import ConfirmModal from '../ConfirmModal/ConfirmModal'
 import MessageComposer from './MessageComposer'
 import MessageItem from './MessageItem'
 import './MessageThread.css'
@@ -50,6 +51,15 @@ function getDayKey(dateString) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 }
 
+const NEAR_BOTTOM_THRESHOLD = 80
+
+function isOwnMessage(message, currentMemberId) {
+  if (!currentMemberId || !message) return false
+  const member = message.fk_id_miembro || message.fk_id_emisor
+  const member_id = member && typeof member === 'object' ? member._id : member
+  return Boolean(member_id) && String(member_id) === String(currentMemberId)
+}
+
 function MessageThread({
   messages = [],
   loading = false,
@@ -64,16 +74,80 @@ function MessageThread({
   currentMemberId = null,
   canModerate = false,
   intro = null,
+  conversationKey = null,
   placeholder = 'Escribí un mensaje…',
   emptyText = 'Aún no hay mensajes. ¡Iniciá la conversación!'
 }) {
   const [editingMessageId, setEditingMessageId] = useState(null)
+  const [message_to_delete, setMessageToDelete] = useState(null)
+  const [show_jump_button, setShowJumpButton] = useState(false)
 
+  const list_ref = useRef(null)
   const messagesEndRef = useRef(null)
+  const is_near_bottom_ref = useRef(true)
+  const has_scrolled_ref = useRef(false)
+  const previous_conversation_ref = useRef(conversationKey)
+  const previous_count_ref = useRef(messages.length)
 
+  const scrollToBottom = useCallback((behavior = 'smooth') => {
+    messagesEndRef.current?.scrollIntoView({ behavior })
+    is_near_bottom_ref.current = true
+    setShowJumpButton(false)
+  }, [])
+
+  const handleScroll = useCallback(() => {
+    const list = list_ref.current
+    if (!list) {
+      return
+    }
+    const distance =
+      list.scrollHeight - list.scrollTop - list.clientHeight
+    const near_bottom = distance <= NEAR_BOTTOM_THRESHOLD
+    is_near_bottom_ref.current = near_bottom
+    if (near_bottom) {
+      setShowJumpButton(false)
+    }
+  }, [])
+
+  /*
+    Scroll inteligente:
+    - Al entrar a una conversación o cargar mensajes por primera vez, baja al final.
+    - Si llega un mensaje nuevo, solo baja si el usuario está cerca del final o
+      el mensaje es propio; si no, muestra el botón "Nuevos mensajes".
+  */
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
+    const conversation_changed =
+      previous_conversation_ref.current !== conversationKey
+    const previous_count = previous_count_ref.current
+    previous_conversation_ref.current = conversationKey
+    previous_count_ref.current = messages.length
+
+    if (conversation_changed) {
+      is_near_bottom_ref.current = true
+      has_scrolled_ref.current = false
+      setShowJumpButton(false)
+    }
+
+    if (messages.length === 0) {
+      return
+    }
+
+    if (!has_scrolled_ref.current) {
+      has_scrolled_ref.current = true
+      scrollToBottom('auto')
+      return
+    }
+
+    if (messages.length > previous_count) {
+      const last_message = messages[messages.length - 1]
+      const own = isOwnMessage(last_message, currentMemberId)
+      if (conversation_changed || is_near_bottom_ref.current || own) {
+        scrollToBottom('smooth')
+      } else {
+        setShowJumpButton(true)
+      }
+    }
+  }, [messages, currentMemberId, conversationKey, scrollToBottom])
 
   const startEditing = useCallback((message_id) => {
     onClearActionError?.()
@@ -94,12 +168,32 @@ function MessageThread({
     }
   }, [actionLoading, onEditMessage])
 
-  const deleteMessage = useCallback(async (message_id) => {
+  const requestDelete = useCallback((message_id) => {
     if (actionLoading) {
       return
     }
-    await onDeleteMessage(message_id)
-  }, [actionLoading, onDeleteMessage])
+    onClearActionError?.()
+    const target = messages.find((message) => message._id === message_id)
+    setMessageToDelete(target || { _id: message_id })
+  }, [actionLoading, messages, onClearActionError])
+
+  const cancelDelete = useCallback(() => {
+    if (actionLoading) {
+      return
+    }
+    setMessageToDelete(null)
+    onClearActionError?.()
+  }, [actionLoading, onClearActionError])
+
+  const confirmDelete = useCallback(async () => {
+    if (actionLoading || !message_to_delete) {
+      return
+    }
+    const result = await onDeleteMessage(message_to_delete._id)
+    if (result) {
+      setMessageToDelete(null)
+    }
+  }, [actionLoading, message_to_delete, onDeleteMessage])
 
   const message_rows = useMemo(() => (
     messages.map((message, index) => {
@@ -121,7 +215,11 @@ function MessageThread({
 
   return (
     <div className='message-thread'>
-      <div className='message-thread__list'>
+      <div
+        className='message-thread__list'
+        ref={list_ref}
+        onScroll={handleScroll}
+      >
         {intro && !error && (
           <div className='message-intro'>
             <span className='message-intro__icon' aria-hidden='true'>
@@ -198,13 +296,24 @@ function MessageThread({
                 onStartEdit={startEditing}
                 onCancelEdit={cancelEditing}
                 onSaveEdit={saveEdit}
-                onDelete={deleteMessage}
+                onDelete={requestDelete}
               />
             ))}
           </ul>
         )}
         <div ref={messagesEndRef} />
       </div>
+
+      {show_jump_button && (
+        <button
+          type='button'
+          className='message-thread__jump'
+          onClick={() => scrollToBottom('smooth')}
+        >
+          Nuevos mensajes
+          <span aria-hidden='true'>↓</span>
+        </button>
+      )}
 
       <MessageComposer
         loading={loading}
@@ -214,6 +323,21 @@ function MessageThread({
         onSendMessage={onSendMessage}
         placeholder={placeholder}
       />
+
+      <ConfirmModal
+        isOpen={Boolean(message_to_delete)}
+        onClose={cancelDelete}
+        onConfirm={confirmDelete}
+        title='Eliminar mensaje'
+        confirmLabel='Eliminar mensaje'
+        loadingLabel='Eliminando…'
+        loading={actionLoading}
+        error={actionError}
+      >
+        <p>
+          ¿Seguro que querés eliminar este mensaje? Esta acción no se puede deshacer.
+        </p>
+      </ConfirmModal>
     </div>
   )
 }

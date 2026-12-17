@@ -5,7 +5,7 @@ import ConversationHeader from '../ConversationHeader/ConversationHeader'
 import {
   useMembers,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
+} from '../../contexts/WorkspaceContext'
 import useDirectMessages from '../../hooks/useDirectMessages'
 import MessageThread from '../MessageThread/MessageThread'
 import '../ChannelView/ChannelView.css'
@@ -73,6 +73,7 @@ function DirectMessageView({ membersOpen = false, onToggleMembers, onOpenSidebar
         onDeleteMessage={removeMessage}
         currentMemberId={currentMember?._id}
         canModerate={false}
+        conversationKey={member_id}
         placeholder={`Enviar un mensaje directo a ${receiverName}`}
         emptyText={`Todavía no hay mensajes directos con ${receiverName}.`}
       />

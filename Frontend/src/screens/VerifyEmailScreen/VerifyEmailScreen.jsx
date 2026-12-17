@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { FaCheck, FaEnvelope, FaTriangleExclamation } from 'react-icons/fa6'
 import useRequest from '../../hooks/useRequest'
 import { verifyEmail } from '../../services/authService'
-import Alert from '../../Components/Alert/Alert'
-import AuthScreen from '../../Components/AuthScreen/AuthScreen'
+import Alert from '../../components/Alert/Alert'
+import AuthScreen from '../../components/AuthScreen/AuthScreen'
 
 /*
 Esta pantalla se abre desde el link del correo de verificacion.

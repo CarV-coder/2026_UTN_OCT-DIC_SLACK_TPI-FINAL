@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router'
+import SpaceBackground from '../../components/SpaceBackground/SpaceBackground'
 import './LandingScreen.css'
 
 /*
@@ -10,14 +11,7 @@ import './LandingScreen.css'
 function LandingScreen() {
   return (
     <main className='landing'>
-      <div className='landing__bg' aria-hidden='true'>
-        <div className='landing__stars landing__stars--far' />
-        <div className='landing__stars landing__stars--mid' />
-        <div className='landing__stars landing__stars--near' />
-        <span className='landing__glow landing__glow--top' />
-        <span className='landing__glow landing__glow--right' />
-        <span className='landing__glow landing__glow--left' />
-      </div>
+      <SpaceBackground variant='glow' />
 
       <section className='landing__hero'>
         <div className='landing__copy'>

@@ -894,3 +894,33 @@
     width: 100%;
   }
 }
+
+/* Botón flotante para saltar a mensajes nuevos cuando el usuario está lejos del final. */
+.message-thread__jump {
+  position: absolute;
+  right: 16px;
+  bottom: 84px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--brand);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  animation: modal-backdrop-in 0.15s ease-out;
+}
+
+.message-thread__jump:hover {
+  background-color: var(--brand-active);
+}
+
+.message-thread__jump:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}

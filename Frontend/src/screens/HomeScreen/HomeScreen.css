@@ -30,101 +30,12 @@
 }
 
 /* ============================================================
-   Fondo animado
-   ============================================================ */
-
-.home-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.home-stars {
-  position: absolute;
-  inset: -25%;
-  background-repeat: repeat;
-  will-change: transform;
-}
-
-.home-stars--far {
-  background-image:
-    radial-gradient(1px 1px at 18px 24px, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(1px 1px at 62px 96px, rgba(255, 255, 255, 0.4), transparent 60%),
-    radial-gradient(1.2px 1.2px at 108px 48px, rgba(255, 255, 255, 0.5), transparent 60%);
-  background-size: 120px 120px;
-  opacity: 0.55;
-  animation: home-drift-far 130s linear infinite;
-}
-
-.home-stars--mid {
-  background-image:
-    radial-gradient(1.4px 1.4px at 32px 44px, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 120px 128px, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1.6px 1.6px at 156px 36px, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 74px 166px, rgba(255, 255, 255, 0.45), transparent 60%);
-  background-size: 190px 190px;
-  opacity: 0.6;
-  animation: home-drift-mid 95s linear infinite;
-}
-
-.home-stars--near {
-  background-image:
-    radial-gradient(1.8px 1.8px at 40px 52px, rgba(255, 255, 255, 0.9), transparent 60%),
-    radial-gradient(1.2px 1.2px at 148px 84px, rgba(255, 255, 255, 0.65), transparent 60%),
-    radial-gradient(2px 2px at 218px 166px, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1.4px 1.4px at 92px 208px, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 250px 34px, rgba(255, 255, 255, 0.5), transparent 60%);
-  background-size: 280px 280px;
-  opacity: 0.7;
-  animation:
-    home-drift-near 70s linear infinite,
-    home-twinkle 9s ease-in-out infinite;
-}
-
-.home-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  will-change: transform, opacity;
-}
-
-.home-glow--top {
-  top: -18%;
-  left: 50%;
-  width: clamp(300px, 48vw, 680px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(88, 101, 242, 0.55), transparent 65%);
-  transform: translateX(-50%);
-  animation: home-pulse 14s ease-in-out infinite;
-}
-
-.home-glow--right {
-  right: -14%;
-  bottom: -16%;
-  width: clamp(240px, 36vw, 520px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(150, 70, 255, 0.38), transparent 65%);
-  animation: home-float-slow 20s ease-in-out infinite;
-}
-
-.home-glow--left {
-  left: -12%;
-  top: 42%;
-  width: clamp(200px, 30vw, 420px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(76, 62, 192, 0.32), transparent 68%);
-  animation: home-float-slow 24s ease-in-out infinite reverse;
-}
-
-/* ============================================================
    Header
    ============================================================ */
 
 .home-header {
   position: relative;
-  z-index: 20;
+  z-index: var(--z-header);
   width: 100%;
 }
 
@@ -434,11 +345,6 @@
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .home-stars,
-  .home-glow {
-    animation: none;
-  }
-
   .home-button {
     transition: none;
   }
@@ -452,67 +358,3 @@
    Keyframes
    ============================================================ */
 
-@keyframes home-drift-far {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(-120px, 60px, 0);
-  }
-}
-
-@keyframes home-drift-mid {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(190px, -95px, 0);
-  }
-}
-
-@keyframes home-drift-near {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(-280px, 140px, 0);
-  }
-}
-
-@keyframes home-twinkle {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-
-  50% {
-    opacity: 0.85;
-  }
-}
-
-@keyframes home-pulse {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: translateX(-50%) scale(1);
-  }
-
-  50% {
-    opacity: 0.7;
-    transform: translateX(-50%) scale(1.08);
-  }
-}
-
-@keyframes home-float-slow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: translate3d(18px, -26px, 0);
-  }
-}

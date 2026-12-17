@@ -69,7 +69,7 @@ async function uploadFileDirect(file, signal) {
     signal
   })
 
-  let uploadResult = null
+  let uploadResult
   try {
     uploadResult = await uploadResponse.json()
   } catch {

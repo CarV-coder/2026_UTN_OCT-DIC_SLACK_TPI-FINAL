@@ -71,8 +71,13 @@ export async function apiRequest(
 
   let serializedBody
   if (body !== undefined) {
-    requestHeaders['Content-Type'] = 'application/json'
-    serializedBody = JSON.stringify(body)
+    if (typeof FormData !== 'undefined' && body instanceof FormData) {
+      // El navegador debe setear el Content-Type con el boundary multipart.
+      serializedBody = body
+    } else {
+      requestHeaders['Content-Type'] = 'application/json'
+      serializedBody = JSON.stringify(body)
+    }
   }
 
   const controller = new AbortController()

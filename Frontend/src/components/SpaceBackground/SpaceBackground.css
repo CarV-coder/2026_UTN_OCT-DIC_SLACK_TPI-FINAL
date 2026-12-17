@@ -1,0 +1,272 @@
+/*
+  SpaceBackground.css
+  Estrellas, nebulosas/halos y aros compartidos por las pantallas con fondo
+  espacial. Los colores se exponen como variables CSS para que cada pantalla
+  (por ejemplo AuthScreen en su variante verify) pueda retematizarlo.
+*/
+
+.space-bg {
+  --space-nebula-a: rgb(var(--rgb-brand) / 0.5);
+  --space-nebula-b: rgb(var(--rgb-cosmos-violet-bright) / 0.45);
+  --space-nebula-c: rgb(var(--rgb-cosmos-sky) / 0.45);
+  --space-orbit-a: rgb(var(--rgb-cosmos-lavender) / 0.28);
+  --space-orbit-b: rgb(var(--rgb-cosmos-sky-soft) / 0.3);
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.space-bg--glow {
+  --space-nebula-a: rgba(88, 101, 242, 0.55);
+  --space-nebula-b: rgba(150, 70, 255, 0.38);
+  --space-nebula-c: rgba(76, 62, 192, 0.32);
+}
+
+/* ---------- Estrellas ---------- */
+
+.space-bg__stars {
+  position: absolute;
+  inset: -25%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.space-bg__stars--far {
+  background-image:
+    radial-gradient(1px 1px at 18px 24px, rgb(var(--rgb-white) / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 62px 96px, rgb(var(--rgb-white) / 0.4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 108px 48px, rgb(var(--rgb-white) / 0.5), transparent 60%);
+  background-size: 120px 120px;
+  opacity: 0.55;
+  animation: space-drift-far 130s linear infinite;
+}
+
+.space-bg__stars--mid {
+  background-image:
+    radial-gradient(1.4px 1.4px at 32px 44px, rgb(var(--rgb-white) / 0.7), transparent 60%),
+    radial-gradient(1px 1px at 120px 128px, rgb(var(--rgb-white) / 0.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 156px 36px, rgb(var(--rgb-white) / 0.6), transparent 60%),
+    radial-gradient(1px 1px at 74px 166px, rgb(var(--rgb-white) / 0.45), transparent 60%);
+  background-size: 190px 190px;
+  opacity: 0.6;
+  animation: space-drift-mid 95s linear infinite;
+}
+
+.space-bg__stars--near {
+  background-image:
+    radial-gradient(1.8px 1.8px at 40px 52px, rgb(var(--rgb-white) / 0.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 148px 84px, rgb(var(--rgb-white) / 0.65), transparent 60%),
+    radial-gradient(2px 2px at 218px 166px, rgb(var(--rgb-white) / 0.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 92px 208px, rgb(var(--rgb-white) / 0.6), transparent 60%),
+    radial-gradient(1px 1px at 250px 34px, rgb(var(--rgb-white) / 0.5), transparent 60%);
+  background-size: 280px 280px;
+  opacity: 0.7;
+  animation:
+    space-drift-near 70s linear infinite,
+    space-twinkle 9s ease-in-out infinite;
+}
+
+/* ---------- Nebulosas y aros (variant orbit) ---------- */
+
+.space-bg__nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  will-change: transform, opacity;
+}
+
+.space-bg__nebula--top {
+  top: -22%;
+  left: 30%;
+  width: clamp(260px, 38vw, 560px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-a), transparent 66%);
+  animation: space-pulse 16s ease-in-out infinite;
+}
+
+.space-bg__nebula--left {
+  left: -10%;
+  top: 34%;
+  width: clamp(200px, 28vw, 380px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-b), transparent 66%);
+  animation: space-float 22s ease-in-out infinite;
+}
+
+.space-bg__nebula--right {
+  right: 2%;
+  bottom: 14%;
+  width: clamp(180px, 26vw, 360px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-c), transparent 66%);
+  animation: space-float 26s ease-in-out infinite reverse;
+}
+
+.space-bg__orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 14px solid var(--space-orbit-a);
+  filter: blur(14px);
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.space-bg__orbit--left {
+  left: 3%;
+  top: 34%;
+  width: clamp(110px, 15vw, 210px);
+  aspect-ratio: 1;
+  animation: space-spin 48s linear infinite;
+}
+
+.space-bg__orbit--right {
+  right: 8%;
+  top: 22%;
+  width: clamp(90px, 12vw, 170px);
+  aspect-ratio: 1;
+  border-color: var(--space-orbit-b);
+  animation: space-spin 36s linear infinite reverse;
+}
+
+/* ---------- Halos (variant glow) ---------- */
+
+.space-bg__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform, opacity;
+}
+
+.space-bg__glow--top {
+  top: -18%;
+  left: 50%;
+  width: clamp(300px, 48vw, 680px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-a), transparent 65%);
+  transform: translateX(-50%);
+  animation: space-glow-pulse 14s ease-in-out infinite;
+}
+
+.space-bg__glow--right {
+  right: -14%;
+  bottom: -16%;
+  width: clamp(240px, 36vw, 520px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-b), transparent 65%);
+  animation: space-float-slow 20s ease-in-out infinite;
+}
+
+.space-bg__glow--left {
+  left: -12%;
+  top: 42%;
+  width: clamp(200px, 30vw, 420px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--space-nebula-c), transparent 68%);
+  animation: space-float-slow 24s ease-in-out infinite reverse;
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .space-bg__stars,
+  .space-bg__nebula,
+  .space-bg__glow,
+  .space-bg__orbit {
+    animation: none;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes space-drift-far {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-120px, 60px, 0);
+  }
+}
+
+@keyframes space-drift-mid {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(190px, -95px, 0);
+  }
+}
+
+@keyframes space-drift-near {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-280px, 140px, 0);
+  }
+}
+
+@keyframes space-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes space-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes space-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+@keyframes space-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(16px, -24px, 0);
+  }
+}
+
+@keyframes space-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -26px, 0);
+  }
+}
+
+@keyframes space-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

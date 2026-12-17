@@ -207,7 +207,7 @@
   position: absolute;
   bottom: 0;
   left: calc(100% + 14px);
-  z-index: 70;
+  z-index: var(--z-rail);
   width: 226px;
   max-width: calc(100vw - 24px);
   padding: 7px;

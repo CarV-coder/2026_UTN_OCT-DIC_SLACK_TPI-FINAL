@@ -5,18 +5,19 @@ import {
   useChannelDataContext,
   useChannelMessageActions,
   useChannelMessagesContext
-} from '../../Contexts/ChannelContext'
+} from '../../contexts/ChannelContext'
+import useRequest from '../../hooks/useRequest'
 import {
   useMembers,
   useWorkspaceActions,
   useWorkspaceData,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
+} from '../../contexts/WorkspaceContext'
+import { useWorkspaceModals } from '../../contexts/WorkspaceModalContext'
 import Alert from '../Alert/Alert'
+import ConfirmModal from '../ConfirmModal/ConfirmModal'
 import ConversationHeader from '../ConversationHeader/ConversationHeader'
 import MessageThread from '../MessageThread/MessageThread'
-import Modal from '../Modal/Modal'
-import { ChannelFormModal } from '../WorkspaceModals/WorkspaceModals'
 import './ChannelView.css'
 
 /*
@@ -64,6 +65,7 @@ function ChannelMessagesPanel({ channel, channel_name }) {
       onDeleteMessage={removeMessage}
       currentMemberId={currentMember?._id}
       canModerate={canManage}
+      conversationKey={channel?._id || channel_name}
       placeholder={`Enviar un mensaje a #${channel_name}`}
       emptyText={`Todavía no hay mensajes en #${channel_name}. ¡Escribí el primero!`}
     />
@@ -76,6 +78,7 @@ function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
   const { canManage } = useWorkspaceSession()
   const { members } = useMembers()
   const { deleteWorkspaceChannel } = useWorkspaceActions()
+  const { openChannelForm } = useWorkspaceModals()
   const { reloadMessages } = useChannelMessageActions()
 
   const {
@@ -85,22 +88,28 @@ function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
     reloadChannel
   } = useChannelDataContext()
 
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-  const [deletingChannel, setDeletingChannel] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
+  const {
+    loading: deletingChannel,
+    error: deleteError,
+    sendRequest: sendDeleteChannel,
+    reset: resetDeleteChannel
+  } = useRequest()
 
   async function handleConfirmDeleteChannel() {
     if (!channel?._id || deletingChannel) return
-    setDeletingChannel(true)
-    setDeleteError(null)
-    try {
-      await deleteWorkspaceChannel(channel._id)
+    const res = await sendDeleteChannel((signal) =>
+      deleteWorkspaceChannel(channel._id, signal)
+    )
+    if (res) {
       setIsDeleteModalOpen(false)
       navigate(`/workspace/${workspace_id}`, { replace: true })
-    } catch (err) {
-      setDeleteError(err.message || 'No se pudo eliminar el canal')
-      setDeletingChannel(false)
+    }
+  }
+
+  function handleCloseDeleteModal() {
+    if (!deletingChannel) {
+      setIsDeleteModalOpen(false)
     }
   }
 
@@ -139,11 +148,18 @@ function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
         topic={channel?.description}
         onRefresh={reloadMessages}
         canManage={canManage && Boolean(channel)}
-        onEdit={channel ? () => setIsEditModalOpen(true) : undefined}
+        onEdit={
+          channel
+            ? () => openChannelForm({
+                initialChannel: channel,
+                onSuccess: () => reloadChannel()
+              })
+            : undefined
+        }
         onDelete={
           channel
             ? () => {
-                setDeleteError(null)
+                resetDeleteChannel()
                 setIsDeleteModalOpen(true)
               }
             : undefined
@@ -156,46 +172,20 @@ function ChannelView({ membersOpen = false, onToggleMembers, onOpenSidebar }) {
 
       <ChannelMessagesPanel channel={channel} channel_name={channel_name} />
 
-      <ChannelFormModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        initialChannel={channel}
-        onSuccess={() => reloadChannel()}
-      />
-
-      <Modal
+      <ConfirmModal
         isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDeleteChannel}
         title={`Eliminar #${channel?.name || 'canal'}`}
+        confirmLabel='Eliminar canal'
+        loadingLabel='Eliminando…'
+        loading={deletingChannel}
+        error={deleteError}
       >
-        <div className='form-stack'>
-          <p>
-            ¿Seguro que querés eliminar el canal <strong>#{channel?.name}</strong>? Se borrarán todos sus mensajes.
-          </p>
-          {deleteError && <Alert type='error'>{deleteError}</Alert>}
-          <div className='modal-actions'>
-            <button
-              type='button'
-              className='modal-btn-secondary'
-              onClick={() => setIsDeleteModalOpen(false)}
-              disabled={deletingChannel}
-            >
-              Cancelar
-            </button>
-            <button
-              type='button'
-              className='modal-btn-danger'
-              onClick={handleConfirmDeleteChannel}
-              disabled={deletingChannel}
-            >
-              {deletingChannel && (
-                <span className='spinner spinner--sm spinner--on-brand' aria-hidden='true'></span>
-              )}
-              {deletingChannel ? 'Eliminando…' : 'Eliminar canal'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        <p>
+          ¿Seguro que querés eliminar el canal <strong>#{channel?.name}</strong>? Se borrarán todos sus mensajes.
+        </p>
+      </ConfirmModal>
     </div>
   )
 }

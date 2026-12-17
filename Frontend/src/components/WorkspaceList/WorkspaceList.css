@@ -8,12 +8,12 @@
   max-width: 560px;
   margin: 0 auto;
   overflow: hidden;
-  background-color: rgba(12, 10, 38, 0.64);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--rgb-glass-deep) / 0.64);
+  border: 1px solid rgb(var(--rgb-white) / 0.1);
   border-radius: 12px;
   box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 24px 64px rgb(var(--rgb-black) / 0.4),
+    inset 0 1px 0 rgb(var(--rgb-white) / 0.04);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   padding: 17px 20px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgb(var(--rgb-white) / 0.08);
 }
 
 .workspace-list-header h2 {
@@ -33,7 +33,7 @@
   letter-spacing: 0.08em;
   line-height: 1.2;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--rgb-white) / 0.68);
 }
 
 /* ---------- Cuerpo ---------- */
@@ -43,15 +43,15 @@
   padding: 8px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-color: rgb(var(--rgb-white) / 0.22) transparent;
 }
 
 .workspace-list-body::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: rgb(var(--rgb-white) / 0.18);
 }
 
 .workspace-list-body::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgb(var(--rgb-white) / 0.3);
 }
 
 .workspace-list-message {
@@ -61,7 +61,7 @@
   padding: 30px 14px;
   font-size: 14px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--rgb-white) / 0.68);
   text-align: center;
 }
 
@@ -71,7 +71,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.48);
+  color: rgb(var(--rgb-white) / 0.48);
 }
 
 .workspace-list-items {
@@ -88,21 +88,21 @@
   align-items: center;
   gap: 14px;
   padding: 10px 11px;
-  color: #ffffff;
+  color: var(--white);
   text-decoration: none;
   border-radius: 8px;
   transition: background-color 0.12s ease;
 }
 
 .workspace-item:hover {
-  background-color: rgba(255, 255, 255, 0.075);
+  background-color: rgb(var(--rgb-white) / 0.075);
 }
 
 .workspace-item:focus-visible {
   outline: none;
   box-shadow:
-    inset 0 0 0 2px rgba(88, 101, 242, 0.9),
-    0 0 0 2px rgba(255, 255, 255, 0.18);
+    inset 0 0 0 2px rgb(var(--rgb-brand) / 0.9),
+    0 0 0 2px rgb(var(--rgb-white) / 0.18);
 }
 
 .workspace-item-avatar {
@@ -110,7 +110,7 @@
   height: 46px;
   flex-shrink: 0;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--rgb-white) / 0.08);
   border-radius: 12px;
   transition: border-radius 0.15s ease;
 }
@@ -134,7 +134,7 @@
   overflow: hidden;
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--white);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -145,8 +145,8 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #c9cfff;
-  background-color: rgba(88, 101, 242, 0.25);
+  color: var(--cosmos-ice);
+  background-color: rgb(var(--rgb-brand) / 0.25);
   border-radius: 4px;
 }
 
@@ -154,7 +154,7 @@
   overflow: hidden;
   font-size: 12.5px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgb(var(--rgb-white) / 0.58);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -177,15 +177,15 @@
   flex-shrink: 0;
   font-size: 10px;
   font-weight: 700;
-  color: #ffffff;
-  border: 2px solid rgba(16, 13, 44, 0.92);
+  color: var(--white);
+  border: 2px solid rgb(var(--rgb-glass-panel) / 0.92);
   border-radius: 50%;
 }
 
 .workspace-item-members-count {
   margin-left: 6px;
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgb(var(--rgb-white) / 0.45);
   white-space: nowrap;
 }
 
@@ -194,14 +194,14 @@
   flex-shrink: 0;
   margin-left: auto;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgb(var(--rgb-white) / 0.42);
   transition:
     color 0.12s ease,
     transform 0.12s ease;
 }
 
 .workspace-item:hover .workspace-item-arrow {
-  color: #ffffff;
+  color: var(--white);
   transform: translateX(2px);
 }
 
@@ -252,9 +252,9 @@
 .workspace-skeletons .skeleton {
   background: linear-gradient(
     100deg,
-    rgba(255, 255, 255, 0.06) 30%,
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0.06) 70%
+    rgb(var(--rgb-white) / 0.06) 30%,
+    rgb(var(--rgb-white) / 0.15) 50%,
+    rgb(var(--rgb-white) / 0.06) 70%
   );
   background-size: 220% 100%;
 }
@@ -263,7 +263,7 @@
 
 .error-text {
   font-weight: 500;
-  color: #ff9a9c;
+  color: var(--danger-ink);
 }
 
 .workspace-reload-btn {
@@ -271,8 +271,8 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
-  background-color: #5865f2;
+  color: var(--white);
+  background-color: var(--brand);
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -280,46 +280,46 @@
 }
 
 .workspace-reload-btn:hover {
-  background-color: #4752c4;
+  background-color: var(--brand-hover);
 }
 
 .workspace-reload-btn:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 3px #ffffff,
-    0 0 0 5px rgba(88, 101, 242, 0.75);
+    0 0 0 3px var(--white),
+    0 0 0 5px rgb(var(--rgb-brand) / 0.75);
 }
 
 /* ---------- Footer ---------- */
 
 .workspace-list-footer {
   padding: 12px 16px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgb(var(--rgb-white) / 0.08);
 }
 
 .workspace-list-footer-help {
   display: block;
   font-size: 12.5px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgb(var(--rgb-white) / 0.5);
   text-align: center;
 }
 
 .workspace-list-footer-help a {
-  color: #67b8ff;
+  color: var(--cosmos-sky);
   font-size: inherit;
   text-decoration: none;
 }
 
 .workspace-list-footer-help a:hover {
-  color: #9ed5ff;
+  color: var(--cosmos-ice-soft);
   text-decoration: underline;
 }
 
 .workspace-list-footer-help a:focus-visible {
   outline: none;
   border-radius: 2px;
-  box-shadow: 0 0 0 3px rgba(0, 168, 252, 0.5);
+  box-shadow: 0 0 0 3px rgb(var(--rgb-info) / 0.5);
 }
 
 /* ---------- Responsive ---------- */

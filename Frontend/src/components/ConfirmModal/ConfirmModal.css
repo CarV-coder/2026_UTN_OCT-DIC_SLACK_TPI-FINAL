@@ -1,0 +1,13 @@
+.confirm-modal__message {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.confirm-modal__message p {
+  margin: 0;
+}
+
+.confirm-modal__message p + p {
+  margin-top: 8px;
+}

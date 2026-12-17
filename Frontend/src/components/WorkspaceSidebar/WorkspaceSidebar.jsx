@@ -1,17 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import React, { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   FaArrowLeft,
   FaChevronDown,
   FaComments,
   FaGear,
-  FaHashtag,
   FaHeadphones,
   FaInbox,
   FaMicrophone,
   FaPlus,
   FaRightFromBracket,
-  FaUserGear,
   FaUserPlus,
   FaXmark
 } from 'react-icons/fa6'
@@ -20,40 +18,14 @@ import {
   useMembers,
   useWorkspaceData,
   useWorkspaceSession
-} from '../../Contexts/WorkspaceContext'
+} from '../../contexts/WorkspaceContext'
+import { useWorkspaceModals } from '../../contexts/WorkspaceModalContext'
+import useMenu from '../../hooks/useMenu'
 import { removeAuthToken } from '../../utils/authToken'
-import Alert from '../Alert/Alert'
-import {
-  ChannelFormModal,
-  InviteMemberModal,
-  ManageMemberModal,
-  WorkspaceSettingsModal
-} from '../WorkspaceModals/WorkspaceModals'
+import Avatar from '../Avatar/Avatar'
+import SidebarChannelsSection from './SidebarChannelsSection'
+import SidebarMembersSection from './SidebarMembersSection'
 import './WorkspaceSidebar.css'
-
-const AVATAR_COLORS = ['#2BAC76', '#1264A3', '#E01E5A', '#ECB22E', '#611F69', '#E8912D', '#0EB07D', '#C239B3']
-
-function getAvatarColor(name = '') {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash + name.charCodeAt(i)) % AVATAR_COLORS.length
-  }
-  return AVATAR_COLORS[hash]
-}
-
-function getInitials(value = '') {
-  const clean_value = String(value).trim()
-  if (!clean_value) {
-    return '?'
-  }
-
-  const parts = clean_value.split(/\s+/).filter(Boolean)
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
-}
 
 function getRoleLabel(role) {
   if (role === 'owner') return 'Propietario'
@@ -73,49 +45,43 @@ function WorkspaceSidebar({ onNavigate }) {
     isOwner,
     canManage
   } = useWorkspaceSession()
+  const {
+    openChannelForm,
+    openInvite,
+    openManageMember,
+    openSettings
+  } = useWorkspaceModals()
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const {
+    isOpen: isMenuOpen,
+    menuId,
+    triggerRef: menuTriggerRef,
+    menuRef,
+    close: closeMenu,
+    toggle: toggleMenu,
+    handleTriggerKeyDown: handleMenuTriggerKeyDown,
+    handleMenuKeyDown
+  } = useMenu()
   const [channelsCollapsed, setChannelsCollapsed] = useState(false)
   const [dmsCollapsed, setDmsCollapsed] = useState(false)
-  const [isCreateChannelOpen, setIsCreateChannelOpen] = useState(false)
-  const [isInviteMemberOpen, setIsInviteMemberOpen] = useState(false)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
-  const [selectedMemberToManage, setSelectedMemberToManage] = useState(null)
-
-  const headerRef = useRef(null)
 
   const user_name = currentUser?.name || currentUser?.email || 'Usuario'
   const role_label = getRoleLabel(currentRole)
 
-  useEffect(() => {
-    if (!isMenuOpen) {
-      return undefined
-    }
-
-    function handlePointerDown(event) {
-      if (headerRef.current && !headerRef.current.contains(event.target)) {
-        setIsMenuOpen(false)
+  function openCreateChannel() {
+    openChannelForm({
+      onSuccess: (channel) => {
+        if (channel?._id) {
+          navigate(`/workspace/${workspace_id}/${channel._id}`)
+          onNavigate?.()
+        }
       }
-    }
+    })
+  }
 
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        setIsMenuOpen(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isMenuOpen])
-
-  function openModal(setter) {
-    setIsMenuOpen(false)
-    setter(true)
+  function openFromMenu(open_modal) {
+    closeMenu()
+    open_modal()
   }
 
   function canManageTargetMember(member) {
@@ -138,16 +104,19 @@ function WorkspaceSidebar({ onNavigate }) {
 
   return (
     <aside className='ws-sidebar' aria-label='Canales y mensajes directos'>
-      <header className='ws-sidebar__header' ref={headerRef}>
+      <header className='ws-sidebar__header'>
         <div className='ws-sidebar__header-bar'>
           <div className='ws-sidebar__header-copy'>
             <span className='ws-sidebar__eyebrow'>Tu espacio de trabajo</span>
             <button
+              ref={menuTriggerRef}
               type='button'
               className='ws-sidebar__switch'
-              onClick={() => setIsMenuOpen((previous) => !previous)}
+              onClick={toggleMenu}
+              onKeyDown={handleMenuTriggerKeyDown}
               aria-haspopup='menu'
               aria-expanded={isMenuOpen}
+              aria-controls={menuId}
             >
               <span className='ws-sidebar__title' title={workspace?.nombre || 'Workspace'}>
                 {workspace?.nombre || 'Cargando…'}
@@ -161,7 +130,7 @@ function WorkspaceSidebar({ onNavigate }) {
               <button
                 type='button'
                 className='ws-sidebar__header-btn'
-                onClick={() => openModal(setIsSettingsOpen)}
+                onClick={() => openFromMenu(openSettings)}
                 title='Configuración del espacio'
                 aria-label='Configuración del espacio'
               >
@@ -181,13 +150,7 @@ function WorkspaceSidebar({ onNavigate }) {
         </div>
 
         <div className='ws-sidebar__identity'>
-          <span
-            className='ws-sidebar__identity-avatar'
-            style={{ backgroundColor: getAvatarColor(user_name) }}
-            aria-hidden='true'
-          >
-            {getInitials(user_name)}
-          </span>
+          <Avatar name={user_name} className='ws-sidebar__identity-avatar' />
           <span className='ws-sidebar__identity-copy'>
             <strong title={user_name}>{user_name}</strong>
             <span>{role_label}</span>
@@ -195,12 +158,22 @@ function WorkspaceSidebar({ onNavigate }) {
         </div>
 
         {isMenuOpen && (
-          <div className='ws-sidebar__menu' role='menu' aria-label='Opciones del espacio'>
+          <div
+            ref={menuRef}
+            id={menuId}
+            className='ws-sidebar__menu'
+            role='menu'
+            aria-label='Opciones del espacio'
+            onKeyDown={handleMenuKeyDown}
+          >
             <Link
               to='/home'
               className='ws-sidebar__menu-item'
               role='menuitem'
-              onClick={onNavigate}
+              onClick={() => {
+                closeMenu()
+                onNavigate?.()
+              }}
             >
               <FaArrowLeft aria-hidden='true' />
               Volver a mis espacios
@@ -211,7 +184,7 @@ function WorkspaceSidebar({ onNavigate }) {
                 type='button'
                 className='ws-sidebar__menu-item'
                 role='menuitem'
-                onClick={() => openModal(setIsCreateChannelOpen)}
+                onClick={() => openFromMenu(openCreateChannel)}
               >
                 <FaPlus aria-hidden='true' />
                 Crear canal
@@ -223,7 +196,7 @@ function WorkspaceSidebar({ onNavigate }) {
                 type='button'
                 className='ws-sidebar__menu-item'
                 role='menuitem'
-                onClick={() => openModal(setIsInviteMemberOpen)}
+                onClick={() => openFromMenu(openInvite)}
               >
                 <FaUserPlus aria-hidden='true' />
                 Invitar miembro
@@ -235,7 +208,7 @@ function WorkspaceSidebar({ onNavigate }) {
                 type='button'
                 className='ws-sidebar__menu-item'
                 role='menuitem'
-                onClick={() => openModal(setIsSettingsOpen)}
+                onClick={() => openFromMenu(openSettings)}
               >
                 <FaGear aria-hidden='true' />
                 Configuración del espacio
@@ -248,7 +221,10 @@ function WorkspaceSidebar({ onNavigate }) {
               type='button'
               className='ws-sidebar__menu-item ws-sidebar__menu-item--danger'
               role='menuitem'
-              onClick={handleLogout}
+              onClick={() => {
+                closeMenu()
+                handleLogout()
+              }}
             >
               <FaRightFromBracket aria-hidden='true' />
               Cerrar sesión
@@ -279,246 +255,40 @@ function WorkspaceSidebar({ onNavigate }) {
           </button>
         </div>
 
-        {/* ==================== CANALES ==================== */}
-        <section className='ws-sidebar__section' aria-label='Canales'>
-          <div className='ws-sidebar__section-header'>
-            <button
-              type='button'
-              className='ws-sidebar__section-toggle'
-              onClick={() => setChannelsCollapsed((previous) => !previous)}
-              aria-expanded={!channelsCollapsed}
-            >
-              <FaChevronDown aria-hidden='true' />
-              <span>Canales</span>
-            </button>
+        <SidebarChannelsSection
+          channels={channels}
+          channels_loading={channels_loading}
+          channels_error={channels_error}
+          reloadChannels={reloadChannels}
+          canManage={canManage}
+          workspace_id={workspace_id}
+          collapsed={channelsCollapsed}
+          onToggleCollapsed={() => setChannelsCollapsed((previous) => !previous)}
+          onCreateChannel={openCreateChannel}
+          onNavigate={onNavigate}
+        />
 
-            {canManage && (
-              <button
-                type='button'
-                className='ws-sidebar__icon-btn'
-                onClick={() => setIsCreateChannelOpen(true)}
-                title='Crear canal'
-                aria-label='Crear canal'
-              >
-                <FaPlus aria-hidden='true' />
-              </button>
-            )}
-          </div>
-
-          {!channelsCollapsed && (
-            <>
-              {channels_loading && (
-                <div
-                  className='ws-sidebar__skeletons'
-                  role='status'
-                  aria-live='polite'
-                  aria-busy='true'
-                >
-                  <span className='sr-only'>Cargando canales…</span>
-                  {[0, 1, 2, 3, 4, 5].map((row) => (
-                    <span className='ws-sidebar__skeleton-row' key={row} aria-hidden='true'>
-                      <span className='skeleton ws-sidebar__skeleton-line'></span>
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {!channels_loading && channels_error && (
-                <Alert
-                  type='error'
-                  compact
-                  action={
-                    <button type='button' className='alert__action-btn' onClick={reloadChannels}>
-                      Reintentar
-                    </button>
-                  }
-                >
-                  {channels_error}
-                </Alert>
-              )}
-
-              {!channels_loading && !channels_error && channels.length === 0 && (
-                <p className='ws-sidebar__status'>No hay canales aún</p>
-              )}
-
-              {!channels_loading && !channels_error && channels.length > 0 && (
-                <ul className='ws-sidebar__list'>
-                  {channels.map((channel) => (
-                    <li key={channel._id}>
-                      <NavLink
-                        to={`/workspace/${workspace_id}/${channel._id}`}
-                        onClick={onNavigate}
-                        className={({ isActive }) =>
-                          `ws-sidebar__item${isActive ? ' ws-sidebar__item--active' : ''}`
-                        }
-                        title={channel.name}
-                      >
-                        <FaHashtag className='ws-sidebar__hash' aria-hidden='true' />
-                        <span className='ws-sidebar__item-label'>{channel.name}</span>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {canManage && (
-                <button
-                  type='button'
-                  className='ws-sidebar__add-row'
-                  onClick={() => setIsCreateChannelOpen(true)}
-                >
-                  <FaPlus aria-hidden='true' />
-                  <span>Añadir canales</span>
-                </button>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* ==================== MENSAJES DIRECTOS ==================== */}
-        <section className='ws-sidebar__section' aria-label='Mensajes directos'>
-          <div className='ws-sidebar__section-header'>
-            <button
-              type='button'
-              className='ws-sidebar__section-toggle'
-              onClick={() => setDmsCollapsed((previous) => !previous)}
-              aria-expanded={!dmsCollapsed}
-            >
-              <FaChevronDown aria-hidden='true' />
-              <span>Mensajes directos</span>
-            </button>
-
-            {canManage && (
-              <button
-                type='button'
-                className='ws-sidebar__icon-btn'
-                onClick={() => setIsInviteMemberOpen(true)}
-                title='Invitar miembro'
-                aria-label='Invitar miembro'
-              >
-                <FaUserPlus aria-hidden='true' />
-              </button>
-            )}
-          </div>
-
-          {!dmsCollapsed && (
-            <>
-              {members_loading && (
-                <div
-                  className='ws-sidebar__skeletons'
-                  role='status'
-                  aria-live='polite'
-                  aria-busy='true'
-                >
-                  <span className='sr-only'>Cargando miembros…</span>
-                  {[0, 1, 2, 3].map((row) => (
-                    <span
-                      className='ws-sidebar__skeleton-row ws-sidebar__skeleton-row--member'
-                      key={row}
-                      aria-hidden='true'
-                    >
-                      <span className='skeleton skeleton--circle'></span>
-                      <span className='skeleton ws-sidebar__skeleton-line'></span>
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {!members_loading && members_error && (
-                <Alert
-                  type='error'
-                  compact
-                  action={
-                    <button type='button' className='alert__action-btn' onClick={reloadMembers}>
-                      Reintentar
-                    </button>
-                  }
-                >
-                  {members_error}
-                </Alert>
-              )}
-
-              {!members_loading && !members_error && accepted_members.length === 0 && (
-                <p className='ws-sidebar__status'>Sin miembros</p>
-              )}
-
-              {!members_loading && !members_error && accepted_members.length > 0 && (
-                <ul className='ws-sidebar__list'>
-                  {accepted_members.map((member) => {
-                    const user = member.fk_id_usuario
-                    const member_name = user?.nombre || user?.email || 'Usuario'
-                    const is_self = Boolean(
-                      currentMember && String(member._id) === String(currentMember._id)
-                    )
-                    const manageable = canManageTargetMember(member)
-
-                    return (
-                      <li key={member._id} className='ws-sidebar__member-row'>
-                        <NavLink
-                          to={`/workspace/${workspace_id}/dm/${member._id}`}
-                          onClick={onNavigate}
-                          className={({ isActive }) =>
-                            `ws-sidebar__item ws-sidebar__item--member${
-                              isActive ? ' ws-sidebar__item--active' : ''
-                            }`
-                          }
-                          title={member_name}
-                        >
-                          <span
-                            className='ws-sidebar__member-avatar'
-                            style={{ backgroundColor: getAvatarColor(member_name) }}
-                            aria-hidden='true'
-                          >
-                            {member_name.charAt(0).toUpperCase()}
-                            <span className='ws-sidebar__member-presence'></span>
-                          </span>
-                          <span className='ws-sidebar__item-label'>
-                            {member_name}
-                            {is_self ? ' (tú)' : ''}
-                          </span>
-                        </NavLink>
-
-                        {manageable && (
-                          <button
-                            type='button'
-                            className='ws-sidebar__member-manage-btn'
-                            onClick={() => setSelectedMemberToManage(member)}
-                            title={`Gestionar a ${member_name}`}
-                            aria-label={`Gestionar a ${member_name}`}
-                          >
-                            <FaUserGear aria-hidden='true' />
-                          </button>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-
-              {canManage && (
-                <button
-                  type='button'
-                  className='ws-sidebar__add-row'
-                  onClick={() => setIsInviteMemberOpen(true)}
-                >
-                  <FaUserPlus aria-hidden='true' />
-                  <span>Añadir compañeros</span>
-                </button>
-              )}
-            </>
-          )}
-        </section>
+        <SidebarMembersSection
+          accepted_members={accepted_members}
+          members_loading={members_loading}
+          members_error={members_error}
+          reloadMembers={reloadMembers}
+          canManage={canManage}
+          currentMember={currentMember}
+          workspace_id={workspace_id}
+          collapsed={dmsCollapsed}
+          onToggleCollapsed={() => setDmsCollapsed((previous) => !previous)}
+          onInvite={openInvite}
+          onManageMember={openManageMember}
+          canManageTargetMember={canManageTargetMember}
+          onNavigate={onNavigate}
+        />
       </div>
 
       <div className='ws-sidebar__user'>
-        <span
-          className='ws-sidebar__user-avatar'
-          style={{ backgroundColor: getAvatarColor(user_name) }}
-          aria-hidden='true'
-        >
-          {getInitials(user_name)}
+        <Avatar name={user_name} className='ws-sidebar__user-avatar'>
           <span className='ws-sidebar__user-dot'></span>
-        </span>
+        </Avatar>
 
         <div className='ws-sidebar__user-copy'>
           <strong title={user_name}>{user_name}</strong>
@@ -552,33 +322,6 @@ function WorkspaceSidebar({ onNavigate }) {
           </button>
         </div>
       </div>
-
-      <ChannelFormModal
-        isOpen={isCreateChannelOpen}
-        onClose={() => setIsCreateChannelOpen(false)}
-        onSuccess={(channel) => {
-          if (channel?._id) {
-            navigate(`/workspace/${workspace_id}/${channel._id}`)
-            onNavigate?.()
-          }
-        }}
-      />
-
-      <InviteMemberModal
-        isOpen={isInviteMemberOpen}
-        onClose={() => setIsInviteMemberOpen(false)}
-      />
-
-      <WorkspaceSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
-
-      <ManageMemberModal
-        isOpen={Boolean(selectedMemberToManage)}
-        onClose={() => setSelectedMemberToManage(null)}
-        member={selectedMemberToManage}
-      />
     </aside>
   )
 }

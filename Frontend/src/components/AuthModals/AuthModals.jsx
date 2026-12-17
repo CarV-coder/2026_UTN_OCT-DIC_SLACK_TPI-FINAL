@@ -67,8 +67,14 @@ function EmailActionModal({
     sendRequest((signal) => request(trimmed_email, signal))
   }
 
+  function handleClose() {
+    if (!loading) {
+      onClose?.()
+    }
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title}>
+    <Modal isOpen={isOpen} onClose={handleClose} title={title}>
       <p className='auth-modal__intro'>{description}</p>
       <form className='form-stack' onSubmit={handleSubmit} noValidate>
         <TextField
@@ -100,7 +106,7 @@ function EmailActionModal({
           <button
             type='button'
             className='modal-btn-secondary auth-modal__close'
-            onClick={onClose}
+            onClick={handleClose}
           >
             Cerrar
           </button>

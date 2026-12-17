@@ -4,21 +4,8 @@ import {
   FaRightFromBracket,
   FaUserSlash
 } from 'react-icons/fa6'
+import Avatar from '../Avatar/Avatar'
 import './UserMenu.css'
-
-function getInitials(value) {
-  const clean_value = (value || '').trim()
-  if (!clean_value) {
-    return '?'
-  }
-
-  const parts = clean_value.split(/\s+/).filter(Boolean)
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
-}
 
 function UserMenu({ user, onEditProfile, onLogout, onDeactivate }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -27,7 +14,6 @@ function UserMenu({ user, onEditProfile, onLogout, onDeactivate }) {
   const menuRef = useRef(null)
 
   const display_name = user?.name || user?.email || 'Usuario'
-  const initials = getInitials(display_name)
 
   useEffect(() => {
     if (!isOpen) {
@@ -73,9 +59,7 @@ function UserMenu({ user, onEditProfile, onLogout, onDeactivate }) {
         aria-expanded={isOpen}
         onClick={() => setIsOpen((previous) => !previous)}
       >
-        <span className='user-menu__avatar' aria-hidden='true'>
-          {initials}
-        </span>
+        <Avatar name={display_name} className='user-menu__avatar' color={null} />
       </button>
 
       {isOpen && (
@@ -86,12 +70,11 @@ function UserMenu({ user, onEditProfile, onLogout, onDeactivate }) {
           aria-label='Opciones de usuario'
         >
           <div className='user-menu__identity'>
-            <span
+            <Avatar
+              name={display_name}
               className='user-menu__avatar user-menu__avatar--large'
-              aria-hidden='true'
-            >
-              {initials}
-            </span>
+              color={null}
+            />
             <span className='user-menu__identity-text'>
               <strong>{user?.name || 'Sin nombre'}</strong>
               <span>{user?.email || 'Sin correo'}</span>

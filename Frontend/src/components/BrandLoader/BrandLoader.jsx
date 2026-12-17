@@ -1,5 +1,6 @@
 import React from 'react'
 import { FaHashtag } from 'react-icons/fa6'
+import SpaceBackground from '../SpaceBackground/SpaceBackground'
 import './BrandLoader.css'
 
 /*
@@ -16,14 +17,7 @@ function BrandLoader({ label = 'Cargando espacio de trabajo…' }) {
       aria-live='polite'
       aria-busy='true'
     >
-      <div className='brand-loader__bg' aria-hidden='true'>
-        <div className='brand-loader__stars brand-loader__stars--far' />
-        <div className='brand-loader__stars brand-loader__stars--mid' />
-        <div className='brand-loader__stars brand-loader__stars--near' />
-        <span className='brand-loader__glow brand-loader__glow--top' />
-        <span className='brand-loader__glow brand-loader__glow--right' />
-        <span className='brand-loader__glow brand-loader__glow--left' />
-      </div>
+      <SpaceBackground variant='glow' className='brand-loader__space' />
 
       <div className='brand-loader__content'>
         <div className='brand-loader__art' aria-hidden='true'>

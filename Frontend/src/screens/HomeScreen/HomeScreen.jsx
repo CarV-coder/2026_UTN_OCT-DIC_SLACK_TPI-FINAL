@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FaPlus, FaRotateRight } from 'react-icons/fa6'
-import Alert from '../../Components/Alert/Alert'
-import UserMenu from '../../Components/UserMenu/UserMenu'
-import WorkspaceList from '../../Components/WorkspaceList/WorkspaceList'
+import Alert from '../../components/Alert/Alert'
+import SpaceBackground from '../../components/SpaceBackground/SpaceBackground'
+import UserMenu from '../../components/UserMenu/UserMenu'
+import WorkspaceList from '../../components/WorkspaceList/WorkspaceList'
 import {
   DeactivateAccountModal,
   EditProfileModal
-} from '../../Components/ProfileModals/ProfileModals'
+} from '../../components/ProfileModals/ProfileModals'
 import useRefreshSpin from '../../hooks/useRefreshSpin'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
 import { getUserProfile } from '../../services/userService'
-import { getCurrentUserFromToken, removeAuthToken } from '../../utils/authToken'
+import {
+  getCurrentUserFromToken,
+  removeAuthToken,
+  setStoredUserProfile
+} from '../../utils/authToken'
 import './HomeScreen.css'
 
-function HomeScreeen() {
+function HomeScreen() {
   const navigate = useNavigate()
   const [currentUser, setCurrentUser] = useState(() => getCurrentUserFromToken())
   const [profileError, setProfileError] = useState(null)
@@ -49,11 +54,13 @@ function HomeScreeen() {
         }
 
         setProfileError(null)
-        setCurrentUser({
+        const next_user = {
           id: profile._id || token_user.id,
           name: profile.nombre || token_user.name || '',
           email: profile.email || token_user.email || ''
-        })
+        }
+        setStoredUserProfile(next_user)
+        setCurrentUser(next_user)
       })
       .catch((error) => {
         if (error?.name === 'AbortError') {
@@ -80,24 +87,19 @@ function HomeScreeen() {
   }
 
   function handleProfileUpdated(updated_user) {
-    setCurrentUser((previous_user) => ({
-      id: updated_user?._id || previous_user?.id || '',
-      name: updated_user?.nombre || previous_user?.name || '',
-      email: updated_user?.email || previous_user?.email || ''
-    }))
+    const next_user = {
+      id: updated_user?._id || currentUser?.id || '',
+      name: updated_user?.nombre || currentUser?.name || '',
+      email: updated_user?.email || currentUser?.email || ''
+    }
+    setStoredUserProfile(next_user)
+    setCurrentUser(next_user)
     setActiveModal(null)
   }
 
   return (
     <div className='home-screen'>
-      <div className='home-bg' aria-hidden='true'>
-        <div className='home-stars home-stars--far' />
-        <div className='home-stars home-stars--mid' />
-        <div className='home-stars home-stars--near' />
-        <span className='home-glow home-glow--top' />
-        <span className='home-glow home-glow--right' />
-        <span className='home-glow home-glow--left' />
-      </div>
+      <SpaceBackground variant='glow' />
 
       <header className='home-header'>
         <div className='home-header__inner'>
@@ -181,4 +183,4 @@ function HomeScreeen() {
   )
 }
 
-export default HomeScreeen
+export default HomeScreen

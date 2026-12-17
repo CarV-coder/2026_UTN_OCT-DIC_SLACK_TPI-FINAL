@@ -82,8 +82,14 @@ export function EditProfileModal({ isOpen, onClose, user, onUpdated }) {
     }
   }
 
+  function handleClose() {
+    if (!loading) {
+      onClose?.()
+    }
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title='Editar perfil'>
+    <Modal isOpen={isOpen} onClose={handleClose} title='Editar perfil'>
       <p className='profile-modal__intro'>
         Actualizá el nombre que se muestra en tu cuenta. El cambio se guarda en
         tu perfil.
@@ -114,7 +120,7 @@ export function EditProfileModal({ isOpen, onClose, user, onUpdated }) {
           <button
             type='button'
             className='modal-btn-secondary'
-            onClick={onClose}
+            onClick={handleClose}
             disabled={loading}
           >
             Cancelar
@@ -184,7 +190,7 @@ export function DeactivateAccountModal({
         <button
           type='button'
           className='modal-btn-secondary'
-          onClick={onClose}
+          onClick={handleClose}
           disabled={loading}
         >
           Cancelar

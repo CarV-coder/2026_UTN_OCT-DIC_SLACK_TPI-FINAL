@@ -177,8 +177,8 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 40;
-    background-color: rgba(0, 0, 0, 0.72);
+    z-index: var(--z-sidebar-backdrop);
+    background-color: rgb(var(--rgb-black) / 0.72);
   }
 
   .ws-sidebar-container {
@@ -186,14 +186,17 @@
     top: 0;
     bottom: 0;
     left: 0;
-    z-index: 50;
+    z-index: var(--z-sidebar);
     max-width: 88vw;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
   }
 
   .ws-sidebar-container--open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease, visibility 0s;
   }
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   FaFile,
   FaImage,
@@ -6,17 +6,9 @@ import {
   FaTrash,
   FaVideo
 } from 'react-icons/fa6'
+import Avatar from '../Avatar/Avatar'
 
 const MAX_MESSAGE_LENGTH = 3000
-const AVATAR_COLORS = ['#2BAC76', '#1264A3', '#E01E5A', '#ECB22E', '#611F69', '#E8912D', '#0EB07D', '#C239B3']
-
-function getAvatarColor(name = '') {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash + name.charCodeAt(i)) % AVATAR_COLORS.length
-  }
-  return AVATAR_COLORS[hash]
-}
 
 function parseDate(value) {
   if (!value) return null
@@ -180,12 +172,22 @@ function MessageItem({
   onDelete
 }) {
   const [edit_content, setEditContent] = useState(message.contenido || '')
+  const edit_button_ref = useRef(null)
+  const was_editing_ref = useRef(isEditing)
 
   useEffect(() => {
     if (isEditing) {
       setEditContent(message.contenido || '')
     }
   }, [isEditing, message.contenido])
+
+  // Al cancelar o guardar la edición, devolvemos el foco al botón de editar.
+  useEffect(() => {
+    if (was_editing_ref.current && !isEditing) {
+      edit_button_ref.current?.focus()
+    }
+    was_editing_ref.current = isEditing
+  }, [isEditing])
 
   const sender = extractSender(message)
   const isAuthor = Boolean(
@@ -214,13 +216,7 @@ function MessageItem({
       )}
 
       <li className='message-item'>
-        <div
-          className='message-item__avatar'
-          style={{ backgroundColor: getAvatarColor(sender.name) }}
-          aria-hidden='true'
-        >
-          {sender.name.charAt(0).toUpperCase()}
-        </div>
+        <Avatar name={sender.name} className='message-item__avatar' />
 
         <div className='message-item__content-wrap'>
           <div className='message-item__meta'>
@@ -241,8 +237,15 @@ function MessageItem({
             <form className='message-item__edit-form' onSubmit={handleSaveEdit}>
               <textarea
                 className='message-item__edit-input'
+                aria-label='Editar mensaje'
                 value={edit_content}
                 onChange={(e) => setEditContent(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault()
+                    onCancelEdit()
+                  }
+                }}
                 maxLength={MAX_MESSAGE_LENGTH}
                 rows={2}
                 autoFocus
@@ -282,6 +285,7 @@ function MessageItem({
           <div className='message-item__actions'>
             {canEdit && (
               <button
+                ref={edit_button_ref}
                 type='button'
                 className='message-item__action-btn'
                 onClick={() => onStartEdit(message._id)}

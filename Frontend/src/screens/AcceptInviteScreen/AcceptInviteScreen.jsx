@@ -2,8 +2,8 @@ import React, { useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import useRequest from '../../hooks/useRequest'
 import { acceptWorkspaceInvitation } from '../../services/memberService'
-import FormButton from '../../Components/Form/FormButton'
-import Alert from '../../Components/Alert/Alert'
+import FormButton from '../../components/Form/FormButton'
+import Alert from '../../components/Alert/Alert'
 
 /*
 Pantalla alternativa para aceptar invitaciones cuando el enlace llega al frontend:

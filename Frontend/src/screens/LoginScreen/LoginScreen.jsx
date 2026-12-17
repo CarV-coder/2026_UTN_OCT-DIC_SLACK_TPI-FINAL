@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
-import { FaEye, FaEyeSlash, FaCommentDots } from 'react-icons/fa6'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { FaCommentDots } from 'react-icons/fa6'
 import useForm from '../../hooks/useForm'
 import { login } from '../../services/authService'
 import useRequest from '../../hooks/useRequest'
-import Alert from '../../Components/Alert/Alert'
+import Alert from '../../components/Alert/Alert'
+import PasswordField from '../../components/Form/PasswordField'
+import SpaceBackground from '../../components/SpaceBackground/SpaceBackground'
 import {
   ForgotPasswordModal,
   ReactivateAccountModal,
   ResendEmailVerificationModal
-} from '../../Components/AuthModals/AuthModals'
-import { setAuthToken } from '../../utils/authToken'
+} from '../../components/AuthModals/AuthModals'
+import { isAuthTokenValid, setAuthToken } from '../../utils/authToken'
 import './LoginScreen.css'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -24,8 +26,13 @@ function LoginScreen() {
   const { loading, response, error, sendRequest, reset } = useRequest()
   const [validationError, setValidationError] = useState(null)
   const [sessionNotice, setSessionNotice] = useState(() => location.state?.notice || null)
-  const [showPassword, setShowPassword] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
+
+  /*
+  Solo se evalúa al montar: si venía autenticado se redirige, pero no
+  interfiere con el login que se acaba de completar en esta pantalla.
+  */
+  const [was_authenticated_on_mount] = useState(() => isAuthTokenValid())
 
   const redirectTo = location.state?.from?.pathname
     ? `${location.state.from.pathname}${location.state.from.search || ''}`
@@ -71,18 +78,13 @@ function LoginScreen() {
     }
   }, [response, navigate, redirectTo])
 
+  if (was_authenticated_on_mount) {
+    return <Navigate to='/home' replace />
+  }
+
   return (
     <main className='login-screen'>
-      <div className='login-bg' aria-hidden='true'>
-        <div className='login-stars login-stars--far' />
-        <div className='login-stars login-stars--mid' />
-        <div className='login-stars login-stars--near' />
-        <span className='login-nebula login-nebula--top' />
-        <span className='login-nebula login-nebula--left' />
-        <span className='login-nebula login-nebula--right' />
-        <span className='login-orbit login-orbit--left' />
-        <span className='login-orbit login-orbit--right' />
-      </div>
+      <SpaceBackground />
 
       <section className='login-card' aria-labelledby='login-title'>
         <div className='login-form-panel'>
@@ -110,40 +112,15 @@ function LoginScreen() {
               />
             </div>
 
-            <div className='login-field'>
-              <label className='login-field__label' htmlFor='password'>
-                Contraseña
-                <span className='login-field__required'>*</span>
-              </label>
-              <div className='login-field__control'>
-                <input
-                  className='login-field__input login-field__input--password'
-                  id='password'
-                  name='password'
-                  type={showPassword ? 'text' : 'password'}
-                  value={formState.password}
-                  onChange={handleFieldChange}
-                  autoComplete='current-password'
-                  required
-                />
-                <button
-                  type='button'
-                  className='login-field__toggle'
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                  }
-                  aria-pressed={showPassword}
-                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                >
-                  {showPassword ? (
-                    <FaEyeSlash aria-hidden='true' />
-                  ) : (
-                    <FaEye aria-hidden='true' />
-                  )}
-                </button>
-              </div>
-            </div>
+            <PasswordField
+              name='password'
+              label='Contraseña'
+              variant='login-field'
+              value={formState.password}
+              onChange={handleFieldChange}
+              autoComplete='current-password'
+              required
+            />
 
             <p className='login-forgot'>
               <button
@@ -151,7 +128,7 @@ function LoginScreen() {
                 className='login-link-button'
                 onClick={() => setActiveModal('forgot')}
               >
-                ¿Has olvidado la contraseña?
+                ¿Olvidaste tu contraseña?
               </button>
               <span aria-hidden='true'> · </span>
               <button
@@ -190,7 +167,7 @@ function LoginScreen() {
           </form>
 
           <p className='login-footer'>
-            ¿Necesitas una cuenta? <Link to='/register'>Regístrate</Link>
+            ¿Necesitás una cuenta? <Link to='/register'>Registrate</Link>
             <span className='login-footer__mobile'>
               {' '}
               ·{' '}

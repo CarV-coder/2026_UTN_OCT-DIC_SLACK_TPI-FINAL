@@ -299,7 +299,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    z-index: 60;
+    z-index: var(--z-drawer);
     width: 280px;
     max-width: 88vw;
     box-shadow: -18px 0 44px rgba(0, 0, 0, 0.5);
@@ -314,8 +314,8 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 55;
-    background-color: rgba(0, 0, 0, 0.7);
+    z-index: var(--z-drawer-backdrop);
+    background-color: rgb(var(--rgb-black) / 0.7);
   }
 }
 

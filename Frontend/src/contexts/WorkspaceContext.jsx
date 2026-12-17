@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo } from "react"
+import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react"
 import { Outlet, useParams } from "react-router"
 import useChannelsList from "../hooks/useChannelsList"
 import useMemberList from "../hooks/useMemberList"
@@ -18,7 +18,11 @@ import {
     deleteWorkspace,
     updateWorkspace
 } from "../services/workspaceService"
-import { getAuthToken, getCurrentUserFromToken } from "../utils/authToken"
+import {
+    getAuthSnapshot,
+    getServerAuthSnapshot,
+    subscribeAuthChanges
+} from "../utils/authToken"
 
 /*
 Este contexto guarda a nivel de ruta los datos del workspace
@@ -106,19 +110,28 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         setWorkspacesResponse
     } = useWorkspaceList()
 
-    const authToken = getAuthToken()
-    const currentUser = useMemo(() => getCurrentUserFromToken(authToken), [authToken])
+    /*
+    La sesión se lee de un store externo para que el nombre actualizado en el
+    perfil (o un logout en otra pestaña) se refleje sin recargar.
+    */
+    const auth_snapshot = useSyncExternalStore(
+        subscribeAuthChanges,
+        getAuthSnapshot,
+        getServerAuthSnapshot
+    )
+    const currentUser = auth_snapshot.user
+    const current_user_id = currentUser?.id
 
     const currentMember = useMemo(() => {
-        if (!currentUser?.id || !Array.isArray(members)) {
+        if (!current_user_id || !Array.isArray(members)) {
             return null
         }
         return (
             members.find(
-                (member) => String(member.fk_id_usuario?._id || member.fk_id_usuario) === String(currentUser.id)
+                (member) => String(member.fk_id_usuario?._id || member.fk_id_usuario) === String(current_user_id)
             ) || null
         )
-    }, [members, currentUser?.id])
+    }, [members, current_user_id])
 
     const currentRole = currentMember?.rol || null
     const isOwner = currentRole === "owner"
@@ -137,8 +150,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         patchResponseData(setMembersResponse, "members", updater)
     }, [setMembersResponse])
 
-    const updateCurrentWorkspace = useCallback(async (data) => {
-        const res = await updateWorkspace(workspace_id, data)
+    const updateCurrentWorkspace = useCallback(async (data, signal) => {
+        const res = await updateWorkspace(workspace_id, data, signal)
         const workspace_updated = res?.data?.workspace_updated
         if (workspace_updated) {
             setWorkspaceResponse((previous) => ({
@@ -164,12 +177,12 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return res
     }, [workspace_id, setWorkspaceResponse, patchWorkspaceList])
 
-    const deleteCurrentWorkspace = useCallback(async () => {
-        return deleteWorkspace(workspace_id)
+    const deleteCurrentWorkspace = useCallback(async (signal) => {
+        return deleteWorkspace(workspace_id, signal)
     }, [workspace_id])
 
-    const createWorkspaceChannel = useCallback(async (data) => {
-        const res = await createChannel(workspace_id, data)
+    const createWorkspaceChannel = useCallback(async (data, signal) => {
+        const res = await createChannel(workspace_id, data, signal)
         const created_channel = res?.data?.channel
         if (created_channel) {
             patchChannels((current) => [
@@ -180,8 +193,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return created_channel || null
     }, [workspace_id, patchChannels])
 
-    const updateWorkspaceChannel = useCallback(async (channel_id, data) => {
-        const res = await updateChannel(workspace_id, channel_id, data)
+    const updateWorkspaceChannel = useCallback(async (channel_id, data, signal) => {
+        const res = await updateChannel(workspace_id, channel_id, data, signal)
         const updated_channel = res?.data?.channel
         if (updated_channel) {
             patchChannels((current) =>
@@ -193,8 +206,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return updated_channel || null
     }, [workspace_id, patchChannels])
 
-    const deleteWorkspaceChannel = useCallback(async (channel_id) => {
-        const res = await deleteChannel(workspace_id, channel_id)
+    const deleteWorkspaceChannel = useCallback(async (channel_id, signal) => {
+        const res = await deleteChannel(workspace_id, channel_id, signal)
         const deleted_channel = res?.data?.channel
         const deleted_id = deleted_channel?._id || channel_id
         if (deleted_channel) {
@@ -205,8 +218,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return deleted_channel || null
     }, [workspace_id, patchChannels])
 
-    const inviteWorkspaceMember = useCallback(async (data) => {
-        const res = await inviteMember(workspace_id, data)
+    const inviteWorkspaceMember = useCallback(async (data, signal) => {
+        const res = await inviteMember(workspace_id, data, signal)
         const membership = res?.data?.membership
         if (membership?._id) {
             patchMembers((current) => {
@@ -223,8 +236,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return res
     }, [workspace_id, patchMembers])
 
-    const updateWorkspaceMemberRole = useCallback(async (member_id, role) => {
-        const res = await updateMemberRole(workspace_id, member_id, role)
+    const updateWorkspaceMemberRole = useCallback(async (member_id, role, signal) => {
+        const res = await updateMemberRole(workspace_id, member_id, role, signal)
         const member_updated = res?.data?.member_updated
         if (member_updated) {
             patchMembers((current) =>
@@ -236,8 +249,8 @@ function WorkspaceStateProvider({ workspace_id, children }) {
         return res
     }, [workspace_id, patchMembers])
 
-    const removeWorkspaceMember = useCallback(async (member_id) => {
-        const res = await removeMember(workspace_id, member_id)
+    const removeWorkspaceMember = useCallback(async (member_id, signal) => {
+        const res = await removeMember(workspace_id, member_id, signal)
         const member_deleted = res?.data?.member_deleted
         const deleted_id = member_deleted?._id || member_id
         if (res) {

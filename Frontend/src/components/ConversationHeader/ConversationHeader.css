@@ -5,7 +5,7 @@
 
 .conv-header {
   position: relative;
-  z-index: 20;
+  z-index: var(--z-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -206,7 +206,7 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  z-index: 60;
+  z-index: var(--z-menu);
   width: 330px;
   max-width: calc(100vw - 20px);
   padding: 6px;
@@ -308,7 +308,7 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  z-index: 60;
+  z-index: var(--z-menu);
   width: 188px;
   padding: 5px;
   background-color: #111214;
