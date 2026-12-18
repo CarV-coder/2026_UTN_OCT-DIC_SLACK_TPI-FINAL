@@ -247,7 +247,7 @@
    Responsive
    ============================================================ */
 
-@media (max-width: 860px) {
+@media (max-width: 768px) {
   .landing {
     justify-content: flex-start;
     padding-top: clamp(3.5rem, 12vh, 6rem);
@@ -272,7 +272,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 480px) {
   .landing {
     gap: 2.5rem;
     padding-inline: 16px;

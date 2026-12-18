@@ -204,7 +204,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background-color: var(--bg-tertiary);
+  background-color: #0a0824;
 }
 
 body {
@@ -213,7 +213,8 @@ body {
   font-size: 16px;
   line-height: 1.5;
   color: var(--text-primary);
-  background-color: var(--bg-primary);
+  /* Evita que el rebote/desplazamiento móvil revele la superficie gris. */
+  background-color: #0a0824;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

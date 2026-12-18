@@ -185,7 +185,7 @@
    Responsive
    ============================================================ */
 
-@media (max-width: 980px) {
+@media (max-width: 768px) {
   .home-main {
     align-items: flex-start;
     padding-top: clamp(0.5rem, 2vh, 1.5rem);
@@ -220,7 +220,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 480px) {
   .home-title {
     font-size: clamp(1.95rem, 8.5vw, 3rem);
   }
