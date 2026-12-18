@@ -364,6 +364,12 @@
 
 /* ---------- Responsive ---------- */
 
+@media (max-width: 1279px) {
+  .conv-header__count {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .conv-header {
     gap: 8px;
@@ -372,15 +378,7 @@
   .conv-header__hamburger {
     display: inline-flex;
   }
-}
 
-@media (max-width: 1100px) {
-  .conv-header__count {
-    display: none;
-  }
-}
-
-@media (max-width: 900px) {
   .conv-header__topic,
   .conv-header__divider {
     display: none;

@@ -320,7 +320,7 @@
   background-color: rgba(218, 55, 60, 0.16);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .ws-rail {
     width: 64px;
   }

@@ -331,13 +331,13 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .ws-members {
-    width: 86vw;
+    width: min(280px, 86vw);
   }
 
   .ws-members__name {
-    font-size: 13px;
+    font-size: clamp(13px, 3.2vw, 14px);
   }
 }
 

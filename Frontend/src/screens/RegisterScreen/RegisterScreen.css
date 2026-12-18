@@ -244,46 +244,29 @@
 @media (max-width: 480px) {
   .register-screen {
     align-items: flex-start;
-    padding: 20px 16px 32px;
+    padding: clamp(14px, 4vw, 20px) clamp(12px, 3.4vw, 16px)
+      clamp(24px, 6vw, 32px);
   }
 
   .register-card {
     max-width: 100%;
-    padding: 24px 20px;
+    padding: clamp(20px, 5vw, 24px) clamp(16px, 4vw, 20px);
   }
 
   .register-title {
-    font-size: 22px;
+    font-size: clamp(20px, 5.2vw, 22px);
+  }
+
+  .register-form {
+    gap: clamp(16px, 3.8vw, 18px);
+  }
+
+  .register-footer {
+    font-size: clamp(13px, 2.9vw, 14px);
   }
 
   .space-bg__orbit {
     opacity: 0.4;
-  }
-}
-
-@media (max-width: 360px) {
-  .register-screen {
-    padding: 14px 12px 24px;
-  }
-
-  .register-card {
-    padding: 20px 16px;
-  }
-
-  .register-title {
-    font-size: 20px;
-  }
-
-  .register-field__label {
-    font-size: 14px;
-  }
-
-  .register-form {
-    gap: 16px;
-  }
-
-  .register-footer {
-    font-size: 13px;
   }
 }
 

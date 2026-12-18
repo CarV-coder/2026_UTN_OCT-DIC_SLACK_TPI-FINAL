@@ -59,24 +59,19 @@
 }
 
 @media (max-width: 480px) {
+  .profile-modal__intro,
+  .profile-modal__warning p {
+    font-size: clamp(13px, 2.9vw, 14px);
+  }
+
   .modal-actions {
     flex-wrap: wrap;
+    gap: clamp(8px, 2.4vw, 10px);
   }
 
   .modal-actions .form-btn,
   .modal-actions .modal-btn-secondary,
   .modal-actions .modal-btn-danger {
     flex: 1 1 auto;
-  }
-}
-
-@media (max-width: 360px) {
-  .profile-modal__intro,
-  .profile-modal__warning p {
-    font-size: 13px;
-  }
-
-  .modal-actions {
-    gap: 8px;
   }
 }

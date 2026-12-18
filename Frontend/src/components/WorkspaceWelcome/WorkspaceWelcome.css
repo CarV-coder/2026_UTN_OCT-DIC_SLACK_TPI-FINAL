@@ -582,7 +582,7 @@
    Responsive
    ============================================================ */
 
-@media (max-width: 1080px) {
+@media (max-width: 1279px) {
   .ws-welcome__hero {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -596,7 +596,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .ws-welcome {
     padding: 16px;
   }
@@ -619,7 +619,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .ws-welcome__mock {
     padding: 10px;
   }

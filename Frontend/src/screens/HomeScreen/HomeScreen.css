@@ -221,122 +221,55 @@
 }
 
 @media (max-width: 480px) {
+  .home-header__inner {
+    padding: 14px clamp(10px, 3.4vw, 16px);
+  }
+
+  .home-main {
+    padding: clamp(0.35rem, 1.6vw, 0.75rem) clamp(10px, 2.5vw, 12px)
+      clamp(1.5rem, 4vw, 2rem);
+  }
+
+  .home-hero {
+    gap: clamp(1.5rem, 4.5vw, 2rem);
+  }
+
   .home-title {
-    font-size: clamp(1.95rem, 8.5vw, 3rem);
+    font-size: clamp(1.65rem, 8.6vw, 2.4rem);
+    letter-spacing: -0.01em;
+  }
+
+  .home-subtitle {
+    font-size: clamp(0.85rem, 3.2vw, 0.95rem);
+    line-height: 1.5;
   }
 
   .home-actions {
     flex-direction: column;
     align-items: stretch;
+    gap: clamp(0.5rem, 2.2vw, 0.625rem);
     width: 100%;
-    max-width: 22rem;
+    max-width: none;
+    margin-top: clamp(1.15rem, 4vw, 1.35rem);
     margin-inline: auto;
   }
 
   .home-button {
     width: 100%;
-    white-space: normal;
-  }
-}
-
-@media (max-width: 480px) {
-  .home-header__inner {
-    padding: 14px 16px;
-  }
-
-  .home-main {
-    padding: 0.75rem 12px 2rem;
-  }
-
-  .home-title {
-    font-size: clamp(1.8rem, 9.5vw, 2.4rem);
-    letter-spacing: -0.01em;
-  }
-
-  .home-subtitle {
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-
-  .home-actions {
-    max-width: none;
-    margin-top: 1.35rem;
-  }
-
-  .home-button {
-    min-height: 50px;
-    padding-inline: 1rem;
-    font-size: 0.95rem;
-  }
-
-  .home-workspaces .workspace-list-card {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 360px) {
-  .home-header__inner {
-    padding: 12px 12px;
-  }
-
-  .home-main {
-    padding: 0.5rem 10px 1.75rem;
-  }
-
-  .home-hero {
-    gap: 1.75rem;
-  }
-
-  .home-title {
-    font-size: clamp(1.65rem, 10vw, 2.05rem);
-  }
-
-  .home-subtitle {
-    font-size: 0.9rem;
-  }
-
-  .home-actions {
-    gap: 0.625rem;
-    margin-top: 1.15rem;
-  }
-
-  .home-button {
-    min-height: 46px;
-    font-size: 0.875rem;
-  }
-}
-
-@media (max-width: 320px) {
-  .home-header__inner {
-    padding: 10px 10px;
-  }
-
-  .home-main {
-    padding: 0.35rem 10px 1.5rem;
-  }
-
-  .home-title {
-    font-size: 1.7rem;
-  }
-
-  .home-subtitle {
-    font-size: 0.85rem;
-  }
-
-  .home-actions {
-    gap: 0.5rem;
-  }
-
-  .home-button {
-    min-height: 44px;
+    min-height: clamp(44px, 10.4vw, 50px);
     gap: 6px;
-    padding-inline: 0.75rem;
-    font-size: 0.8rem;
+    padding-inline: clamp(0.75rem, 3.4vw, 1rem);
+    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
+    white-space: normal;
   }
 
   .home-button svg {
     width: 13px;
     height: 13px;
+  }
+
+  .home-workspaces .workspace-list-card {
+    max-width: 100%;
   }
 }
 

@@ -18,6 +18,21 @@
      no romper los CSS existentes.
    ============================================================ */
 
+/* ============================================================
+   Escala de breakpoints (única para todo el proyecto)
+
+   | Tier                | Rango      | Consulta          |
+   |---------------------|------------|-------------------|
+   | Celulares           | 0–480      | max-width: 480px  |
+   | Tablets             | 481–768    | max-width: 768px  |
+   | Notebooks           | 769–1279   | max-width: 1279px |
+   | Escritorio          | 1280+      | base (sin query)  |
+
+   El ajuste dentro de cada tier se hace con medidas fluidas
+   (clamp/minmax/auto-fit), no con breakpoints intermedios.
+   Los @media de prefers-reduced-motion y hover quedan aparte.
+   ============================================================ */
+
 :root {
   /* ---------- Superficies ---------- */
   --bg-primary: #313338;
@@ -208,15 +223,24 @@ html {
 }
 
 body {
-  max-height: 100vh;
+  /* 100dvh iguala el alto visible de las pantallas (que usan dvh): el body
+     nunca queda más alto que ellas, así que su fondo no asoma al scrollear. */
+  min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-stack);
   font-size: 16px;
   line-height: 1.5;
   color: var(--text-primary);
-  /* Evita que el rebote/desplazamiento móvil revele la superficie gris. */
+  /* Color de lienzo para el rebote/overscroll en móvil. */
   background-color: #0a0824;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Sin rebote elástico: el fondo del canvas no se muestra al hacer overscroll. */
+html,
+body {
+  overscroll-behavior-y: none;
 }
 
 img,

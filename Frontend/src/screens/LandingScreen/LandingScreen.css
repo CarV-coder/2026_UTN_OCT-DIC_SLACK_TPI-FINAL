@@ -274,8 +274,12 @@
 
 @media (max-width: 480px) {
   .landing {
-    gap: 2.5rem;
-    padding-inline: 16px;
+    gap: clamp(2rem, 8vw, 2.5rem);
+    padding-inline: clamp(12px, 3.4vw, 16px);
+  }
+
+  .landing__title {
+    letter-spacing: -0.02em;
   }
 
   .landing__actions {
@@ -287,16 +291,6 @@
   .landing__button {
     width: 100%;
     white-space: normal;
-  }
-}
-
-@media (max-width: 360px) {
-  .landing {
-    padding-inline: 12px;
-  }
-
-  .landing__title {
-    letter-spacing: -0.02em;
   }
 }
 

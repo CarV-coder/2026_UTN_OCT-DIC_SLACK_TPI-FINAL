@@ -726,7 +726,7 @@
 
 @media (max-width: 768px) {
   .ws-sidebar {
-    width: 280px;
+    width: min(88vw, 320px);
   }
 
   .ws-sidebar__close {
@@ -734,7 +734,7 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .ws-sidebar {
     width: 88vw;
     max-width: 300px;

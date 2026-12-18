@@ -842,7 +842,7 @@
   }
 
   .message-thread__composer-wrap {
-    padding: 0 8px 10px;
+    padding: 0 8px calc(10px + env(safe-area-inset-bottom));
   }
 
   .message-composer__bar {
@@ -870,15 +870,9 @@
   .message-composer__hint {
     display: none;
   }
-}
-
-@media (max-width: 360px) {
-  .message-composer__tool {
-    display: none;
-  }
 
   .message-item__time {
-    font-size: 11px;
+    font-size: clamp(11px, 2.9vw, 12px);
   }
 }
 
