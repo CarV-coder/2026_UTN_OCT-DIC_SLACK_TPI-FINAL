@@ -44,7 +44,7 @@ function workspaceMiddleware(valid_roles = []) {
 
         if (!membership.activo) {
             throw new ServerError(
-                'Tu membresia en este workspace ha sido desactivada',
+                'Tu membresía en este workspace ha sido desactivada',
                 403
             )
         }
@@ -58,7 +58,7 @@ function workspaceMiddleware(valid_roles = []) {
 
         if (valid_roles.length > 0 && !valid_roles.includes(membership.rol)) {
             throw new ServerError(
-                'No tienes permisos suficientes para hacer esta operacion',
+                'No tienes permisos suficientes para hacer esta operación',
                 403
             )
         }

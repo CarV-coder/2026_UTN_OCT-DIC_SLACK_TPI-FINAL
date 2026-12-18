@@ -7,7 +7,7 @@ No hace queries a DB, solo lee request.membership que ya está en memoria.
 export function requireRole(...roles) {
     return (request, response, next) => {
         if (!roles.includes(request.membership?.rol)) {
-            return next(new ServerError("No tienes permisos suficientes para hacer esta operacion", 403))
+            return next(new ServerError("No tienes permisos suficientes para hacer esta operación", 403))
         }
         next()
     }

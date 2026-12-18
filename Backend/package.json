@@ -5,7 +5,6 @@
   "scripts": {
     "start": "node ./src/main.js",
     "dev": "node --watch ./src/main.js",
-    "docs:validate": "node ./src/docs/validate.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -25,6 +24,7 @@
     "mongoose": "^9.10.1",
     "multer": "^2.5.0",
     "nodemailer": "^10.1.0",
+    "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   }
 }
