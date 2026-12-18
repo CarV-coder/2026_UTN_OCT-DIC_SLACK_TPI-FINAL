@@ -8,12 +8,21 @@ import workspace_router from "./routes/workspace.router.js"
 import cors from "cors"
 import ENVIRONMENT from "./config/environment.config.js"
 import file_router from "./files/file.routes.js"
+import { setupSwagger } from "./docs/swagger.js"
 
 const PORT = ENVIRONMENT.PORT
 const app = express()
 
 //Vercel esta detras de un proxy: asi request.ip devuelve la IP del cliente.
 app.set('trust proxy', 1)
+
+/*
+Swagger UI y especificación OpenAPI.
+Se monta ANTES del logger y de la conexión a Mongo para que la documentación
+siga disponible aunque la base de datos esté caída, y para no ensuciar la
+colección de request logs con visitas a la doc.
+*/
+setupSwagger(app)
 
 /*
 El logger va primero para registrar tambien las consultas que fallan en
